@@ -161,7 +161,12 @@
   .handle[data-h="s"]{left:50%;top:100%;cursor:ns-resize}
   .handle[data-h="w"]{left:0;top:50%;cursor:ew-resize}
   .handle[data-h="e"]{left:100%;top:50%;cursor:ew-resize}
-  .stage.hide-boxes .box{display:none}
+  /* 隐藏框线只隐藏线条本身：框仍留在原地作不可见的拖拽/缩放热区，
+     框选模式下照样能拖动对位（display:none 会把热区一并去掉，
+     点下去就变成重新画框）。滚动模式仍由下面一条禁用热区。 */
+  .stage.hide-boxes .box{border-color:transparent;box-shadow:none}
+  .stage.hide-boxes .box .tag{display:none}
+  .stage.hide-boxes .box .handle::after{background:transparent;border-color:transparent}
   .stage.view .box{pointer-events:none}
   .stage.view .box .handle{display:none}
 
@@ -3021,6 +3026,7 @@
     $("#toggleBoxes").setAttribute("aria-pressed",String(state.showBoxes));
     $("#mobileBoxes").textContent=label;
     updateBoxes(); drawLive();
+    if(!state.showBoxes) setStatus("框线已隐藏，框选模式下仍可直接拖动。");
   }
   $("#toggleBoxes").addEventListener("click",toggleBoxes);
   $("#mobileBoxes").addEventListener("click",toggleBoxes);
