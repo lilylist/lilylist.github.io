@@ -992,7 +992,7 @@
     zoom:1, fitMode:"width",
     avatarImg:null, avatarDataUrl:null, candidates:[], candIdx:0, ana:null,
     els:{
-      time:{ enabled:false, rect:null, glyphH:null, origRight:null, text:fmtDateTime(new Date(),true), size:30, color:"#b2b2b2",
+      time:{ enabled:false, rect:null, glyphH:null, origRight:null, origIcon:null, text:fmtDateTime(new Date(),true), size:30, color:"#b2b2b2",
              bg:"#ffffff", bold:false, font:"system", dx:0, dy:0, pad:6, spacing:0, align:"left", autoSize:true,
              trash:false, trashScale:TRASH_ONLY_DEFAULT.scale, trashDx:TRASH_ONLY_DEFAULT.dx,
              trashDy:TRASH_ONLY_DEFAULT.dy, trashMoved:false, opacity:100, trashOpacity:100 },
@@ -1531,6 +1531,26 @@
        gap right of the new text, so there is never a double and
        the new icon is painted after it, never under the cover */
     var coverR=(key==="time"?originalTimeEndX(el,r,W):r.x+r.w)+el.pad*0.35;
+    if(key==="time"&&!el.trash){
+      /* Trash off, the original icon stays -- but nothing of the
+         original time may survive between the new text and it.
+         Detection records where that icon starts (origIcon), so
+         the cover runs right up to it: any tail glyph detection
+         under-measured (a narrow last digit, a punctuation mark)
+         is painted over, the icon itself is not. The row /
+         distance guards keep a stale icon record (box moved by
+         hand, calibrated rect applied to another row) from
+         stretching the cover across unrelated content; without a
+         usable icon the cover still reaches a little past the
+         measured end, short of the usual icon gap. */
+      var icon=el.origIcon, iconX=icon?icon.x*W:null;
+      if(iconX!=null&&iconX>coverR&&iconX-coverR<size*1.6&&
+         Math.abs(icon.cy*H-(r.y+r.h/2))<Math.max(r.h,size)){
+        coverR=Math.max(coverR,iconX-Math.max(3,W*0.004));
+      }else{
+        coverR+=size*0.22;
+      }
+    }
     if(el.trash){
       var g=trashGeom(el,W,H,c);
       if(g) coverR=Math.max(coverR, g.x+g.w+el.pad*0.35,
@@ -2386,25 +2406,57 @@
             var gapW=segs[si][0]-cx1, segW=segs[si][1]-segs[si][0]+1;
             if(gapW>W*0.032) break;
             if(segW<W*0.018){
-              /* tiny fragment: stop if a blue icon follows it (delete trash) */
-              var blueAfter=false;
-              for(var bx2=segs[si][1];bx2<Math.min(W,segs[si][1]+W*0.04)&&!blueAfter;bx2++){
+              /* Tiny trailing segment: a real last glyph (the "1"
+                 of 16:51, a punctuation mark) is this narrow too,
+                 and dropping it left it uncovered behind the new
+                 time. It is only the delete icon's grey fringe
+                 when the blue icon starts right against it; a
+                 clear gap before the blue means it is text, so
+                 keep it. (Even if a very tight icon gap fools
+                 this, the cover still runs up to the icon --
+                 see origIcon in drawTextEl.) */
+              var blueGap=-1;
+              for(var bx2=segs[si][1]+1;bx2<Math.min(W,segs[si][1]+W*0.04)&&blueGap<0;bx2++){
                 for(var by2=Math.max(0,b.y0-2);by2<=Math.min(state.ana.h-1,b.y1+2);by2++){
-                  if(isBlueGray(anaPx(bx2,by2))){ blueAfter=true; break; }
+                  if(isBlueGray(anaPx(bx2,by2))){ blueGap=bx2-segs[si][1]; break; }
                 }
               }
-              if(blueAfter) break;
+              if(blueGap>=0&&blueGap<=Math.max(2,W*0.006)) break;
             }
             cx1=segs[si][1];
           }
         }
-        /* trim a blue-grey icon (delete trash / comment dots) glued to the right of the time */
+        /* Trim a blue-grey icon (delete trash / comment dots) glued
+           to the right of the time -- but only the part actually
+           inside the grey extent, and only up to the icon itself.
+           The old trim cut a fixed 3% of the image width left of
+           the icon, which on a normal icon gap sliced into the
+           last glyph and left its right fragment uncovered behind
+           the new time. Blue already right of the grey extent is
+           the icon sitting in its gap: the glyphs end before it
+           and nothing needs trimming. */
         for(var x=Math.round(cx0+W*0.08);x<Math.min(W,cx1+W*0.05);x++){
           var blue=false;
           for(var y=Math.max(0,b.y0-2);y<=Math.min(H-1,b.y1+2);y++){
             if(isBlueGray(anaPx(x,y))){ blue=true; break; }
           }
-          if(blue){ cx1=Math.min(cx1,Math.round(x-W*0.03)); break; }
+          if(blue){
+            if(x<=cx1) cx1=Math.max(cx0,x-Math.max(2,Math.round(W*0.003)));
+            break;
+          }
+        }
+        /* Where the original icon starts, for the cover bound in
+           drawTextEl: first column right of the glyphs with a
+           solid run of blue-grey (an icon / comment dots, not a
+           stray anti-alias pixel). */
+        var iconX=null;
+        for(var ix=cx1+1;ix<Math.min(W,cx1+W*0.10);ix++){
+          var blueN=0;
+          for(var iy=Math.max(0,Math.round(b.y0-bh*0.35));
+              iy<=Math.min(H-1,Math.round(b.y1+bh*0.35));iy++){
+            if(isBlueGray(anaPx(ix,iy))) blueN++;
+          }
+          if(blueN>=Math.max(3,bh*0.22)){ iconX=ix; break; }
         }
         var cw=cx1-cx0+1;
         if(cw<W*0.09||cw>W*0.66||cx0>W*0.24) return;
@@ -2416,6 +2468,7 @@
           +(cw>=W*0.14&&cw<=W*0.52?14:6)+(cx0<=W*0.2?8:0);
         if(score<58) return;
         out.push({ score:score, glyph:{x:cx0/W,y:b.y0/H,w:cw/W,h:bh/H},
+          icon:iconX==null?null:{x:iconX/W,cy:((b.y0+b.y1)/2)/H},
           /* tight box hugging the glyphs (a hair of margin so the
              dashed border does not strike through them); the cover
              expands past it internally when drawing */
@@ -2673,9 +2726,11 @@
     var el=state.els[key];
     el.rect={ x:cand.rect.x, y:cand.rect.y, w:cand.rect.w, h:cand.rect.h };
     el.glyphH = cand.glyph ? cand.glyph.h : null;
-    if(key==="time")
+    if(key==="time"){
       el.origRight=cand.glyph ? cand.glyph.x+cand.glyph.w
                               : cand.rect.x+cand.rect.w;
+      el.origIcon=cand.icon||null;
+    }
     el.dx=0; el.dy=0;
     if(enable){ el.enabled=true; if(key==="time") normalizeTrashDefault(el); }
     autoSample(key,true); if(el.autoSize) fitFontSize(key);
@@ -2777,6 +2832,7 @@
     el.rect=rectFromPx(t.x*s, centerY-bh*1.12/2, wPx, bh*1.12);
     el.glyphH=bh/state.imgH;
     el.origRight=rightPx/state.imgW;
+    el.origIcon=cand.icon||null;
     el.dx=0; el.dy=0; el.bold=false; el.align="left"; el.autoSize=true;
     if(enable){ el.enabled=true; normalizeTrashDefault(el); }
     autoSample("time",true); /* exact grey + background from the original */
@@ -2897,7 +2953,7 @@
       var bp=inp.getAttribute("data-boxprop"), bv=parseFloat(inp.value);
       if(isNaN(bv)||!el.rect) return;
       el.rect[bp]=clamp(bv/100, bp==="w"||bp==="h"?0.008:0, 1);
-      if(key==="time"&&(bp==="x"||bp==="w")) el.origRight=el.rect.x+el.rect.w;
+      if(key==="time"&&(bp==="x"||bp==="w")){ el.origRight=el.rect.x+el.rect.w; el.origIcon=null; }
       if(bp==="h"){ el.glyphH=null; if(key!=="avatar"&&el.autoSize) fitFontSize(key); }
       syncControls(inp); render();
       return;
@@ -2994,7 +3050,7 @@
     }else if(t.hasAttribute("data-clear")){
       var k3=t.getAttribute("data-clear");
       state.els[k3].rect=null; state.els[k3].glyphH=null; state.els[k3].enabled=false;
-      if(k3==="time"){ state.els.time.origRight=null;
+      if(k3==="time"){ state.els.time.origRight=null; state.els.time.origIcon=null;
                        normalizeTrashDefault(state.els.time); }
       setStatus("已清除。");
     }else if(t.hasAttribute("data-quick")){
@@ -3209,7 +3265,7 @@
     buildAnalysis();
     ["time","nick","avatar"].forEach(function(k){
       state.els[k].rect=null; state.els[k].glyphH=null; state.els[k].enabled=false; state.els[k].dx=0; state.els[k].dy=0;
-      if(k==="time") state.els.time.origRight=null;
+      if(k==="time"){ state.els.time.origRight=null; state.els.time.origIcon=null; }
       state.els[k].opacity=100; /* alignment transparency never carries to a new image */
       if(k==="time"){ state.els.time.trash=false;
                       /* trash default verbatim, unscaled: 100 / 0 / 0 in
@@ -3564,7 +3620,7 @@
       var w=Math.abs(p.x-drag.start.x), h=Math.abs(p.y-drag.start.y);
       if(w>0.004&&h>0.002){
         el.rect={x:clamp(x,0,1-w),y:clamp(y,0,1-h),w:w,h:h}; el.glyphH=null;
-        if(drag.key==="time") el.origRight=el.rect.x+el.rect.w;
+        if(drag.key==="time"){ el.origRight=el.rect.x+el.rect.w; el.origIcon=null; }
         if(anchorDraw){ el.trash=true; normalizeTrashDefault(el); }
         else { el.enabled=true; if(drag.key==="time") normalizeTrashDefault(el); }
         if(drag.key!=="avatar"&&el.autoSize) fitFontSize(drag.key);
@@ -3574,7 +3630,7 @@
       var r=drag.rect;
       el.rect={ x:clamp(r.x+(p.x-drag.start.x),0,1-r.w),
                 y:clamp(r.y+(p.y-drag.start.y),0,1-r.h), w:r.w, h:r.h };
-      if(drag.key==="time") el.origRight=el.rect.x+el.rect.w;
+      if(drag.key==="time"){ el.origRight=el.rect.x+el.rect.w; el.origIcon=null; }
       render();
     }else if(drag.type==="resize"){
       var r0=drag.rect, x1=r0.x, y1=r0.y, x2=r0.x+r0.w, y2=r0.y+r0.h;
@@ -3586,7 +3642,7 @@
       if(drag.h.indexOf("s")>=0) y2=clamp(qy,y1+0.006,1);
       el.rect={x:x1,y:y1,w:x2-x1,h:y2-y1};
       el.glyphH=null;
-      if(drag.key==="time") el.origRight=el.rect.x+el.rect.w;
+      if(drag.key==="time"){ el.origRight=el.rect.x+el.rect.w; el.origIcon=null; }
       if(drag.key!=="avatar"&&el.autoSize) fitFontSize(drag.key);
       render();
     }
@@ -3607,7 +3663,7 @@
       var off3=textOffsetRel(key,el,!anchorOnly);
       el.rect=typicalRect(key,p.x-off3.x,p.y-off3.y);
       el.glyphH=null;
-      if(key==="time") el.origRight=el.rect.x+el.rect.w;
+      if(key==="time"){ el.origRight=el.rect.x+el.rect.w; el.origIcon=null; }
       if(anchorOnly){ el.trash=true; normalizeTrashDefault(el); }
       else { el.enabled=true; if(key==="time") normalizeTrashDefault(el); }
       if(key!=="avatar"){ autoSample(key,true); if(el.autoSize) fitFontSize(key); }
@@ -4172,7 +4228,7 @@
       state.els[k].rect=null; state.els[k].glyphH=null;
       state.els[k].enabled=false;
     });
-    state.els.time.origRight=null; state.els.time.trash=false;
+    state.els.time.origRight=null; state.els.time.origIcon=null; state.els.time.trash=false;
     state.avatarImg=defaultAvatarImg||null;
     state.avatarDataUrl=avatarDefault?avatarDefault.image:null;
     document.body.classList.remove("has-img");
