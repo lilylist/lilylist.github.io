@@ -710,7 +710,11 @@
      never scaled by image width, so the panel reads 16 after any
      upload; the box is already relative, so it lands in the same
      place at any resolution. A remembered default avatar (saved via
-     记住为默认) still overrides this. */
+     记住为默认) still overrides this. The box's y (11.5%) is only
+     the prediction auto-detection starts from: the actual top is
+     detected per screenshot (detectAvatarY), because the post's
+     start moves up / down between screenshots while x / width do
+     not. */
   var AVATAR_DEFAULT = { radius:16, scale:100, dx:0, dy:0,
                          rect:{ x:0.028, y:0.115, w:0.107, h:0.048 } };
   /* Her default avatar image itself, built in (cropped from the
@@ -1843,11 +1847,23 @@
       var th=$("#avatarThumb");
       th.src=avatarDefault.image; th.style.display="block";
     }
-    /* manual 「应用默认」 also restores the exact saved position */
+    /* manual 「应用默认」 also restores the exact saved position;
+       auto-applying to a new screenshot (opts.preserveY) keeps the
+       top detected on THIS screenshot and only takes the saved
+       x / width / config -- the saved y belongs to the screenshot
+       it was calibrated on, and the post start moves between
+       screenshots, which is exactly the up / down inaccuracy */
+    var keepY=(opts.preserveY&&state.els.avatar.rect)
+      ? state.els.avatar.rect.y : null;
     applyAvatarDefaultTo(state.els.avatar,false,state.imgW,state.imgH);
     if(opts.exactRect&&avatarDefault.rect)
       state.els.avatar.rect=scaledRect(avatarDefault.rect,avatarDefault.calW,
         avatarDefault.calH,state.imgW,state.imgH);
+    if(keepY!=null&&state.els.avatar.rect&&state.imgW&&state.imgH){
+      state.els.avatar.rect.y=keepY;
+      state.els.avatar.rect.h=clamp(
+        state.els.avatar.rect.w*state.imgW/state.imgH,0.004,1-keepY);
+    }
     if(state.els.avatar.rect&&state.img)
       state.els.avatar.enabled=avatarDefault.enabled!==false;
     syncControls(); updateAvatarDefaultUI(); render();
@@ -1938,7 +1954,7 @@
            off, and never replace one she uploaded herself */
         if(state.img&&state.els.avatar.enabled&&
            state.avatarImg===defaultAvatarImg)
-          applyAvatarDefault();
+          applyAvatarDefault({preserveY:true});
         if(typeof batchItems!=="undefined"){
           batchItems.forEach(function(it){
             if(it.els.avatar.enabled&&!it.avatarImg){
@@ -1967,8 +1983,9 @@
       calW:state.imgW||null, calH:state.imgH||null
     };
   }
-  function applyNickDefaultTo(el,w,h){
+  function applyNickDefaultTo(el,w,h,opts){
     if(!nickDefault) return false;
+    opts=opts||{};
     var d=nickDefault;
     el.text=d.text;
     el.font=FONT_STACKS[d.font]?d.font:"system";
@@ -1977,7 +1994,15 @@
     el.pad=Math.round(d.padRatio*w);
     el.color=d.color; el.bg=d.bg; el.bold=d.bold; el.align=d.align;
     el.autoSize=false;
-    if(d.rect){ el.rect=scaledRect(d.rect,d.calW,d.calH,w,h); el.glyphH=null; }
+    if(d.rect){
+      /* opts.preserveY: auto-applying to another screenshot keeps
+         the nickname row anchored to that screenshot's detected
+         avatar top; only the saved x / width / style are taken */
+      var keepY=(opts.preserveY&&el.rect)?el.rect.y:null;
+      var keepH=(opts.preserveY&&el.rect)?el.rect.h:null;
+      el.rect=scaledRect(d.rect,d.calW,d.calH,w,h); el.glyphH=null;
+      if(keepY!=null){ el.rect.y=keepY; el.rect.h=keepH; }
+    }
     el.enabled=!!d.enabled&&!!el.rect;
     return true;
   }
@@ -2033,9 +2058,19 @@
     if(avatarDefault&&defaultAvatarImg){
       it.avatarImg=defaultAvatarImg;
       it.avatarUrl=avatarDefault.image;
+      /* each item keeps the avatar top detected on its own
+         screenshot (like the date row below); the calibrated
+         x / width / config are what carry over */
+      var keepAvY=it.els.avatar.rect?it.els.avatar.rect.y:null;
       applyAvatarDefaultTo(it.els.avatar,false,it.w,it.h);
+      if(keepAvY!=null&&it.els.avatar.rect){
+        it.els.avatar.rect.y=keepAvY;
+        it.els.avatar.rect.h=clamp(
+          it.els.avatar.rect.w*it.w/it.h,0.004,1-keepAvY);
+      }
     }
-    if(nickDefault) applyNickDefaultTo(it.els.nick,it.w,it.h);
+    if(nickDefault)
+      applyNickDefaultTo(it.els.nick,it.w,it.h,{preserveY:true});
     var d=timeDefault;
     if(d){
       migrateLegacyTrashDefault(d);
@@ -2265,21 +2300,210 @@
     });
     return best;
   }
-  /* Avatar, located by the Moments layout, not by hunting for any
-     non-background blob (that framed post photos and shrank the box
-     to the non-white part of a white-background avatar):
-       detail page / feed alike, the avatar is a rounded square at the
-       left margin (~4% of the width in), about 10% of the width across,
-       immediately left of the nickname, its top level with the nickname.
-     So the nickname fixes the predicted square; a constrained search
-     around that prediction (left margin only, square only, plausible
-     size only) then refines it, scoring a full box -- content inside,
-     plain background in the ring just outside it -- so a box that cuts
-     off part of the avatar (content in the ring) or swallows margin
-     (empty inside) loses to the true square. With no trustworthy
-     nickname the same square is searched for in the left column of
-     the upper page only, and nothing is returned unless it is clearly
-     there: no box beats a wrong box on the post photo. */
+  /* Avatar vertical position, detected from the image itself.
+     Left / right were already right (the calibrated x / width), so
+     those are trusted untouched and only the top edge is searched
+     for, in a window around the predicted top (the built-in /
+     remembered default). A fixed y as a fraction of the image
+     height cannot be right in general: the post's start moves with
+     scrolling, cropping and cover height, while the layout scales
+     with the width -- which is why up / down was the inaccurate
+     axis. Two independent anchors, cross-checked:
+       edges  the avatar column's centre band goes from plain page
+              background to avatar content at the top edge and back
+              at the bottom edge (background colour read from the
+              margins either side of the avatar);
+       nick   the original nickname's blue-grey glyph band right of
+              the avatar, whose top sits a fixed fraction of the
+              avatar size below the avatar's top (template: glyph
+              y254, avatar top 235, size 98 -> 0.19). This is the
+              anchor that still works for a white / pale avatar,
+              whose edges vanish into the page background.
+     When both anchors agree the edge (pixel-true) wins; when they
+     disagree, a strong pair of edges exactly one avatar-size apart
+     wins over the nickname, otherwise the nickname wins over a
+     lone / shrunken edge. A move of more than ~0.9 avatar sizes
+     from the prediction is only accepted when both anchors agree,
+     so detection can never jump to the next post's avatar; with no
+     trustworthy anchor it returns null and the predicted (default)
+     y stands -- no move beats a wrong move. Pure function of the
+     analysis pixels + predicted rect, so it can be tested on
+     synthetic screenshots. */
+  function detectAvatarY(ana,baseRect){
+    if(!ana||!baseRect) return null;
+    var W=ana.w, H=ana.h, data=ana.data;
+    var size=baseRect.w*W;               /* avatar is square: width sets size */
+    if(size<18||size>W*0.3) return null;
+    var predTop=baseRect.y*H;
+    var cx=(baseRect.x+baseRect.w/2)*W;
+    function px(x,y){ var o=(y*W+x)*4; return [data[o],data[o+1],data[o+2]]; }
+    /* page background: dominant colour in the margin strips left of
+       the avatar and in the gap between avatar and nickname, over
+       the whole search window (cover / nav rows are outvoted) */
+    var buckets={}, yA=Math.max(0,Math.round(predTop-size*1.4)),
+        yB=Math.min(H-1,Math.round(predTop+size*2.4));
+    [[0,Math.max(2,Math.round(W*0.02))],
+     [Math.round((baseRect.x+baseRect.w+0.008)*W),
+      Math.round((baseRect.x+baseRect.w+0.033)*W)]].forEach(function(strip){
+      for(var y=yA;y<=yB;y+=2) for(var x=strip[0];x<Math.min(W,strip[1]);x++){
+        var c=px(x,y), key=(c[0]>>4)+","+(c[1]>>4)+","+(c[2]>>4);
+        var b=buckets[key]||(buckets[key]={n:0,r:0,g:0,b:0});
+        b.n++; b.r+=c[0]; b.g+=c[1]; b.b+=c[2];
+      }
+    });
+    var bg=null;
+    Object.keys(buckets).forEach(function(k){
+      var b=buckets[k];
+      if(!bg||b.n>bg.n) bg={n:b.n,r:b.r/b.n,g:b.g/b.n,b:b.b/b.n};
+    });
+    var bgAvg=bg?(bg.r+bg.g+bg.b)/3:0;
+    var bgSat=bg?Math.max(bg.r,bg.g,bg.b)-Math.min(bg.r,bg.g,bg.b):999;
+    /* only a plain light / dark page background is a usable
+       reference; a saturated dominant colour means the window is
+       mostly cover photo, and edge detection would lie */
+    var bgOk=!!bg&&bgSat<42&&(bgAvg>188||bgAvg<82);
+    /* per-row fraction of non-background pixels in the avatar
+       column's centre band (inside the rounded corners, clear of
+       the nickname / post text to the right) */
+    var bx0=Math.max(0,Math.round(cx-size*0.30)),
+        bx1=Math.min(W-1,Math.round(cx+size*0.30));
+    var f0=Math.max(0,Math.floor(predTop-size*1.8)),
+        f1=Math.min(H-1,Math.ceil(predTop+size*2.8)), f=[];
+    if(bgOk){
+      for(var y=f0;y<=f1;y++){
+        var hit=0;
+        for(var x=bx0;x<=bx1;x++){
+          var c=px(x,y);
+          if(Math.abs(c[0]-bg.r)+Math.abs(c[1]-bg.g)+Math.abs(c[2]-bg.b)>72) hit++;
+        }
+        f[y-f0]=hit/(bx1-bx0+1);
+      }
+    }
+    function meanF(a,b){
+      a=Math.max(f0,a); b=Math.min(f1,b);
+      if(b<a) return 0;
+      var s=0;
+      for(var y=a;y<=b;y++){
+        var v=f[y-f0]||0, n=1;
+        if(y>f0){ v+=f[y-1-f0]||0; n++; }
+        if(y<f1){ v+=f[y+1-f0]||0; n++; }
+        s+=v/n;
+      }
+      return s/(b-a+1);
+    }
+    /* strongest background<->content transition near centre;
+       dir=+1 top edge (first avatar row), dir=-1 bottom edge
+       (first row below the avatar). The outside window is short
+       so a cover / nav bar ending a few px above the avatar does
+       not mask the transition; the inside window is longer so a
+       thin separator line cannot fake an edge. */
+    function findEdge(center,dir){
+      var best=null, shortW=Math.max(3,Math.round(size*0.09)),
+          longW=Math.max(5,Math.round(size*0.20));
+      var lo=Math.round(center-size*1.35), hi=Math.round(center+size*1.35);
+      for(var y=lo;y<=hi;y++){
+        var before,after;
+        if(dir>0){ before=meanF(y-shortW,y-1); after=meanF(y,y+longW-1); }
+        else{ before=meanF(y-longW,y-1); after=meanF(y,y+shortW-1); }
+        var inside=dir>0?after:before, outside=dir>0?before:after;
+        var jump=inside-outside;
+        if(inside<0.42||outside>0.38||jump<0.30) continue;
+        var score=jump-0.22*Math.abs(y-center)/size;
+        if(!best||score>best.score)
+          best={y:y,score:score,jump:jump,inside:inside,outside:outside};
+      }
+      return best;
+    }
+    var topEdge=bgOk?findEdge(predTop,1):null;
+    var botEdge=bgOk?findEdge(predTop+size,-1):null;
+    var edgeTop=null, edgeStrong=false;
+    if(topEdge&&botEdge){
+      var hh=botEdge.y-topEdge.y;
+      if(hh>=size*0.55&&hh<=size*1.45){
+        /* centre the known square on the measured span: if one
+           edge shrank inward (pale avatar top / bottom), the
+           error is split instead of doubled on one side */
+        edgeTop=(topEdge.y+botEdge.y-size)/2;
+        edgeStrong=hh>=size*0.88&&hh<=size*1.12&&
+                   topEdge.jump>0.45&&botEdge.jump>0.45;
+      }else{
+        edgeTop=Math.abs(topEdge.y-predTop)<=Math.abs(botEdge.y-size-predTop)
+          ? topEdge.y : botEdge.y-size;
+      }
+    }else if(topEdge) edgeTop=topEdge.y;
+    else if(botEdge) edgeTop=botEdge.y-size;
+    /* nickname anchor: blue-grey glyph band right of the avatar
+       (starting clear of the avatar itself, so a blue avatar
+       cannot fake a nickname), glyph height ~0.36 of the avatar
+       size, starting where a nickname starts */
+    var nickTop=null;
+    (function(){
+      var x0=Math.ceil((baseRect.x+baseRect.w+0.008)*W),
+          x1=Math.round(W*0.62);
+      var y0=Math.max(0,Math.round(predTop-size*1.35)),
+          y1=Math.min(H-1,Math.round(predTop+size*1.75));
+      var minRow=Math.max(4,Math.round(W*0.008)), rows=[];
+      for(var y=y0;y<=y1;y++){
+        var n=0,left=-1;
+        for(var x=x0;x<=x1;x++){
+          var c=px(x,y), avg=(c[0]+c[1]+c[2])/3;
+          if(c[2]-c[0]>=20&&c[2]>=c[1]-4&&avg>=55&&avg<=198){
+            n++; if(left<0) left=x;
+          }
+        }
+        if(n>=minRow) rows.push({y:y,n:n,left:left});
+      }
+      var gap=Math.max(2,Math.round(size*0.03)), groups=[];
+      rows.forEach(function(r){
+        var g=groups[groups.length-1];
+        if(g&&r.y-g[g.length-1].y<=gap) g.push(r); else groups.push([r]);
+      });
+      var bestScore=-Infinity;
+      groups.forEach(function(g){
+        var bh=g[g.length-1].y-g[0].y+1;
+        if(bh<size*0.20||bh>size*0.58) return;
+        var left=Math.min.apply(null,g.map(function(r){return r.left;}));
+        if(left<W*0.115||left>W*0.26) return;
+        var implied=g[0].y-size*0.19;
+        if(Math.abs(implied-predTop)>size*1.35) return;
+        var ink=g.reduce(function(s,r){return s+r.n;},0);
+        var score=-Math.abs(implied-predTop)/size
+                  -0.6*Math.abs(bh/size-0.36)
+                  +Math.min(0.2,ink/(size*size));
+        if(score>bestScore){ bestScore=score; nickTop=implied; }
+      });
+    })();
+    var chosen=null;
+    if(edgeTop!=null&&nickTop!=null)
+      chosen=Math.abs(edgeTop-nickTop)<=size*0.28?edgeTop
+             :(edgeStrong?edgeTop:nickTop);
+    else chosen=edgeTop!=null?edgeTop:nickTop;
+    if(chosen==null) return null;
+    if(Math.abs(chosen-predTop)>size*0.9){
+      /* a far move needs both anchors agreeing, else it is more
+         likely the next post / a cover edge than this avatar */
+      if(edgeTop==null||nickTop==null||
+         Math.abs(edgeTop-nickTop)>size*0.25||
+         Math.abs(chosen-predTop)>size*1.35) return null;
+    }
+    chosen=clamp(chosen,0,Math.max(0,H-size));
+    return { y:chosen/H, offset:(chosen-predTop)/size,
+             edge:edgeTop!=null, nick:nickTop!=null };
+  }
+  /* apply the detected top to the current avatar box, keeping the
+     calibrated x / width exactly as they were; the height is made
+     square from that width (a height taken as a fraction of the
+     image height squashes the box on cropped screenshots) */
+  function refineAvatarY(){
+    var el=state.els.avatar;
+    if(!el.rect||!state.imgW||!state.imgH) return false;
+    el.rect.h=clamp(el.rect.w*state.imgW/state.imgH,0.004,1-el.rect.y);
+    var det=detectAvatarY(state.ana,el.rect);
+    if(!det) return false;
+    el.rect.y=clamp(det.y,0,Math.max(0,1-el.rect.h));
+    el.rect.h=Math.min(el.rect.h,1-el.rect.y);
+    return true;
+  }
   function applyCandidate(key,cand,enable){
     var el=state.els[key];
     el.rect={ x:cand.rect.x, y:cand.rect.y, w:cand.rect.w, h:cand.rect.h };
@@ -2340,10 +2564,16 @@
        y drifted the glyph top clearly below the avatar top on her
        wider screenshot. The background cover still expands
        internally in drawTextEl to erase the original nickname. */
-    var avRect=(avatarDefault&&avatarDefault.rect)
-      ? scaledRect(avatarDefault.rect,avatarDefault.calW,avatarDefault.calH,
-                   state.imgW,state.imgH)
-      : AVATAR_DEFAULT.rect;
+    /* wherever the avatar actually landed on this screenshot
+       (detected top included) -- anchoring to the saved default
+       rect instead would put the nickname back at the old,
+       vertically inaccurate position */
+    var avRect=(state.els.avatar&&state.els.avatar.rect)
+      ? state.els.avatar.rect
+      : (avatarDefault&&avatarDefault.rect)
+        ? scaledRect(avatarDefault.rect,avatarDefault.calW,avatarDefault.calH,
+                     state.imgW,state.imgH)
+        : AVATAR_DEFAULT.rect;
     var glyphTopPx=avRect.y*state.imgH + avRect.h*state.imgH*0.03;
     var rectHPx=bh*1.12;
     el.rect=rectFromPx(t.x*s, nickRectYForGlyphTop(glyphTopPx,rectHPx),
@@ -2438,10 +2668,13 @@
       if(announce) setStatus("已识别昵称。");
       return true;
     }
-    /* avatar position is her fixed layout, not a detection problem:
-       every new screenshot (and 重新自动识别) starts from the
-       built-in default box/config; she can still drag it elsewhere.
-       A remembered default avatar layered below overrides it. */
+    /* avatar x / width / config are her fixed layout (left / right
+       already right): every new screenshot (and 重新自动识别)
+       starts from the built-in default, a remembered default
+       layered over it. The TOP, though, is detected from this
+       screenshot (detectAvatarY): the post's start moves between
+       screenshots, so the saved / fixed y was the inaccurate part.
+       She can still drag the box elsewhere afterwards. */
     applyAvatarBuiltInDefault(!!state.avatarImg||!!avatarDefault);
     if(avatarDefault&&autoApplyAvatarDefault&&defaultAvatarImg){
       state.avatarImg=defaultAvatarImg;
@@ -2450,13 +2683,16 @@
       th2.src=avatarDefault.image; th2.style.display="block";
       applyAvatarDefaultTo(state.els.avatar,!avatarDefault.calW,state.imgW,state.imgH);
     }
+    refineAvatarY();
     if(announce) setStatus("已识别头像。");
     return true;
   }
   function autoLocateAll(){
-    var t=autoLocate("time",false);
-    var n=autoLocate("nick",false);
+    /* avatar first: the nickname's row is anchored to the avatar's
+       detected top, so it must be located before the nickname */
     var a=autoLocate("avatar",false);
+    var n=autoLocate("nick",false);
+    var t=autoLocate("time",false);
     var found=[];
     if(t) found.push("时间");
     if(n) found.push("昵称");
@@ -2847,11 +3083,13 @@
       appliedDefault=true;
     }
     if(nickDefault&&autoApplyTimeDefault){
-      applyNickDefaultTo(state.els.nick,state.imgW,state.imgH);
+      applyNickDefaultTo(state.els.nick,state.imgW,state.imgH,{preserveY:true});
       appliedDefault=true;
     }
     if(avatarDefault&&autoApplyAvatarDefault&&defaultAvatarImg){
-      applyAvatarDefault();
+      /* keep the avatar top just detected on this screenshot;
+         the remembered default supplies image / x / width / config */
+      applyAvatarDefault({preserveY:true});
       appliedDefault=true;
     }
     if(!isExample&&sizeMismatch(w)&&!calibDismissed[w])
@@ -3673,7 +3911,15 @@
       if(on&&key==="avatar"&&!item.avatarImg&&avatarDefault&&defaultAvatarImg){
         item.avatarImg=defaultAvatarImg;
         item.avatarUrl=avatarDefault.image;
+        /* switching the avatar on must not move the top that was
+           detected on this item's own screenshot */
+        var keepItemAvY=item.els.avatar.rect?item.els.avatar.rect.y:null;
         applyAvatarDefaultTo(item.els.avatar,!avatarDefault.calW,item.w,item.h);
+        if(keepItemAvY!=null&&item.els.avatar.rect){
+          item.els.avatar.rect.y=keepItemAvY;
+          item.els.avatar.rect.h=clamp(
+            item.els.avatar.rect.w*item.w/item.h,0.004,1-keepItemAvY);
+        }
       }
       if(on&&!item.els[key].rect){
         e.target.checked=false;
