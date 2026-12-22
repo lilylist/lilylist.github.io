@@ -346,6 +346,170 @@
     .batch-row .btn{flex:1 1 auto}
     .batch-row .dt{flex:1 1 160px}
   }
+
+  /* ---------- 自动端适配 ----------
+     One layout, re-shaped by the device it lands on: wide desktop /
+     desktop / tablet / phone / small phone / landscape phone, plus
+     touch (coarse pointer) targets and notch safe areas. Nothing
+     here touches the editing defaults -- only how the page itself
+     is laid out. JS refits the preview on resize / rotation while
+     keeping the zoom ratio and scroll centre (see refitOnResize). */
+  :root{--gutter:14px}
+  body{overflow-x:clip}
+  .wrap{
+    padding-left:max(var(--gutter),env(safe-area-inset-left,0px));
+    padding-right:max(var(--gutter),env(safe-area-inset-right,0px));
+  }
+  .layout>*{min-width:0}
+  .slider-row input[type=range],.dt-row input,.batch-row .text-input{min-width:0}
+  img,canvas{max-width:100%}
+
+  /* wide desktop: use the extra room, wider edit column */
+  @media (min-width:1440px){
+    :root{--gutter:20px}
+    .wrap{max-width:1300px;padding-top:18px}
+    .layout{grid-template-columns:minmax(0,1fr) 404px;gap:20px}
+  }
+  /* desktop / landscape tablet: edit column narrows with the window
+     instead of squeezing the preview at a fixed 384px */
+  @media (min-width:881px) and (max-width:1439px){
+    .layout{grid-template-columns:minmax(0,1fr) clamp(336px,31vw,384px)}
+  }
+  /* short windows (small laptop, split screen): never force the
+     column taller than the viewport -- the panel scrolls instead */
+  @media (min-width:881px) and (max-height:720px){
+    .side{min-height:0}
+    .empty{min-height:min(520px,calc(100vh - 170px));min-height:min(520px,calc(100dvh - 170px))}
+  }
+
+  /* tablet portrait: preview sticky on top, controls below at a
+     comfortable reading width */
+  @media (min-width:641px) and (max-width:880px){
+    :root{--gutter:18px}
+    .stage-wrap{max-height:48vh;max-height:48dvh}
+    .panel{padding:14px 20px 18px}
+    .slider-row{grid-template-columns:88px 1fr 62px}
+    .color-row{grid-template-columns:88px 44px 1fr auto}
+    .swatches{margin-left:97px}
+    .batch-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  }
+
+  /* phone */
+  @media (max-width:640px){
+    :root{--gutter:10px}
+    .wrap{padding-top:10px}
+    .card{border-radius:16px}
+    .toolbar{border-radius:16px 16px 0 0}
+    .stage-wrap{max-height:44vh;max-height:44dvh;border-radius:0 0 16px 16px}
+    .stage-inner{padding:8px}
+    .status{margin:0 2px 9px;font-size:12.5px}
+    .calib{padding:9px 10px;gap:7px}
+    #calibText{flex-basis:100%}
+    .calib .btn{flex:1 1 auto}
+    .calib-auto{flex:1 1 auto;justify-content:center}
+    /* toolbar actions share each row evenly instead of ragged wrap;
+       zoom -/+ stay fixed-size */
+    .tool-row .btn.small{flex:1 1 auto}
+    #zoomOut,#zoomIn{flex:none;width:42px;padding:0}
+    .panel{padding:12px 13px 15px}
+    .dl{padding:13px}
+    .empty{padding:30px 16px 26px;min-height:260px}
+    .empty .row{width:100%}
+    .empty .row .btn{flex:1 1 130px}
+    .batch-row label{flex:1 1 100%}
+    .batch-row .text-input{flex:1 1 100%}
+    .mobile-bar{
+      padding-left:max(14px,env(safe-area-inset-left,0px));
+      padding-right:max(14px,env(safe-area-inset-right,0px));
+    }
+  }
+  /* small phone */
+  @media (max-width:420px){
+    .slider-row{grid-template-columns:64px 1fr 54px;gap:8px}
+    .slider-row .num{width:54px}
+    .color-row{grid-template-columns:64px 42px 1fr auto;gap:7px}
+    .swatches{margin-left:0}
+    #panel-time .chips{grid-template-columns:1fr 1fr}
+    .two-col{grid-template-columns:1fr}
+    .dt-row{flex-wrap:wrap}
+    .dt-row input{flex:1 1 100%}
+    .dt-row .btn{flex:1 1 100%}
+    .tabs{margin:10px 10px 2px}
+    .tabs button{font-size:13px}
+    .auto-row .btn{flex:1 1 42%}
+    .avatar-row .btn{flex:1}
+    .bcard .thumb{height:300px}
+    .bactions{flex-wrap:wrap}
+    .bactions .btn{flex:1 1 42%}
+  }
+  @media (max-width:340px){
+    :root{--gutter:8px}
+    .batch-grid{grid-template-columns:1fr}
+    .bcard .thumb{height:420px}
+    .seg button{padding:0 7px}
+    .toolbar .btn.small{font-size:12px;padding:0 5px}
+  }
+
+  /* landscape phone (incl. wide ones that would otherwise get the
+     desktop column with its 540px minimum): side-by-side again,
+     everything sized off the short viewport height */
+  @media (orientation:landscape) and (max-height:500px) and (max-width:1024px){
+    :root{--gutter:10px}
+    .wrap{padding-top:8px;padding-bottom:14px}
+    .status{margin-bottom:7px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,38vw,348px);
+      gap:12px;align-items:start}
+    body:not(.has-img) .layout{display:block}
+    .side{display:flex;position:sticky;top:8px;gap:12px;
+      height:calc(100vh - 96px);height:calc(100dvh - 96px);min-height:0}
+    body:not(.has-img) .side{display:none}
+    .panel-card{display:flex;flex-direction:column;flex:1;min-height:0}
+    .panel-card .tabs{flex:none}
+    .panel.on{overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
+    .dl{flex:none;padding:11px 13px}
+    .dl .big{min-height:44px}
+    body.has-img #stageCard{top:8px;margin-bottom:0}
+    .stage-wrap{max-height:calc(100vh - 158px);max-height:calc(100dvh - 158px)}
+    .stage-inner{padding:8px}
+    .empty{min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px);padding:18px}
+    .mobile-bar{display:none}
+    .batch-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  }
+
+  /* touch devices: finger-sized targets, bigger box handles */
+  @media (hover:none) and (pointer:coarse){
+    .btn{min-height:44px}
+    .btn.small{min-height:40px}
+    .toolbar .btn.small{min-height:38px}
+    .seg button{min-height:36px}
+    .pager button{min-height:38px}
+    .tabs button{min-height:44px}
+    .chip{min-height:40px}
+    .check-row{min-height:44px}
+    .calib-auto{min-height:44px}
+    .slider-row input[type=range]{min-height:44px}
+    .slider-row .num,.slider-row select{min-height:44px}
+    .nudge button{width:44px;height:44px}
+    .nudge button.btn{height:44px}
+    .bchecks label{min-height:38px}
+    .box .handle{width:38px;height:38px;margin:-19px 0 0 -19px}
+    .box .handle::after{width:17px;height:17px}
+  }
+  /* 适宽 is the main fit on a phone (整图 shrinks a tall screenshot
+     to a thumbnail), so it stays in the toolbar at every size;
+     隐藏框线 is already in the bottom bar there */
+  @media (max-width:880px){
+    #fitWidth{display:inline-flex}
+  }
+  /* phone / tablet inputs at 16px so iOS Safari does not auto-zoom
+     the page when a field is tapped */
+  @media (max-width:880px){
+    .dt-row input,.batch-row .dt,.slider-row .num,.slider-row select,
+    .color-row .hex,.bcard .time-input{font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
 </style>
 </head>
 <body>
@@ -998,7 +1162,8 @@
     };
   }
 
-  var stage=$("#stage"), stageWrap=$("#stageWrap"), canvas=$("#canvas"), ctx=canvas.getContext("2d");
+  var stage=$("#stage"), stageWrap=$("#stageWrap"), stageInner=$("#stageInner"),
+      canvas=$("#canvas"), ctx=canvas.getContext("2d");
   var srcCanvas=document.createElement("canvas"), srcCtx=srcCanvas.getContext("2d",{willReadFrequently:true});
   var livePreview=$("#livePreview"), liveCanvas=$("#liveCanvas"), liveCtx=liveCanvas.getContext("2d");
   var statusEl=$("#status");
@@ -3023,10 +3188,17 @@
     $("#downloadBtn").disabled=false;
     $("#longPressBtn").disabled=false;
     $("#resultBox").style.display="none";
-    state.fitMode=(h/w>1.35)?"all":"width";
+    /* initial fit follows the device: a tall screenshot opens
+       整图 on desktop / tablet / landscape, but 适宽 on a portrait
+       phone, where 整图 would shrink it to an unreadable thumbnail
+       (the avatar / nickname / time being edited sit at the top,
+       in view at fit-width; the stage scrolls for the rest) */
+    var portraitPhone=window.matchMedia("(max-width:640px) and (orientation:portrait)").matches;
+    state.fitMode=(!portraitPhone&&h/w>1.35)?"all":"width";
     state.zoom=1;
     syncTabUI();
     applyZoom();
+    stageWrap.scrollTop=0; stageWrap.scrollLeft=0;
   }
   function loadSource(source,w,h,isExample){
     currentBatchId=null; /* caller re-attaches this image to a batch item */
@@ -3202,12 +3374,24 @@
   });
 
   /* ---------- zoom / mode ---------- */
-  function fitWidthPx(){ return Math.max(200, stageWrap.clientWidth-24); }
+  /* stage padding shrinks on phones (see 自动端适配 CSS), so the fit
+     width is measured from the real padding, not a fixed 24px */
+  function stagePad(){
+    var cs=getComputedStyle(stageInner);
+    return {
+      x:(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),
+      y:(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)
+    };
+  }
+  function fitWidthPx(){ return Math.max(160, stageWrap.clientWidth-stagePad().x); }
   function fitHeightPx(){
     var mh=parseFloat(getComputedStyle(stageWrap).maxHeight);
     if(!mh||isNaN(mh)) mh=window.innerHeight*0.5;
-    return Math.max(160,mh-24);
+    return Math.max(140,mh-stagePad().y);
   }
+  /* last laid-out stage size, so a resize / rotation / split-screen
+     change can refit the preview to the new device shape */
+  var lastStageW=0, lastStageMaxH=0;
   function applyZoom(){
     if(!state.img) return;
     var base=fitWidthPx(), w;
@@ -3219,6 +3403,34 @@
     }
     stage.style.width=Math.round(w)+"px";
     $("#zoomVal").textContent=Math.round(state.zoom*100)+"%";
+    lastStageW=stageWrap.clientWidth;
+    lastStageMaxH=parseFloat(getComputedStyle(stageWrap).maxHeight)||0;
+  }
+  /* 自动端适配: when the window / orientation / device shape changes,
+     refit the preview at the SAME zoom ratio (100% stays fit-width,
+     200% stays twice fit-width) and keep the same point of the
+     screenshot centred, instead of leaving a stale pixel width.
+     Height-only wobbles (mobile URL bar showing / hiding) are
+     ignored unless 整图 fit is on and the stage height really moved,
+     so scrolling the page never makes the preview jump. */
+  var refitQueued=false;
+  function refitOnResize(){
+    if(refitQueued) return;
+    refitQueued=true;
+    requestAnimationFrame(function(){
+      refitQueued=false;
+      if(!state.img||stageWrap.hidden) return;
+      var w=stageWrap.clientWidth,
+          mh=parseFloat(getComputedStyle(stageWrap).maxHeight)||0;
+      var widthMoved=Math.abs(w-lastStageW)>1;
+      var heightMoved=state.fitMode==="all"&&Math.abs(mh-lastStageMaxH)>90;
+      if(!widthMoved&&!heightMoved) return;
+      var cx=stageWrap.scrollWidth?(stageWrap.scrollLeft+stageWrap.clientWidth/2)/stageWrap.scrollWidth:.5;
+      var cy=stageWrap.scrollHeight?(stageWrap.scrollTop+stageWrap.clientHeight/2)/stageWrap.scrollHeight:.5;
+      applyZoom();
+      stageWrap.scrollLeft=cx*stageWrap.scrollWidth-stageWrap.clientWidth/2;
+      stageWrap.scrollTop=cy*stageWrap.scrollHeight-stageWrap.clientHeight/2;
+    });
   }
   function scrollToRect(key){
     var el=state.els[key];
@@ -3246,7 +3458,9 @@
   $("#zoomOut").addEventListener("click",function(){ state.fitMode="width"; state.zoom=clamp(state.zoom/1.3,.15,5); applyZoom(); });
   $("#fitWidth").addEventListener("click",function(){ state.fitMode="width"; state.zoom=1; applyZoom(); });
   $("#fitAll").addEventListener("click",function(){ state.fitMode="all"; applyZoom(); stageWrap.scrollTop=0; stageWrap.scrollLeft=0; });
-  window.addEventListener("resize",function(){ if(state.fitMode==="all"||state.zoom===1) applyZoom(); });
+  window.addEventListener("resize",refitOnResize);
+  window.addEventListener("orientationchange",refitOnResize);
+  if(window.visualViewport) window.visualViewport.addEventListener("resize",refitOnResize);
   function setMode(m){
     state.mode=m;
     $("#modeDraw").classList.toggle("on",m==="draw");
