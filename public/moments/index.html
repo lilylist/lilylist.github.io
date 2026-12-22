@@ -602,6 +602,7 @@
   .batch-unify .btn{width:100%}
   .batch-unify .btn.primary{margin-top:auto}
   .batch-export-row{align-items:center;gap:8px}
+  .batch-export-hint{flex:1 1 230px;font-size:12.5px;color:var(--sub);line-height:1.55}
   #batchSelectAll{margin-left:auto}
 
   @media (max-width:880px){
@@ -898,7 +899,7 @@
         </div>
         <button type="button" class="btn primary big" id="downloadBtn" disabled>下载高清 PNG</button>
         <div class="dl-actions">
-          <a class="btn sub-btn" id="singleSave" hidden download="朋友圈-改时间.png">保存 PNG</a>
+          <a class="btn sub-btn" id="singleSave" hidden download="moments.png">保存 PNG</a>
           <button type="button" class="btn sub-btn" id="longPressBtn" disabled>长按保存</button>
         </div>
         <div class="result" id="resultBox">
@@ -944,8 +945,9 @@
     </div>
     <div class="batch-row batch-export-row">
       <button type="button" class="btn primary" id="batchZip" style="min-height:46px;padding:0 18px">批量导出 ZIP</button>
-      <a class="btn primary" id="batchZipSave" hidden download="朋友圈改时间-批量导出.zip" style="min-height:46px;padding:0 18px">保存 ZIP</a>
+      <a class="btn primary" id="batchZipSave" hidden download="moments-batch.zip" style="min-height:46px;padding:0 18px">保存 ZIP</a>
       <button type="button" class="btn" id="batchEach">逐张下载</button>
+      <span class="batch-export-hint">Windows 解压被拦时：右键 ZIP → 属性 → 勾选「解除锁定」再解压。</span>
       <button type="button" class="btn small" id="batchSelectAll">全选</button>
       <button type="button" class="btn small" id="batchSelectNone">全不选</button>
     </div>
@@ -3941,7 +3943,7 @@
     setStatus("生成 PNG 中…");
     makeBlob(function(blob){
       setSingleBusy(false);
-      var name=batchExportName(currentBatchItem(),"朋友圈");
+      var name=dateExportName(state.els.time);
       var a=showSingleSave(blob,name);
       downloadBlob(blob,name);
       setStatus("PNG 已生成"+exportNote()+"，没自动下载就点「保存 PNG」。");
@@ -3966,7 +3968,7 @@
       lastBlobUrl=URL.createObjectURL(blob);
       $("#resultImg").src=lastBlobUrl;
       $("#resultBox").style.display="block";
-      showSingleSave(blob,batchExportName(currentBatchItem(),"朋友圈"));
+      showSingleSave(blob,dateExportName(state.els.time));
       $("#resultBox").scrollIntoView({behavior:"smooth",block:"nearest"});
       setStatus("长按图片保存"+exportNote()+"，或点「保存 PNG」。");
     },function(){
@@ -4000,10 +4002,54 @@
   function batchSelectedItems(){
     return batchItems.filter(function(it){ return it.selected; });
   }
-  function batchExportName(item,fallback){
-    var base=item?String(item.name||"朋友圈").replace(/\.[^.]*$/,""):(fallback||"朋友圈");
-    base=base.replace(/[\\/:*?"<>|]/g,"_").trim()||"朋友圈";
-    return base+"-改时间.png";
+  /* Export filenames use the date finally shown on the image
+     itself (the edited Moments time, e.g. 2026-12-22_1707.png) --
+     never the export day, and pure ASCII digits/letters: Chinese
+     names inside a downloaded ZIP are one of the things that make
+     Windows Security block extraction as "possibly harmful".
+     Text that carries no readable date (time edit off, or a custom
+     label) falls back to moments / moments-01 style names. */
+  function dateExportName(timeEl,fallbackIndex){
+    var pad=function(n){ return String(n).padStart(2,"0"); };
+    var fallback="moments"+(fallbackIndex!=null?"-"+pad(fallbackIndex+1):"")+".png";
+    if(!timeEl||!timeEl.enabled) return fallback;
+    var text=String(timeEl.text||"").trim();
+    if(!text) return fallback;
+    var now=new Date(), y=null, mo=null, d=null, hh=null, mm=null, ss=null, m;
+    var takeTime=function(t){
+      var tm=/(\d{1,2})[:：](\d{2})(?:[:：](\d{2}))?/.exec(t||"");
+      if(tm){ hh=+tm[1]; mm=+tm[2]; ss=tm[3]!=null?+tm[3]:null; }
+    };
+    if((m=/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/.exec(text))){
+      y=+m[1]; mo=+m[2]; d=+m[3]; takeTime(text.slice(m.index+m[0].length));
+    }else if((m=/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(text))){
+      y=+m[1]; mo=+m[2]; d=+m[3]; takeTime(text.slice(m.index+m[0].length));
+    }else if((m=/(\d{1,2})\s*月\s*(\d{1,2})\s*日/.exec(text))){
+      y=now.getFullYear(); mo=+m[1]; d=+m[2]; takeTime(text.slice(m.index+m[0].length));
+    }else if((m=/(今天|昨天|前天)/.exec(text))){
+      var base=new Date(now.getFullYear(),now.getMonth(),now.getDate()-
+        (m[1]==="昨天"?1:m[1]==="前天"?2:0));
+      y=base.getFullYear(); mo=base.getMonth()+1; d=base.getDate(); takeTime(text);
+    }else if((m=/(\d+)\s*(小时|分钟)前/.exec(text))){
+      var rel=new Date(now.getTime()-(+m[1])*(m[2]==="小时"?36e5:6e4));
+      y=rel.getFullYear(); mo=rel.getMonth()+1; d=rel.getDate();
+      hh=rel.getHours(); mm=rel.getMinutes();
+    }else if(/刚刚/.test(text)){
+      y=now.getFullYear(); mo=now.getMonth()+1; d=now.getDate();
+      hh=now.getHours(); mm=now.getMinutes();
+    }else if(/^\d{1,2}[:：]\d{2}/.test(text)){
+      y=now.getFullYear(); mo=now.getMonth()+1; d=now.getDate(); takeTime(text);
+    }else return fallback;
+    /* reject impossible dates/times instead of naming a file
+       after a date that does not exist */
+    var probe=new Date(y,mo-1,d);
+    if(probe.getFullYear()!==y||probe.getMonth()!==mo-1||probe.getDate()!==d) return fallback;
+    if(hh==null) return y+"-"+pad(mo)+"-"+pad(d)+".png";
+    if(hh>23||mm>59||(ss!=null&&ss>59)) return fallback;
+    return y+"-"+pad(mo)+"-"+pad(d)+"_"+pad(hh)+pad(mm)+(ss?pad(ss):"")+".png";
+  }
+  function batchExportName(item,fallbackIndex){
+    return dateExportName(item&&item.els?item.els.time:null,fallbackIndex);
   }
   function batchBadge(item){
     var t=item.els.time;
@@ -4733,40 +4779,58 @@
     return (crc^0xFFFFFFFF)>>>0;
   }
   /* STORE-method ZIP (PNGs are already compressed): no library needed,
-     so the exported standalone tool file can batch-export too */
+     so the exported standalone tool file can batch-export too.
+     Written strictly to the APPNOTE layout, the way Windows
+     Explorer's own compressor writes it -- plain ASCII entry
+     names (no UTF-8 flag needed), version-needed 1.0 for STORE,
+     a real DOS date/time, DOS archive attribute on every entry,
+     no extra fields or comments. Anything exotic here (Chinese
+     entry names, zeroed attributes/timestamps) is what makes
+     Windows Security treat extracted PNGs as "possibly harmful"
+     and block them. */
   function makeZip(entries){
     var enc=new TextEncoder(), parts=[], central=[], offset=0;
     var now=new Date();
+    var year=clamp(now.getFullYear(),1980,2107);
     var dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((now.getSeconds()>>1)&31);
-    var dosDate=(((Math.max(1980,now.getFullYear())-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+    var dosDate=(((year-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
     entries.forEach(function(en){
-      var nameBytes=enc.encode(en.name), data=en.data, crc=crc32(data);
+      /* last line of defence: entry names stay pure ASCII even if
+         a future caller hands in something else */
+      var safeName=String(en.name||"moments.png").replace(/[^\x20-\x7E]/g,"_")
+        .replace(/[\\/:*?"<>|]/g,"_");
+      var nameBytes=enc.encode(safeName), data=en.data, crc=crc32(data);
       var local=new DataView(new ArrayBuffer(30));
-      local.setUint32(0,0x04034b50,true);
-      local.setUint16(4,20,true);
-      local.setUint16(6,0x0800,true); /* UTF-8 filenames */
-      local.setUint16(8,0,true);
+      local.setUint32(0,0x04034b50,true); /* local file header */
+      local.setUint16(4,10,true);         /* version needed: 1.0 (STORE) */
+      local.setUint16(6,0,true);          /* flags: ASCII names, no data descriptor */
+      local.setUint16(8,0,true);          /* method: STORE */
       local.setUint16(10,dosTime,true);
       local.setUint16(12,dosDate,true);
       local.setUint32(14,crc,true);
       local.setUint32(18,data.length,true);
       local.setUint32(22,data.length,true);
       local.setUint16(26,nameBytes.length,true);
-      local.setUint16(28,0,true);
+      local.setUint16(28,0,true);         /* extra field length */
       parts.push(new Uint8Array(local.buffer),nameBytes,data);
       var cen=new DataView(new ArrayBuffer(46));
-      cen.setUint32(0,0x02014b50,true);
-      cen.setUint16(4,20,true);
-      cen.setUint16(6,20,true);
-      cen.setUint16(8,0x0800,true);
-      cen.setUint16(10,0,true);
+      cen.setUint32(0,0x02014b50,true);   /* central directory header */
+      cen.setUint16(4,20,true);           /* version made by: 2.0, MS-DOS host */
+      cen.setUint16(6,10,true);           /* version needed: 1.0 (STORE) */
+      cen.setUint16(8,0,true);            /* flags */
+      cen.setUint16(10,0,true);           /* method: STORE */
       cen.setUint16(12,dosTime,true);
       cen.setUint16(14,dosDate,true);
       cen.setUint32(16,crc,true);
       cen.setUint32(20,data.length,true);
       cen.setUint32(24,data.length,true);
       cen.setUint16(28,nameBytes.length,true);
-      cen.setUint32(42,offset,true);
+      cen.setUint16(30,0,true);           /* extra field length */
+      cen.setUint16(32,0,true);           /* comment length */
+      cen.setUint16(34,0,true);           /* disk number start */
+      cen.setUint16(36,0,true);           /* internal attributes */
+      cen.setUint32(38,0x20,true);        /* external attributes: DOS archive */
+      cen.setUint32(42,offset,true);      /* local header offset */
       central.push(new Uint8Array(cen.buffer),nameBytes);
       offset+=30+nameBytes.length+data.length;
     });
@@ -4781,8 +4845,8 @@
   }
   function uniqueExportNames(items){
     var used={}, names=[];
-    items.forEach(function(it){
-      var name=batchExportName(it);
+    items.forEach(function(it,idx){
+      var name=batchExportName(it,idx);
       if(used[name]){
         var base=name.replace(/\.png$/,""), i=2;
         while(used[base+"-"+i+".png"]) i++;
@@ -4803,7 +4867,7 @@
     if(batchZipSaveUrl) URL.revokeObjectURL(batchZipSaveUrl);
     batchZipSaveUrl=URL.createObjectURL(blob);
     a.href=batchZipSaveUrl;
-    a.download="朋友圈改时间-批量导出.zip";
+    a.download="moments-batch.zip";
     a.textContent="保存 ZIP（"+count+" 张 · "+fmtMB(blob.size)+"）";
     a.hidden=false;
     return a;
@@ -4852,7 +4916,7 @@
          large PNGs the tap's user-activation has expired and phone
          webviews silently block the programmatic click, so the
          visible 保存 ZIP link (a fresh tap) is the reliable path */
-      downloadBlob(zip,"朋友圈改时间-批量导出.zip");
+      downloadBlob(zip,"moments-batch.zip");
       var msg="ZIP 已生成（"+items.length+" 张 · "+fmtMB(zip.size)+"）"+exportNote()+
               "，没自动下载就点「保存 ZIP」。";
       setBatchProgress(msg); setStatus(msg);
