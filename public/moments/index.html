@@ -948,6 +948,24 @@
      the date font size (the original layout's gap); the icon may be
      hand-tuned closer, but never over the time glyphs themselves */
   var TRASH_GAP = 0.38, TRASH_MIN_GAP = 0.10;
+  /* The new time sat a hair too high on her screenshot (very
+     subtle -- ~2px at her resolution): textBaseline="middle"
+     centres the em box, not the glyph ink, so the drawn date
+     reads slightly above the original row's centreline. Nudge
+     the time glyphs down by this fraction of the font size
+     (~1.5px at the 920 baseline, ~2px on her wider screenshot).
+     Draw-level, so template / detection / calibrated default /
+     batch all get it and her panel dy stays whatever she set;
+     the trash icon is NOT nudged -- it stays on the original
+     row's centreline at her calibrated 100/0/0. */
+  var TIME_DY_NUDGE = 0.045;
+  /* And the new time's font a touch bigger (~3%, about a pixel at
+     her resolution). Draw-level via effectiveTextSize, like the
+     nudge: template / detection / calibrated default / batch all
+     get it, the panel 字号 stays whatever she set, and re-saving
+     a default cannot compound it. The trash icon keeps its
+     calibrated size (trashGeom divides the scale back out). */
+  var TIME_SIZE_SCALE = 1.03;
   function trashAtDefault(el,d){
     return (el.trashScale||100)===d.scale &&
            (el.trashDx||0)===d.dx && (el.trashDy||0)===d.dy;
@@ -1294,6 +1312,9 @@
     var r=rectPx(el.rect,W,H);
     if(el.enabled&&(key==="nick"||key==="time")){
       r.x+=el.dx||0; r.y+=el.dy||0;
+      /* the box follows the time glyphs' slight downward nudge
+         (TIME_DY_NUDGE in drawTextEl), so box and export agree */
+      if(key==="time") r.y+=(el.size||0)*TIME_DY_NUDGE;
     }
     return r;
   }
@@ -1313,7 +1334,10 @@
      gap right of the new text however long it is (trashGeom), so
      the text keeps its full size and the icon follows it. */
   function effectiveTextSize(key,el,r,c){
-    var size=el.size;
+    /* the time font drawn a touch bigger than the panel size
+       (TIME_SIZE_SCALE); the shrink-to-fit below still caps it
+       short of an existing trash icon when 带垃圾桶 is off */
+    var size=key==="time"?el.size*TIME_SIZE_SCALE:el.size;
     if(key!=="time"||el.trash||!r.w) return size;
     var W=el.rect&&el.rect.w?r.w/el.rect.w:0;
     var endX=W?originalTimeEndX(el,r,W):r.x+r.w;
@@ -1407,7 +1431,10 @@
        the date's centreline -- lid just above the glyph tops, base
        just above the glyph bottoms. At the old 0.90x the icon was
        visibly smaller than the glyphs and read as sitting low. */
-    var th=size*1.02*(el.trashScale||100)/100;
+    /* icon height from the unscaled size: the time font's slight
+       enlargement (TIME_SIZE_SCALE, inside `size` when the time
+       edit is on) must not grow her calibrated icon with it */
+    var th=(el.enabled?size/TIME_SIZE_SCALE:size)*1.02*(el.trashScale||100)/100;
     var twd=th*38/44; /* original bitmap aspect, not stretched */
     var origEndX=originalTimeEndX(el,r,W);
     var timeEndX=origEndX, anchorY=r.y+r.h/2+(el.enabled?el.dy:0);
@@ -1494,7 +1521,9 @@
     c.save(); c.globalAlpha=(alpha==null?1:alpha);
     var r=rectPx(el.rect,W,H);
     var size=effectiveTextSize(key,el,r,c);
-    var textCY=r.y+r.h/2+el.dy;
+    /* time glyphs a hair lower than the row centreline
+       (TIME_DY_NUDGE -- they read slightly high before) */
+    var textCY=r.y+r.h/2+el.dy+(key==="time"?size*TIME_DY_NUDGE:0);
     var nickBaseline=null;
     if(key==="nick"){
       var met=nickMetrics(el,size,c);
