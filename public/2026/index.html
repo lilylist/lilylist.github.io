@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>lili 的 2026 🍮</title>
+<meta name="description" content="lili 的 2026 年度小结：实习、转正、转 AI 部、首尔圣诞，还有自自。">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #fff6df 0%, #ffedc9 45%, #ffe3c2 100%);
+    color:#6b4a2b; min-height:100vh;
+  }
+  .wrap { max-width:520px; margin:0 auto; padding:36px 20px 56px; }
+  header { text-align:center; padding:18px 0 8px; }
+  .pudding { font-size:64px; line-height:1; animation:bob 2.6s ease-in-out infinite; display:inline-block; }
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
+  h1 { font-size:34px; letter-spacing:2px; color:#8a5a2b; margin-top:10px; }
+  .sub { margin-top:8px; font-size:14px; color:#a97c50; }
+  .timeline { position:relative; margin-top:34px; padding-left:34px; }
+  .timeline::before {
+    content:""; position:absolute; left:13px; top:8px; bottom:8px; width:4px; border-radius:4px;
+    background: repeating-linear-gradient(180deg,#e8b06a 0 10px,#f6cf9a 10px 20px);
+  }
+  .node { position:relative; margin-bottom:22px; opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .node.show { opacity:1; transform:none; }
+  .dot {
+    position:absolute; left:-34px; top:14px; width:30px; height:30px; border-radius:50%;
+    background:#fff; border:3px solid #e8b06a; display:flex; align-items:center; justify-content:center;
+    font-size:15px; box-shadow:0 3px 8px rgba(180,120,50,.25); z-index:1;
+  }
+  .card {
+    background:rgba(255,255,255,.88); border-radius:20px; padding:16px 18px 18px;
+    box-shadow:0 6px 18px rgba(180,120,50,.16); border:1px solid #f3ddba;
+  }
+  .when { font-size:12px; font-weight:700; letter-spacing:2px; color:#d08a3e; }
+  .card h2 { font-size:19px; margin:5px 0 6px; color:#7c4f22; }
+  .card p { font-size:14.5px; line-height:1.75; color:#8a6742; }
+  .photo {
+    margin-top:12px; height:120px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:44px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);
+  }
+  .g1{background:linear-gradient(135deg,#ffe9a8,#ffc98a)} .g2{background:linear-gradient(135deg,#ffd9a0,#ffb37e)}
+  .g3{background:linear-gradient(135deg,#cdeac0,#9fd8b4)} .g4{background:linear-gradient(135deg,#f6c6d9,#e8a2c4)}
+  .g5{background:linear-gradient(135deg,#bcd9f7,#93b8ea)} .g6{background:linear-gradient(135deg,#ffe3ae,#f7c873)}
+  .tags { margin-top:10px; display:flex; flex-wrap:wrap; gap:7px; }
+  .tag { font-size:12px; background:#fff3da; color:#a06a33; border:1px solid #f0d5a8; padding:4px 10px; border-radius:999px; }
+  footer { text-align:center; margin-top:38px; padding:26px 18px; background:rgba(255,255,255,.75);
+    border-radius:22px; border:1px dashed #e0aa66; }
+  footer .big { font-size:17px; line-height:1.9; color:#7c4f22; font-weight:600; }
+  footer .small { margin-top:10px; font-size:12.5px; color:#b08a5c; }
+  .heart { color:#e8836b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="pudding">🍮</span>
+    <h1>lili 的 2026</h1>
+    <p class="sub">一年的小事，慢慢翻给你看</p>
+  </header>
+
+  <div class="timeline">
+    <section class="node">
+      <div class="dot">🌱</div>
+      <div class="card">
+        <div class="when">4 月</div>
+        <h2>开始实习啦</h2>
+        <p>进了研发事业部，从学生变成打工人。写手册、做测试，一点点上手。</p>
+        <div class="photo g1">💻</div>
+      </div>
+    </section>
+
+    <section class="node">
+      <div class="dot">🎉</div>
+      <div class="card">
+        <div class="when">7 月</div>
+        <h2>转正！</h2>
+        <p>实习期结束，正式成为公司的一员。工牌还是那个工牌，心情不一样了。</p>
+        <div class="photo g2">🪪</div>
+      </div>
+    </section>
+
+    <section class="node">
+      <div class="dot">🤖</div>
+      <div class="card">
+        <div class="when">12 月</div>
+        <h2>转到 AI 部</h2>
+        <p>换了个新方向，开始学问数（NL2SQL）和大模型。新东西很多，慢慢啃。</p>
+        <div class="photo g3">🧠</div>
+      </div>
+    </section>
+
+    <section class="node">
+      <div class="dot">🎄</div>
+      <div class="card">
+        <div class="when">圣诞</div>
+        <h2>首尔之行</h2>
+        <p>圣诞去了首尔，冻得够呛，但也看了想看的舞台。值得。</p>
+        <div class="photo g4">🎤</div>
+      </div>
+    </section>
+
+    <section class="node">
+      <div class="dot">🛠️</div>
+      <div class="card">
+        <div class="when">这一年</div>
+        <h2>捣鼓了小工具</h2>
+        <p>闲不住，做了几个自己和朋友都能用的小东西。</p>
+        <div class="tags">
+          <span class="tag">📸 朋友圈改图工具</span>
+          <span class="tag">🧹 相册清理</span>
+          <span class="tag">🔤 0基础学雅思空间</span>
+        </div>
+        <div class="photo g5">✨</div>
+      </div>
+    </section>
+
+    <section class="node">
+      <div class="dot">🍮</div>
+      <div class="card">
+        <div class="when">还有</div>
+        <h2>有了自自</h2>
+        <p>我的 AI 伙伴，布丁狗头像。陪我改文案、做工具、想办法。</p>
+        <div class="photo g6">🍮</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p class="big">不算多厉害的一年，但每一步都算数。<br>2027 继续往前走吧 ✨</p>
+    <p class="small">— lili <span class="heart">♥</span> 2026.12.31</p>
+  </footer>
+</div>
+<script>
+  var nodes = document.querySelectorAll('.node');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target);} });
+    }, {threshold:.15});
+    nodes.forEach(function(n){ io.observe(n); });
+  } else {
+    nodes.forEach(function(n){ n.classList.add('show'); });
+  }
+</script>
+</body>
+</html>
