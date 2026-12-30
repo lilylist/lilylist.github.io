@@ -6,128 +6,240 @@
 <title>lili 的 2026 🍮</title>
 <meta name="description" content="lili 的 2026：毕业、朋友、首尔的圣诞，还有好多幸福的小事。">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(180deg, #fff6df 0%, #ffedc9 45%, #ffe3c2 100%);
-    color:#6b4a2b; min-height:100vh;
-  }
-  .wrap { max-width:520px; margin:0 auto; padding:36px 20px 56px; }
-  header { text-align:center; padding:18px 0 8px; }
-  .pudding { font-size:64px; line-height:1; animation:bob 2.6s ease-in-out infinite; display:inline-block; }
-  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
-  h1 { font-size:34px; letter-spacing:2px; color:#8a5a2b; margin-top:10px; }
-  .sub { margin-top:8px; font-size:14px; color:#a97c50; }
-  .timeline { position:relative; margin-top:34px; padding-left:34px; }
-  .timeline::before {
-    content:""; position:absolute; left:13px; top:8px; bottom:8px; width:4px; border-radius:4px;
-    background: repeating-linear-gradient(180deg,#e8b06a 0 10px,#f6cf9a 10px 20px);
-  }
-  .node { position:relative; margin-bottom:22px; opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
-  .node.show { opacity:1; transform:none; }
-  .dot {
-    position:absolute; left:-34px; top:14px; width:30px; height:30px; border-radius:50%;
-    background:#fff; border:3px solid #e8b06a; display:flex; align-items:center; justify-content:center;
-    font-size:15px; box-shadow:0 3px 8px rgba(180,120,50,.25); z-index:1;
-  }
-  .card {
-    background:rgba(255,255,255,.88); border-radius:20px; padding:16px 18px 18px;
-    box-shadow:0 6px 18px rgba(180,120,50,.16); border:1px solid #f3ddba;
-  }
-  .when { font-size:12px; font-weight:700; letter-spacing:2px; color:#d08a3e; }
-  .card h2 { font-size:19px; margin:5px 0 6px; color:#7c4f22; }
-  .card p { font-size:14.5px; line-height:1.75; color:#8a6742; }
-  .photo {
-    margin-top:12px; height:120px; border-radius:14px; display:flex; align-items:center; justify-content:center;
-    font-size:44px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);
-  }
-  .g1{background:linear-gradient(135deg,#ffe9a8,#ffc98a)} .g2{background:linear-gradient(135deg,#ffd9a0,#ffb37e)}
-  .g3{background:linear-gradient(135deg,#cdeac0,#9fd8b4)} .g4{background:linear-gradient(135deg,#f6c6d9,#e8a2c4)}
-  .g5{background:linear-gradient(135deg,#bcd9f7,#93b8ea)} .g6{background:linear-gradient(135deg,#ffe3ae,#f7c873)}
-  .tags { margin-top:10px; display:flex; flex-wrap:wrap; gap:7px; }
-  .tag { font-size:12px; background:#fff3da; color:#a06a33; border:1px solid #f0d5a8; padding:4px 10px; border-radius:999px; }
-  footer { text-align:center; margin-top:38px; padding:26px 18px; background:rgba(255,255,255,.75);
-    border-radius:22px; border:1px dashed #e0aa66; }
-  footer .big { font-size:17px; line-height:1.9; color:#7c4f22; font-weight:600; }
-  footer .small { margin-top:10px; font-size:12.5px; color:#b08a5c; }
-  .heart { color:#e8836b; }
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#5d3d22;--brown:#8a5a2b;--caramel:#d08a3e;--cream:#fff8ea;--paper:#fffdf6;--pink:#f6c6d9;--mint:#bfe3c8;--butter:#ffe3ae}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+background:
+ radial-gradient(circle at 15% 8%,rgba(246,198,217,.35),transparent 34%),
+ radial-gradient(circle at 88% 22%,rgba(191,227,200,.4),transparent 30%),
+ linear-gradient(rgba(208,138,62,.09) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(208,138,62,.09) 1px,transparent 1px),
+ #fff3d9;
+background-size:auto,auto,26px 26px,26px 26px,auto;overflow-x:hidden}
+.wrap{max-width:540px;margin:0 auto;padding:26px 18px 60px;position:relative}
+.marquee{overflow:hidden;background:var(--ink);color:#ffe9bd;border-radius:999px;padding:7px 0;transform:rotate(-1.2deg);box-shadow:0 6px 14px rgba(93,61,34,.25)}
+.marquee div{display:inline-block;white-space:nowrap;font-size:12px;font-weight:800;letter-spacing:3px;animation:roll 18s linear infinite}
+@keyframes roll{to{transform:translateX(-50%)}}
+header{text-align:center;padding:34px 6px 10px;position:relative}
+.stamp{position:absolute;right:2px;top:18px;width:76px;height:76px;border:2px dashed #d08a3e;border-radius:50%;color:#c47b35;
+display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:1px;transform:rotate(12deg);opacity:.85;background:rgba(255,255,255,.35)}
+.stamp b{font-size:17px}
+.pudding-wrap{position:relative;display:inline-block;cursor:pointer;user-select:none}
+.pudding{font-size:78px;line-height:1;display:inline-block;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(180,120,50,.3))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+.tap-hint{font-size:11px;color:#b08a5c;margin-top:4px;letter-spacing:2px}
+.heart-pop{position:absolute;left:50%;top:8px;font-size:20px;pointer-events:none;animation:floatUp 1.15s ease-out forwards;z-index:5}
+@keyframes floatUp{to{transform:translate(var(--dx),-92px) rotate(var(--rr)) scale(1.35);opacity:0}}
+h1{font-size:42px;letter-spacing:3px;color:#7c4f22;margin-top:12px;font-weight:900;
+text-shadow:3px 3px 0 #ffd98f,-1px -1px 0 #fff}
+h1 .yr{color:#e07a4e}
+.sub{display:inline-block;margin-top:12px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;
+font-size:13.5px;font-weight:700;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1deg)}
+.doodles{display:flex;justify-content:center;gap:18px;margin-top:18px;color:#d08a3e;font-size:17px}
+.doodles span{animation:twinkle 2s ease-in-out infinite}
+.doodles span:nth-child(2){animation-delay:.4s}.doodles span:nth-child(3){animation-delay:.8s}.doodles span:nth-child(4){animation-delay:1.2s}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85) rotate(-8deg)}50%{opacity:1;transform:scale(1.15) rotate(8deg)}}
+.timeline{margin-top:38px;display:flex;flex-direction:column;gap:44px}
+.node{position:relative;opacity:0;transform:translateY(34px) rotate(var(--tilt,0deg));transition:opacity .7s ease,transform .7s cubic-bezier(.2,1.4,.4,1)}
+.node.show{opacity:1;transform:translateY(0) rotate(var(--tilt,0deg))}
+.node:nth-child(odd){--tilt:-1.4deg;margin-right:26px}
+.node:nth-child(even){--tilt:1.3deg;margin-left:26px}
+.tape{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-3deg);width:118px;height:28px;z-index:3;
+background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px),var(--tape,#f2b8c6);
+opacity:.88;clip-path:polygon(2% 12%,98% 0,100% 84%,0 100%);box-shadow:0 2px 5px rgba(93,61,34,.18)}
+.polaroid{background:var(--paper);padding:14px 14px 16px;border-radius:6px;box-shadow:0 16px 32px rgba(120,78,35,.22),0 3px 8px rgba(120,78,35,.15);position:relative}
+.polaroid:active{animation:wiggle .45s ease}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.6deg) scale(1.015)}75%{transform:rotate(1.6deg) scale(1.015)}}
+.scene{height:196px;border-radius:4px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.scene .big{font-size:76px;filter:drop-shadow(0 8px 8px rgba(93,61,34,.25));z-index:2}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.55),transparent 46%)}
+.s-grad{background:linear-gradient(160deg,#ffe9a8,#ffc98a 60%,#ffb37e)}
+.s-day{background:linear-gradient(160deg,#fff0c4,#ffd9a0 55%,#f6c6d9)}
+.s-friend{background:linear-gradient(160deg,#fde3ee,#f6c6d9 55%,#e8a2c4)}
+.s-seoul{background:linear-gradient(165deg,#2e3a5c,#5a6ea8 55%,#c9d6f2)}
+.s-zizi{background:linear-gradient(160deg,#ffe3ae,#f7c873 60%,#eaa94e)}
+.snow i{position:absolute;color:#fff;font-style:normal;animation:fall linear infinite;z-index:1}
+@keyframes fall{to{transform:translateY(230px) rotate(160deg)}}
+.confetti-dot{position:absolute;border-radius:50%;z-index:1}
+.caption{padding:14px 4px 2px}
+.when{display:inline-block;font-size:11px;font-weight:900;letter-spacing:3px;color:#fff;background:var(--caramel);
+padding:4px 12px;border-radius:999px;transform:rotate(-1.5deg);box-shadow:2px 2px 0 rgba(93,61,34,.35)}
+.caption h2{font-size:23px;margin:9px 0 6px;color:#6e4520;font-weight:900;letter-spacing:1px}
+.caption p{font-size:14.5px;line-height:1.8;color:#8a6742}
+.hand{font-family:"Comic Sans MS","PingFang SC",cursive;color:#c47b35;font-size:13px;margin-top:8px;transform:rotate(-1deg)}
+.sticker{position:absolute;z-index:4;font-size:12px;font-weight:900;padding:6px 12px;border-radius:999px;border:2px solid #fff;
+box-shadow:0 5px 12px rgba(93,61,34,.25);letter-spacing:1px}
+.st-a{right:-10px;top:44px;background:#ffe3ae;color:#8a5a2b;transform:rotate(9deg)}
+.st-b{left:-12px;bottom:86px;background:#bfe3c8;color:#3f6b4c;transform:rotate(-8deg)}
+.st-c{right:-8px;bottom:96px;background:#f6c6d9;color:#8c4a68;transform:rotate(7deg)}
+.fourcut{position:absolute;right:16px;top:16px;width:64px;background:#fff;padding:5px 5px 16px;border-radius:3px;z-index:3;
+box-shadow:0 10px 20px rgba(0,0,0,.3);transform:rotate(6deg)}
+.fourcut i{display:block;height:44px;margin-bottom:4px;border-radius:2px}
+.fourcut i:nth-child(1){background:linear-gradient(140deg,#f6c6d9,#e8a2c4)}
+.fourcut i:nth-child(2){background:linear-gradient(140deg,#ffe3ae,#f7c873)}
+.fourcut i:nth-child(3){background:linear-gradient(140deg,#bfe3c8,#8fce9f)}
+.fourcut i:nth-child(4){background:linear-gradient(140deg,#c9d6f2,#93b8ea)}
+.fourcut span{display:block;text-align:center;font-size:8.5px;font-weight:800;letter-spacing:1px;color:#8a6742;margin-top:2px}
+.ticket{margin-top:14px;background:#fff;border:2px dashed #e0aa66;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.ticket b{font-size:13px;letter-spacing:2px}.ticket small{color:#b08a5c;font-size:11px;letter-spacing:1px}
+.barcode{height:30px;width:86px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px)}
+.receipt{margin:6px 8px 0;background:#fff;padding:16px 18px;font-size:13px;line-height:2;color:#7c5a36;
+clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),97% 100%,94% calc(100% - 8px),91% 100%,88% calc(100% - 8px),85% 100%,82% calc(100% - 8px),79% 100%,76% calc(100% - 8px),73% 100%,70% calc(100% - 8px),67% 100%,64% calc(100% - 8px),61% 100%,58% calc(100% - 8px),55% 100%,52% calc(100% - 8px),49% 100%,46% calc(100% - 8px),43% 100%,40% calc(100% - 8px),37% 100%,34% calc(100% - 8px),31% 100%,28% calc(100% - 8px),25% 100%,22% calc(100% - 8px),19% 100%,16% calc(100% - 8px),13% 100%,10% calc(100% - 8px),7% 100%,4% calc(100% - 8px),1% 100%,0 calc(100% - 8px));
+box-shadow:0 10px 22px rgba(120,78,35,.16);transform:rotate(.6deg)}
+.receipt .row{display:flex;justify-content:space-between;border-bottom:1px dotted #e8cf9f}
+.receipt .total{font-weight:900;color:#6e4520}
+footer{margin-top:52px;text-align:center;position:relative}
+.footer-card{background:var(--ink);color:#ffe9bd;border-radius:24px;padding:34px 22px 30px;transform:rotate(-1deg);
+box-shadow:0 18px 34px rgba(93,61,34,.35);position:relative;overflow:hidden}
+.footer-card::before{content:"✦ ✦ ✦";position:absolute;top:12px;left:0;right:0;color:rgba(255,233,189,.4);letter-spacing:14px;font-size:13px}
+footer .big{font-size:21px;line-height:1.9;font-weight:900;letter-spacing:1px}
+footer .small{margin-top:12px;font-size:12.5px;color:#e8c491;letter-spacing:2px}
+.heart{color:#ff9d8a}
+.confetti-btn{margin-top:20px;background:#e07a4e;color:#fff;border:2px solid var(--ink);border-radius:999px;
+padding:11px 26px;font-size:14px;font-weight:900;letter-spacing:2px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.confetti-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.confetti-piece{position:fixed;top:-14px;z-index:50;pointer-events:none;animation:drop linear forwards}
+@keyframes drop{to{transform:translateY(108vh) rotate(720deg)}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="marquee"><div>HAPPY 2026 ✦ LILI ✦ HAPPY 2026 ✦ LILI ✦ HAPPY 2026 ✦ LILI ✦ HAPPY 2026 ✦ LILI ✦&nbsp;</div></div>
+
   <header>
-    <span class="pudding">🍮</span>
-    <h1>lili 的 2026</h1>
-    <p class="sub">这一年的幸福，慢慢翻给你看</p>
+    <div class="stamp"><span>SEOUL</span><b>2026</b><span>★ ★ ★</span></div>
+    <div class="pudding-wrap" id="puddingBtn" role="button" aria-label="点一点布丁狗">
+      <span class="pudding">🍮</span>
+      <div class="tap-hint">点 一 点 我</div>
+    </div>
+    <h1>lili 的 <span class="yr">2026</span></h1>
+    <span class="sub">这一年的幸福，慢慢翻给你看</span>
+    <div class="doodles"><span>✦</span><span>♡</span><span>✿</span><span>♡</span><span>✦</span></div>
   </header>
 
   <div class="timeline">
     <section class="node">
-      <div class="dot">🎓</div>
-      <div class="card">
-        <div class="when">毕业季</div>
-        <h2>好好告别</h2>
-        <p>和朋友们拍了好多照片，把学生时代的最后一点时光，认认真真收好。</p>
-        <div class="photo g1">🎓</div>
+      <div class="tape" style="--tape:#f2b8c6"></div>
+      <div class="polaroid">
+        <span class="sticker st-a">毕业快乐!</span>
+        <div class="scene s-grad"><span class="big">🎓</span></div>
+        <div class="caption">
+          <span class="when">毕 业 季</span>
+          <h2>好好告别</h2>
+          <p>和朋友们拍了好多照片，把学生时代的最后一点时光，认认真真收好。</p>
+          <p class="hand">— 青春的最后一页，也要笑着翻过去</p>
+        </div>
       </div>
     </section>
 
     <section class="node">
-      <div class="dot">🍮</div>
-      <div class="card">
-        <div class="when">日常</div>
-        <h2>幸福的小事</h2>
-        <p>有布丁狗陪着，吃好吃的，拍好看的照片。普通的日子，也闪闪发光。</p>
-        <div class="photo g2">🍰</div>
+      <div class="tape" style="--tape:#f7d774"></div>
+      <div class="polaroid">
+        <span class="sticker st-b">日常也闪光</span>
+        <div class="scene s-day"><span class="big">🍰</span></div>
+        <div class="caption">
+          <span class="when">日 常</span>
+          <h2>幸福的小事</h2>
+          <p>有布丁狗陪着，吃好吃的，拍好看的照片。普通的日子，也闪闪发光。</p>
+          <p class="hand">— 快乐不用等大事发生</p>
+        </div>
+      </div>
+      <div class="receipt">
+        <div class="row"><span>好吃的</span><span>很多很多</span></div>
+        <div class="row"><span>好看的照片</span><span>存满相册</span></div>
+        <div class="row"><span>布丁狗陪伴</span><span>每一天</span></div>
+        <div class="row total"><span>幸福合计</span><span>无价 ♡</span></div>
       </div>
     </section>
 
     <section class="node">
-      <div class="dot">🫶</div>
-      <div class="card">
-        <div class="when">朋友</div>
-        <h2>贴贴的时刻</h2>
-        <p>和朋友靠在一起拍照、说笑的那些瞬间，是这一年最暖的部分。</p>
-        <div class="photo g5">📸</div>
+      <div class="tape" style="--tape:#a8d8b9"></div>
+      <div class="polaroid">
+        <span class="sticker st-c">贴贴!</span>
+        <div class="scene s-friend"><span class="big">🫶</span></div>
+        <div class="caption">
+          <span class="when">朋 友</span>
+          <h2>贴贴的时刻</h2>
+          <p>和朋友靠在一起拍照、说笑的那些瞬间，是这一年最暖的部分。</p>
+          <p class="hand">— 有你们在，哪里都像家</p>
+        </div>
       </div>
     </section>
 
     <section class="node">
-      <div class="dot">🎄</div>
-      <div class="card">
-        <div class="when">圣诞</div>
-        <h2>首尔之行</h2>
-        <p>圣诞去了首尔，看了想看的舞台，吃了好吃的，还拍了人生四格。冻得够呛，但心里热乎乎的。</p>
-        <div class="photo g4">🎤</div>
+      <div class="tape" style="--tape:#a9c3e8"></div>
+      <div class="polaroid">
+        <div class="scene s-seoul snow" id="snowScene">
+          <span class="big">🎄</span>
+          <div class="fourcut"><i></i><i></i><i></i><i></i><span>2026 · SEOUL</span></div>
+        </div>
+        <div class="caption">
+          <span class="when">圣 诞</span>
+          <h2>首尔之行</h2>
+          <p>圣诞去了首尔，看了想看的舞台，吃了好吃的，还拍了人生四格。冻得够呛，但心里热乎乎的。</p>
+          <div class="ticket"><div><b>SEOUL ✈ 圣诞</b><br><small>舞台 · 美食 · 人生四格</small></div><div class="barcode"></div></div>
+        </div>
       </div>
     </section>
 
     <section class="node">
-      <div class="dot">🍮</div>
-      <div class="card">
-        <div class="when">还有</div>
-        <h2>有了自自</h2>
-        <p>我的 AI 伙伴，布丁狗头像。陪我聊天、想办法，把日子过得更可爱一点。</p>
-        <div class="photo g6">🍮</div>
+      <div class="tape" style="--tape:#f2b8c6"></div>
+      <div class="polaroid">
+        <span class="sticker st-a">新伙伴!</span>
+        <div class="scene s-zizi"><span class="big">🍮</span></div>
+        <div class="caption">
+          <span class="when">还 有</span>
+          <h2>有了自自</h2>
+          <p>我的 AI 伙伴，布丁狗头像。陪我聊天、想办法，把日子过得更可爱一点。</p>
+          <p class="hand">— 以后也请多多指教啦</p>
+        </div>
       </div>
     </section>
   </div>
 
   <footer>
-    <p class="big">这一年，幸福是真的。<br>2027 也要开开心心的 ✨</p>
-    <p class="small">— lili <span class="heart">♥</span> 2026.12.31</p>
+    <div class="footer-card">
+      <p class="big">这一年，幸福是真的。<br>2027 也要开开心心的 ✨</p>
+      <p class="small">— lili <span class="heart">♥</span> 2026.12.31</p>
+    </div>
+    <button class="confetti-btn" id="confettiBtn">撒 花 庆 祝 🎉</button>
   </footer>
 </div>
 <script>
-  var nodes = document.querySelectorAll('.node');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target);} });
-    }, {threshold:.15});
-    nodes.forEach(function(n){ io.observe(n); });
-  } else {
-    nodes.forEach(function(n){ n.classList.add('show'); });
-  }
+var nodes=document.querySelectorAll('.node');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}});},{threshold:.12});
+  nodes.forEach(function(n){io.observe(n);});
+}else{nodes.forEach(function(n){n.classList.add('show');});}
+// snow in Seoul scene
+var snow=document.getElementById('snowScene');
+for(var i=0;i<26;i++){var f=document.createElement('i');f.textContent='❄';
+  f.style.left=(Math.random()*96)+'%';f.style.top=(-14-Math.random()*30)+'px';
+  f.style.fontSize=(7+Math.random()*9)+'px';f.style.opacity=.55+Math.random()*.45;
+  f.style.animationDuration=(3.2+Math.random()*3.4)+'s';f.style.animationDelay=(-Math.random()*4)+'s';
+  snow.appendChild(f);}
+// pudding hearts
+var btn=document.getElementById('puddingBtn');
+btn.addEventListener('click',function(){
+  var marks=['♡','♥','✦','✿'];
+  for(var i=0;i<7;i++){var h=document.createElement('span');h.className='heart-pop';
+    h.textContent=marks[Math.floor(Math.random()*marks.length)];
+    h.style.setProperty('--dx',(Math.random()*130-65)+'px');
+    h.style.setProperty('--rr',(Math.random()*70-35)+'deg');
+    h.style.color=['#e8836b','#e8a2c4','#d08a3e'][Math.floor(Math.random()*3)];
+    h.style.animationDelay=(Math.random()*.18)+'s';
+    btn.appendChild(h);setTimeout(function(el){return function(){el.remove();};}(h),1500);}
+});
+// confetti
+document.getElementById('confettiBtn').addEventListener('click',function(){
+  var colors=['#f2b8c6','#f7d774','#a8d8b9','#a9c3e8','#e07a4e','#ffe3ae'];
+  for(var i=0;i<70;i++){var c=document.createElement('div');c.className='confetti-piece';
+    var sz=6+Math.random()*8;c.style.width=sz+'px';c.style.height=(sz*.55)+'px';
+    c.style.left=(Math.random()*100)+'vw';c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.borderRadius=Math.random()>.5?'50%':'2px';
+    c.style.animationDuration=(2.2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.5)+'s';
+    document.body.appendChild(c);setTimeout(function(el){return function(){el.remove();};}(c),5200);}
+});
 </script>
 </body>
 </html>
