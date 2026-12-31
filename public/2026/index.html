@@ -204,7 +204,8 @@
     user-select:text;-webkit-user-select:text;touch-action:auto}
   .wm-fields textarea{resize:none;line-height:1.5}
   .wm-fields input:focus,.wm-fields select:focus,.wm-fields textarea:focus{border-color:#ffd94d}
-  .wm-key{margin-top:12px}
+  .wm-key{margin-top:12px;display:none}
+  .wm-key.reveal{display:block}
   .wm-key label span{flex:0 0 58px}
   .wm-key-note{margin-top:5px;font-size:10px;line-height:1.6;letter-spacing:.04em;color:#6d7492}
   .wm-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -716,7 +717,7 @@
 
   <div class="wm-mask" id="wmMask" role="dialog" aria-modal="true" aria-label="生成你的像素小人">
     <div class="wm-card">
-      <div class="wm-head"><strong>where is me?</strong><button class="img-close" id="wmClose" type="button" aria-label="关闭">×</button></div>
+      <div class="wm-head"><strong id="wmTitle">where is me?</strong><button class="img-close" id="wmClose" type="button" aria-label="关闭">×</button></div>
       <div class="wm-sub">上传一张照片，或者描述一下你，生成一个像素小人放进这一年 ♡</div>
       <div class="wm-top">
         <div class="char-add-preview" id="wmPreview"><span class="char-add-preview-empty" id="wmPreviewEmpty">像素小人<br>预览</span><label class="char-add-plus" id="wmPlus" aria-label="上传你的照片"><span aria-hidden="true">＋</span><input type="file" id="wmFile" accept="image/*" aria-label="上传你的照片"></label></div>
@@ -729,7 +730,7 @@
           <label><span>你回</span><input id="wmReply" type="text" maxlength="14" placeholder="贴贴 ♡"></label>
         </div>
       </div>
-      <div class="wm-fields wm-key">
+      <div class="wm-fields wm-key" id="wmKeyWrap" hidden>
         <label><span>龙猫 key</span><input id="wmKey" type="password" autocomplete="off" placeholder="LongCat key（可不填）"></label>
         <div class="wm-key-note">填了就用龙猫按描述生成；key 只存在这台设备上，不填也能本地生成</div>
       </div>
@@ -740,7 +741,7 @@
       <div class="wm-status" id="wmStatus" role="status"></div>
     </div>
   </div>
-  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版17</span>
+  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版18</span>
 </main>
 
 <script src="photos1.js"></script><script src="photos2.js"></script><script src="photos3.js"></script><script src="photos4.js"></script><script src="photos5.js"></script><script>
@@ -6570,7 +6571,7 @@ function drawFinishCrowd(gy){
       built=false;build();addSay(n+' 个小人都安排在 '+v.m+' 月啦，点小人就能写描述 (≧▽≦)');
     }
   });
-  /* ---- where is me?：信件页生成自己的像素小人（上传像素化 / 描述本地或龙猫生成） ----
+  /* ---- where is me?：信件页生成自己的像素小人（上传像素化 / 描述生成） ----
      保存走同一条 customChars 路：该月路边 + 人物库「友」+ 信件舞台，刷新还在，可在人物库删 */
   (function(){
     var mask=document.getElementById('wmMask'),entry=document.getElementById('whereIsMe');
@@ -6585,6 +6586,17 @@ function drawFinishCrowd(gy){
     keyInp.addEventListener('input',function(){
       try{var v=keyInp.value.trim();if(v)localStorage.setItem(KEY_LS,v);else localStorage.removeItem(KEY_LS);}catch(e){}
     });
+    /* 隐藏入口：长按面板标题才露出 key 输入，外部打开看不到、也没有任何提示文字 */
+    (function(){
+      var title=document.getElementById('wmTitle'),wrap=document.getElementById('wmKeyWrap'),timer=0;
+      if(!title||!wrap)return;
+      function reveal(){wrap.hidden=false;wrap.classList.add('reveal');}
+      function start(e){clearTimeout(timer);timer=setTimeout(reveal,800);}
+      function cancel(){clearTimeout(timer);}
+      title.addEventListener('pointerdown',start);
+      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){title.addEventListener(ev,cancel);});
+      title.addEventListener('contextmenu',function(e){e.preventDefault();});
+    })();
     function showSprite(sprite){
       wmSprite=sprite;
       var empty=document.getElementById('wmPreviewEmpty');if(empty)empty.style.display='none';
@@ -6610,7 +6622,7 @@ function drawFinishCrowd(gy){
       wmFile=f;generate();
     });
 
-    /* 描述 -> 造型参数（本地关键词；龙猫返回的也是同一套字段） */
+    /* 描述 -> 造型参数（本地关键词；接口返回的也是同一套字段） */
     var COLOR_WORDS=[['粉','#ff8fb8'],['红','#e5484d'],['蓝','#5b8dd9'],['绿','#5fbfa3'],
       ['紫','#a78bfa'],['黄','#ffd94d'],['橙','#ff9f43'],['棕','#9a6a4a'],['咖','#9a6a4a'],
       ['灰','#9aa3b2'],['白','#f4f1e8'],['黑','#2b2f3a'],['金','#e8c85a']];
@@ -6726,7 +6738,7 @@ function drawFinishCrowd(gy){
       img.onerror=function(){done(sprite);};
       img.src=sprite;
     }
-    /* 龙猫：用户自己的 key 直连，只问造型参数，画还是本地画；失败就本地生成 */
+    /* 内部：本机已存 key 时直连，只问造型参数，画还是本地画；失败就本地生成。key 入口默认隐藏，长按标题才出现 */
     function longcatSpec(desc,key,done){
       if(!window.fetch){done(null);return;}
       var ctrl=window.AbortController?new AbortController():null;
@@ -6769,11 +6781,11 @@ function drawFinishCrowd(gy){
         say('生成好啦，选个月份放进这一年吧 ♡');
         return;
       }
-      wmBusy=true;genBtn.disabled=true;say('问龙猫 ing…');
+      wmBusy=true;genBtn.disabled=true;say('生成 ing…');
       longcatSpec(desc,key,function(raw){
         wmBusy=false;genBtn.disabled=false;
         showSprite(drawSpec(cleanSpec(raw,local)));
-        say(raw?'龙猫生成好啦，选个月份放进这一年吧 ♡':'龙猫没接上，先用本地生成啦 ♡');
+        say('生成好啦，选个月份放进这一年吧 ♡');
       });
     }
     genBtn.addEventListener('click',function(e){e.stopPropagation();generate();});
