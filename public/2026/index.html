@@ -54,7 +54,7 @@
   h1{margin:0;line-height:0;text-align:center}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* 标题色相由画布重绘驱动，不再叠 CSS filter 动画层（桌面合成空白的诱因之一） */
-  #pixelTitle{position:static;inset:auto;display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #pixelTitle{position:static;inset:auto;display:block;width:100%;height:auto;image-rendering:pixelated;-webkit-optimize-contrast;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
   .title-sign{display:block;width:min(334px,100%);max-width:100%;position:relative}
   .title-fallback{display:none;margin:0;padding:6px 2px;font:italic 900 clamp(40px,12vw,56px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:.01em;
     background:linear-gradient(90deg,#ffb3d9,#c4b5fd 55%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -192,8 +192,8 @@
   .where-me:focus-visible{outline:2px solid #ffd94d;outline-offset:3px}
   /* 收到的信：汇总入口 + 全屏收信箱 */
   .mail-entry{position:absolute;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:4;width:42px;height:42px;padding:0;border:0;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;background:transparent;filter:drop-shadow(2px 3px 0 rgba(67,50,79,.35));image-rendering:pixelated}
-  .mail-entry svg{width:34px;height:34px;display:block;shape-rendering:crispEdges;overflow:visible}
+    display:flex;align-items:center;justify-content:center;background:transparent;image-rendering:pixelated}
+  .mail-entry svg{width:34px;height:34px;display:block;overflow:visible}
   .mail-entry:active{transform:translate(1px,2px)}
   .mail-badge{position:absolute;top:0;right:0;min-width:17px;height:17px;padding:0 3px;border-radius:999px;background:#ff6fae;color:#fff;
     font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:17px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -274,14 +274,14 @@
   /* ---- 自己设置图片：小入口 + 点开配置面板 ---- */
   .img-entry{position:absolute;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;width:42px;height:42px;padding:0;border:0;border-radius:0;cursor:pointer;
     display:flex;align-items:center;justify-content:center;background:transparent;
-    filter:drop-shadow(2px 3px 0 rgba(67,50,79,.35));image-rendering:pixelated;-webkit-tap-highlight-color:transparent}
-  .img-entry svg{width:34px;height:34px;display:block;shape-rendering:crispEdges;overflow:visible}
-  .img-entry:active{transform:translate(1px,2px);filter:drop-shadow(1px 1px 0 rgba(67,50,79,.35))}
+    image-rendering:pixelated;-webkit-tap-highlight-color:transparent}
+  .img-entry svg{width:34px;height:34px;display:block;overflow:visible}
+  .img-entry:active{transform:translate(1px,2px)}
 
   /* ---- 人物库：入口在照片入口正上方 ---- */
   .char-entry{position:absolute;left:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:3;width:42px;height:42px;padding:0;border:0;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;background:transparent;filter:drop-shadow(2px 3px 0 rgba(67,50,79,.35));image-rendering:pixelated}
-  .char-entry svg{width:34px;height:34px;display:block;shape-rendering:crispEdges;overflow:visible}
+    display:flex;align-items:center;justify-content:center;background:transparent;image-rendering:pixelated}
+  .char-entry svg{width:34px;height:34px;display:block;overflow:visible}
   .char-entry:active{transform:translate(1px,2px)}
   .char-panel{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;text-align:left;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(14px + env(safe-area-inset-bottom,0px));background:#070918;contain:layout paint style;touch-action:pan-y}
   .char-panel .img-close{width:42px;height:42px;margin:-8px -8px -8px 0;border-radius:50%;background:rgba(140,165,255,.12)}
