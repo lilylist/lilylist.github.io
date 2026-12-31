@@ -155,6 +155,7 @@
   .photo-preview.on{display:flex}
   .photo-preview img{width:44px;height:44px;object-fit:cover}
   .photo-preview button{border:0;background:none;color:#9aa3c0;font-family:inherit;font-size:12px;cursor:pointer;padding:6px}
+  .photo-month{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#e8e4d8;border-radius:8px;padding:5px 6px;font-family:inherit;font-size:12px}
   .guest-submit{margin-top:22px;width:58px;height:44px;padding:7px 9px;border:2px solid #2b2350;border-radius:0;cursor:pointer;
     background:#fff3d6;filter:drop-shadow(3px 3px 0 rgba(255,122,184,.55));overflow:visible;-webkit-tap-highlight-color:transparent;
     clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
@@ -695,6 +696,7 @@
       <div class="photo-preview" id="photoPreview">
         <img id="photoPreviewImg" alt="合照预览">
         <span>今年的我们 ♡</span>
+        <label>挂到 <select class="photo-month" id="guestPhotoMonth" aria-label="合照挂到哪个月"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12" selected>12月</option></select></label>
         <button type="button" id="photoRemove">移除</button>
       </div>
       <button class="guest-submit" id="guestSubmit" type="submit" aria-label="寄出去" title="寄出去">
@@ -7489,16 +7491,19 @@ syncHUD();
   function flushGuestQueue(){
     restoreDone=true;
     var q=guestQueue;guestQueue=[];
-    q.forEach(function(job){hangGuestPhoto(job.data,job.done);});
+    q.forEach(function(job){hangGuestPhoto(job.data,job.month,job.done);});
   }
-  function hangGuestPhoto(data,done){
+  function hangGuestPhoto(data,month,done){
+    if(typeof month==='function'){done=month;month=12;}
+    month=Math.max(1,Math.min(12,parseInt(month,10)||12));
     if(!data){if(done)done(false,'empty');return;}
-    if(!restoreDone){guestQueue.push({data:data,done:done});return;}
-    var slot=SLOTS.filter(function(x){return x.key==='m12s';})[0];
+    if(!restoreDone){guestQueue.push({data:data,month:month,done:done});return;}
+    var slotKey={1:'m1',2:'m2',3:'m3',4:'m4',5:'m5',6:'m6g',7:'m7',8:'m8',9:'m9',10:'m10',11:'m11',12:'m12s'}[month];
+    var slot=SLOTS.filter(function(x){return x.key===slotKey;})[0];
     var list=curList(slot);
     if(list.indexOf(data)>=0){if(done)done(true,'already');return;}
     if(list.length>=60){if(done)done(false,'full');return;}
-    list.push(data); /* 朋友合照按寄出顺序挂在12月雪地段末尾、终点前，下一次跑就能看到 */
+    list.push(data); /* 朋友合照按寄出顺序挂在所选月份末尾，下一次跑就能看到 */
     saveList(slot,list);
     try{recalcMonthWeights();}catch(e){}
     if(done)done(true,'hung');
@@ -7900,7 +7905,7 @@ var photoInput=document.getElementById('guestPhoto');
 var preview=document.getElementById('photoPreview');
 var previewImg=document.getElementById('photoPreviewImg');
 var status=document.getElementById('guestStatus');
-var pendingPhoto='';
+var pendingPhoto='',photoMonth=document.getElementById('guestPhotoMonth');
 var lane=0, ambientTimer=null, ambientIdx=0, lastMoodAt=0;
 var PRESET=['新年快乐 ヾ(≧▽≦*)o','明年会更好 (๑•̀ㅂ•́)و✧','2027 见 ( ^_^)／~~','这一年辛苦啦 (´,,•ω•,,)♡','贴贴 (づ￣ ³￣)づ'];
 
@@ -7944,18 +7949,18 @@ function spawnDanmaku(name,msg){
   layer.appendChild(el);
   el.addEventListener('animationend',function(){el.remove();});
 }
-function addItem(name,msg,photo){
+function addItem(name,msg,photo,month){
   var items=load();
-  items.unshift({name:name,msg:msg,photo:photo||'',at:Date.now(),hung:false});
+  items.unshift({name:name,msg:msg,photo:photo||'',month:month||12,at:Date.now(),hung:false});
   var ok=save(items);
   if(!ok&&photo){items[0].photo='';ok=save(items);} /* 存不下合照时至少把话留住 */
   renderWall();
   spawnDanmaku(name,msg);
   return ok;
 }
-function hangPhoto(data,at,done){
+function hangPhoto(data,at,month,done){
   if(!data||!window.__hangGuestPhoto){if(done)done(false);return;}
-  window.__hangGuestPhoto(data,function(ok){
+  window.__hangGuestPhoto(data,month||12,function(ok){
     if(ok){ /* 标记已挂过：之后在图片设置里删掉也不会被重新挂回来 */
       var items=load(),changed=false;
       items.forEach(function(it){if(it.at===at&&!it.hung){it.hung=true;changed=true;}});
@@ -7966,7 +7971,7 @@ function hangPhoto(data,at,done){
 }
 function hangExistingPhotos(){ /* 以前已经寄出的合照也补挂到途中，只补一次；按寄出先后挂（load 是最新在前） */
   load().slice().sort(function(a,b){return (a.at||0)-(b.at||0);})
-    .forEach(function(it){if(it.photo&&!it.hung)hangPhoto(it.photo,it.at);});
+    .forEach(function(it){if(it.photo&&!it.hung)hangPhoto(it.photo,it.at,it.month||12);});
 }
 document.querySelectorAll('.mood-btn').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -8000,9 +8005,12 @@ photoInput.addEventListener('change',function(){
   if(!file)return;
   compressPhoto(file,function(data){
     pendingPhoto=data;
-    if(data){previewImg.src=data;preview.classList.add('on');status.textContent='合照选好啦，寄出后会挂到12月途中 ♡';}
+    if(data){previewImg.src=data;preview.classList.add('on');status.textContent='合照选好啦，寄出后会挂到'+photoMonth.value+'月途中 ♡';}
     else status.textContent='这张没读出来，换一张试试 (；ω；)';
   });
+});
+photoMonth.addEventListener('change',function(){
+  if(pendingPhoto)status.textContent='合照选好啦，寄出后会挂到'+photoMonth.value+'月途中 ♡';
 });
 document.getElementById('photoRemove').addEventListener('click',function(){
   pendingPhoto='';photoInput.value='';previewImg.removeAttribute('src');preview.classList.remove('on');
@@ -8021,10 +8029,10 @@ form.addEventListener('submit',function(e){
   }
   submitBtn.disabled=true;submitBtn.classList.add('flying');
   setTimeout(function(){submitBtn.classList.remove('flying');submitBtn.disabled=false;},900);
-  var photoToHang=pendingPhoto,hangAt=Date.now();
-  var ok=addItem(name,msg||'♡',pendingPhoto);
-  status.textContent=photoToHang?'收到啦，谢谢你 (づ￣ ³￣)づ 合照已经挂到12月途中啦，再跑一次就能看到 ♡':'收到啦，谢谢你 (づ￣ ³￣)づ';
-  if(photoToHang)hangPhoto(photoToHang,load()[0]&&load()[0].at,function(hungOk){
+  var photoToHang=pendingPhoto,hangAt=Date.now(),hangMonth=parseInt(photoMonth.value,10)||12;
+  var ok=addItem(name,msg||'♡',pendingPhoto,hangMonth);
+  status.textContent=photoToHang?'收到啦，谢谢你 (づ￣ ³￣)づ 合照已经挂到'+hangMonth+'月途中啦，再跑一次就能看到 ♡':'收到啦，谢谢你 (づ￣ ³￣)づ';
+  if(photoToHang)hangPhoto(photoToHang,load()[0]&&load()[0].at,hangMonth,function(hungOk){
     if(!hungOk)status.textContent='收到啦，谢谢你 (づ￣ ³￣)づ 合照先留在信里啦';
   });
   msgInput.value='';
