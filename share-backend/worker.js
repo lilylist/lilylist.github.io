@@ -314,7 +314,16 @@ async function handlePhotosPut(request, env) {
     return json({ ok: false, error: "口令不对，不能改照片集。" }, 403);
   const photos = sanitizeOwnerPhotos(body.photos);
   if (!photos) return json({ ok: false, error: "照片集不对或太多了。" }, 400);
-  const record = JSON.stringify({ updatedAt: Date.now(), photos });
+  // 平时编辑只上传改过的格子，这里跟后台现有照片集合并，别把没改的格子冲掉
+  let merged = photos;
+  try {
+    const prevRaw = store === "kv" ? await env.SHARE_KV.get("owner:photos") : memOwnerPhotos;
+    if (prevRaw) {
+      const prev = JSON.parse(prevRaw);
+      if (prev && prev.photos && typeof prev.photos === "object") merged = Object.assign({}, prev.photos, photos);
+    }
+  } catch (e) {}
+  const record = JSON.stringify({ updatedAt: Date.now(), photos: merged });
   if (record.length > 15 * 1024 * 1024)
     return json({ ok: false, error: "照片集太大了，压缩后再同步。" }, 413);
   if (store === "kv") await env.SHARE_KV.put("owner:photos", record);

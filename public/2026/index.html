@@ -418,6 +418,13 @@
     font-size:13px;font-weight:600;letter-spacing:.18em;color:#14102b;background:#ffd94d;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
   .img-restore{min-height:42px;padding:0 14px;border:1px solid rgba(140,165,255,.4);border-radius:4px;cursor:pointer;
     font-family:inherit;font-size:12px;letter-spacing:.1em;color:#c9cede;background:rgba(12,16,42,.55)}
+  .img-strip-foot{display:flex;align-items:center;gap:10px;padding-top:10px}
+  .img-makedefault{min-height:42px;padding:0 16px;border:0;border-radius:4px;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:600;letter-spacing:.14em;color:#14102b;
+    background:linear-gradient(135deg,#ffd94d,#ffb84d);box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+  .img-makedefault:active{transform:translate(1px,2px);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+  .img-makedefault:disabled{opacity:.55;cursor:default}
+  .img-foot-note{flex:1;min-width:0;font-size:10.5px;line-height:1.5;letter-spacing:.06em;color:#8d94ad}
 
   /* ---- 全适配：桌面宽屏 / 笔记本平板 / 各种手机 / 横屏矮屏 ----
      游戏区保持竖屏手机框居中（跑酷设计）；手机上铺满，桌面上是居中框。
@@ -648,8 +655,12 @@
     <button class="img-entry" id="imgEntry" type="button" aria-label="图片设置" title="图片设置"><svg viewBox="0 0 32 32" aria-hidden="true"><!-- back polaroid --><rect x="10" y="2" width="18" height="22" fill="#43324f"/><rect x="12" y="4" width="14" height="18" fill="#e6dcff"/><rect x="14" y="6" width="10" height="10" fill="#c9b8f5"/><!-- front polaroid --><rect x="3" y="6" width="20" height="24" fill="#43324f"/><rect x="5" y="8" width="16" height="20" fill="#fff8ec"/><rect x="7" y="10" width="12" height="12" fill="#bfe9f7"/><!-- pixel sun --><rect x="15" y="11" width="3" height="3" fill="#ffd166"/><rect x="16" y="10" width="1" height="1" fill="#ffd166"/><rect x="16" y="14" width="1" height="1" fill="#ffd166"/><!-- pixel hills --><rect x="7" y="19" width="12" height="3" fill="#8fd8b8"/><rect x="7" y="17" width="4" height="2" fill="#8fd8b8"/><rect x="9" y="15" width="3" height="2" fill="#8fd8b8"/><rect x="13" y="18" width="6" height="1" fill="#5fbfa3"/><rect x="15" y="16" width="3" height="2" fill="#5fbfa3"/><rect x="16" y="15" width="1" height="1" fill="#fff8ec"/><!-- tiny pixel heart --><rect x="16" y="23" width="2" height="2" fill="#ff8fb8"/><rect x="19" y="23" width="2" height="2" fill="#ff8fb8"/><rect x="16" y="25" width="5" height="1" fill="#ff8fb8"/><rect x="17" y="26" width="3" height="1" fill="#ff8fb8"/><rect x="18" y="27" width="1" height="1" fill="#ff8fb8"/></svg></button>
     <div class="img-panel" id="imgPanel" aria-label="各月图片设置">
       <div class="img-panel-head"><strong>图片</strong><button class="img-close" id="imgClose" type="button" aria-label="关闭">×</button></div>
-      <div class="img-strip-note">点某个月，先看现在有哪些图、顺序怎么样，再加减排序；只存在这台设备上 <span id="imgStripStatus"></span></div>
+      <div class="img-strip-note">点某个月增删排序，改完点下面「更新默认」，其他设备打开就是这套 <span id="imgStripStatus"></span></div>
       <div class="img-strip" id="imgStrip"></div>
+      <div class="img-strip-foot" id="imgStripFoot">
+        <button class="img-makedefault" id="imgMakeDefault" type="button">更新默认</button>
+        <span class="img-foot-note" id="imgDefaultNote">把这套照片存成新的默认，所有设备都同步</span>
+      </div>
       <div class="img-detail" id="imgDetail">
         <div class="img-detail-head">
           <button class="img-back" id="imgBack" type="button">‹ 返回</button>
@@ -7541,10 +7552,14 @@ syncHUD();
   }
   function saveList(slot,list){apply(slot,list);store(slot.key,list);scheduleSync();}
   function openDetail(slot){
-    cur=slot;strip.style.display='none';detail.classList.add('open');renderDetail();
+    cur=slot;strip.style.display='none';
+    var _sf=document.getElementById('imgStripFoot');if(_sf)_sf.style.display='none';
+    detail.classList.add('open');renderDetail();
   }
   function closeDetail(){
-    cur=null;detail.classList.remove('open');strip.style.display='';render();
+    cur=null;detail.classList.remove('open');strip.style.display='';
+    var _sf=document.getElementById('imgStripFoot');if(_sf)_sf.style.display='';
+    render();
   }
   function renderDetail(){
     if(!cur)return;
@@ -7603,7 +7618,7 @@ syncHUD();
      后台只收 data:image，默认图是 assets 路径：同步时把改过格子里的默认图转成 dataURL 一起传，
      这样删默认图/排序也能在其它设备还原；没改过的格子不传，其它设备用内嵌默认。 ---- */
   var syncTimer=0,syncOverride=null,assetCache={};
-  var DEFAULT_PHOTOS_API=''; /* 后台部署后填 https://…workers.dev：所有设备打开自动拉最新，只有上传需同步口令 */
+  var DEFAULT_PHOTOS_API='https://my2026-share.lilylistot.workers.dev'; /* 后台地址：所有设备打开自动拉最新，只有上传需同步口令 */
   function photosCfg(){
     try{return {api:((localStorage.getItem('lili2026PhotosApi')||'')||DEFAULT_PHOTOS_API).replace(/\/+$/,''),
       code:localStorage.getItem('lili2026PhotosCode')||''};}catch(e){return {api:DEFAULT_PHOTOS_API,code:''};}
@@ -7622,7 +7637,8 @@ syncHUD();
           var list=j.photos[slot.key];
           if(!Array.isArray(list))return;
           list=list.filter(function(x){return typeof x==='string'&&x.indexOf('data:image/')===0;}).slice(0,60);
-          apply(slot,list);store(slot.key,list);changed=true;
+          slot.defaults=list.slice(); /* 后台这套就是新的默认：以后「恢复默认」回到它 */
+          apply(slot,list,false);store(slot.key,list);changed=true;
         });
         if(changed){try{recalcMonthWeights();}catch(e){}
           if(window.__ownerUnlocked)say('已同步最新照片集 ♡');}
@@ -7752,6 +7768,30 @@ syncHUD();
     e.stopPropagation();if(!cur)return;
     apply(cur,cur.defaults.slice(),false);store(cur.key,null);
     say(cur.lab+'恢复默认啦');scheduleSync((function(){var o={};o[cur.key]=cur.defaults.slice();return o;})());
+  });
+  /* 更新默认：把这套照片（所有月份 + 背景）整套推到后台当成新默认，
+     以后任何设备打开自动拉这套，不用改代码重新推送部署 */
+  document.getElementById('imgMakeDefault').addEventListener('click',function(e){
+    e.stopPropagation();
+    var cfg=photosCfg();
+    if(!window.__ownerUnlocked){say('先长按标题，在主人设置里填同步口令解锁');return;}
+    if(!cfg.api||!cfg.code){say('还没配后台：长按标题 → 主人设置填同步口令');return;}
+    clearTimeout(syncTimer);syncOverride=null;
+    var full={};
+    SLOTS.forEach(function(slot){full[slot.key]=curList(slot);});
+    var body=JSON.stringify({ownerCode:cfg.code,photos:full});
+    if(body.length>14*1024*1024){say('照片集太大了，这次没传上去');return;}
+    say('正在更新默认…');
+    fetch(cfg.api+'/photos',{method:'PUT',headers:{'Content-Type':'application/json'},body:body})
+      .then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(res){
+        if(!(res.ok&&res.j&&res.j.ok)){say('没更新上：'+((res.j&&res.j.error)||'后台没响应'));return;}
+        SLOTS.forEach(function(slot){slot.defaults=full[slot.key].slice();});
+        Object.keys(custom).forEach(function(k){store(k,null);});
+        custom={};
+        render();
+        say('已更新默认 ♡ 所有设备打开都是这套');
+      }).catch(function(){say('没更新上：连不上后台');});
   });
   panel.addEventListener('click',function(e){e.stopPropagation();});
   restore(); /* 缩略图等打开图片面板时再渲染，首屏不白解码 */
@@ -8147,7 +8187,11 @@ var codeInp=document.getElementById('ownerCodeInp'),cfg=document.getElementById(
     apiInp=document.getElementById('photosApiInp'),syncInp=document.getElementById('photosCodeInp'),
     saveBtn=document.getElementById('ownerSave'),statusEl=document.getElementById('ownerStatus');
 try{apiInp.value=localStorage.getItem('lili2026PhotosApi')||'';
-    if(localStorage.getItem('lili2026PhotosCode'))syncInp.placeholder='已保存，留空不改';}catch(e){}
+    if(localStorage.getItem('lili2026PhotosCode'))syncInp.placeholder='已保存，留空不改';
+    /* 这台设备解锁过、也存了同步口令：保持解锁状态，不用每次刷新重新点 */
+    if(localStorage.getItem('lili2026PhotosCode')&&localStorage.getItem('lili2026OwnerUnlocked')==='1'){
+      window.__ownerUnlocked=true;cfg.hidden=false;saveBtn.textContent='保存同步配置';
+    }}catch(e){}
 function say(t){statusEl.textContent=t;}
 var title=document.getElementById('pixelTitle'),timer=0;
 if(title){
@@ -8169,6 +8213,7 @@ saveBtn.addEventListener('click',function(e){
     var storedCode='';try{storedCode=localStorage.getItem('lili2026PhotosCode')||'';}catch(err){}
     if(storedCode&&(codeInp.value||'').trim()!==storedCode){say('这台设备已存同步口令，填同步口令解锁');return;}
     window.__ownerUnlocked=true;cfg.hidden=false;saveBtn.textContent='保存同步配置';
+    try{localStorage.setItem('lili2026OwnerUnlocked','1');}catch(err){}
     say('解锁啦 ♡ 照片同步在下面填');
     try{window.dispatchEvent(new Event('owner-unlock'));}catch(err){}
     return;
