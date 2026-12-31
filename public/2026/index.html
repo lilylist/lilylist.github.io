@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="lili2026-build" content="2027-01-01-wechat-start">
+<meta name="lili2026-build" content="2027-01-01-letter-backfill">
 <link rel="icon" href="data:,">
 <title>Lilylist 2026</title>
 <meta name="description" content="Lilylist 的 2026 · 像素跑酷年终总结">
@@ -9158,32 +9158,87 @@ function gbToast(text){
   gbToastEl.textContent=text;gbToastEl.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){gbToastEl.classList.remove('show');},3400);
 }
+var SENT_KEY='lili2026GbCloudSentV1';
+function gbFingerprint(it){
+  var str=[it.at||'',it.name||'',it.msg||'',it.photo?it.photo.length+':'+it.photo.slice(-48):''].join('|');
+  var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  return h.toString(36)+'-'+str.length;
+}
+function loadSent(){
+  try{var o=JSON.parse(localStorage.getItem(SENT_KEY)||'{}');return o&&typeof o==='object'?o:{};}
+  catch(e){return {};}
+}
+function markCloudSent(it){
+  var fp=gbFingerprint(it),sent=loadSent();
+  sent[fp]=Date.now();
+  var keys=Object.keys(sent);
+  if(keys.length>200){keys.sort(function(a,b){return sent[a]-sent[b];});
+    keys.slice(0,keys.length-200).forEach(function(k){delete sent[k];});}
+  try{localStorage.setItem(SENT_KEY,JSON.stringify(sent));}catch(e){}
+  var items=load(),changed=false;
+  items.forEach(function(x){if(sameItem(x,it)&&!x.cloudAt){x.cloudAt=sent[fp];changed=true;}});
+  if(changed)save(items);
+}
+function isMoodPreset(it){ /* 弹幕心情按钮点出来的预设不是写给 lili 的信，不补传 */
+  return !it.photo&&it.name==='一位朋友'&&PRESET.indexOf(it.msg)>=0;
+}
 function postGuest(it){
-  if(!window.fetch)return;
   var base=apiBase();
-  if(base){try{
+  if(base&&window.fetch){try{
     fetch(base+'/guestbook',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:it.name,msg:it.msg,photo:it.photo||'',at:it.at,from:'personal'})}).catch(function(){});
   }catch(e){}}
-  /* 云端信箱：失败不影响本地保存与页面提示 */
+  /* 云端信箱：返回是否真的送达，送达才打去重标记；失败不影响本地保存与页面提示 */
+  if(!window.fetch||!window.Promise)return Promise.resolve(false);
   var topic=['lilylist','2026','letters','9x7'].join('');
   var url='https://ntfy.sh/'+topic;
   var text=(it.name||'一位朋友')+'：'+(it.msg||'♡');
   function postText(){
-    return fetch(url,{method:'POST',headers:{'Title':'Lilylist 2026 letter','Tags':'love_letter'},body:text});
+    return fetch(url,{method:'POST',headers:{'Title':'Lilylist 2026 letter','Tags':'love_letter'},body:text})
+      .then(function(r){return !!r.ok;});
   }
   try{
     if(it.photo&&it.photo.indexOf('data:image/')===0){
       var parts=it.photo.split(','),mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/jpeg';
       var bin=atob(parts[1]||''),bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      fetch(url,{method:'PUT',headers:{'Title':'Lilylist 2026 letter','Message':text.slice(0,512),'Filename':'letter-photo.jpg','Content-Type':mime},body:new Blob([bytes],{type:mime})})
-        .then(function(r){if(!r.ok)throw new Error('attach');})
-        .catch(function(){postText().catch(function(){});});
-    }else{
-      postText().catch(function(){});
+      /* 中文不能放请求头，走 query 参数，合照和文字一起送达 */
+      return fetch(url+'?message='+encodeURIComponent(text.slice(0,512)),
+        {method:'PUT',headers:{'Title':'Lilylist 2026 letter','Filename':'letter-photo.jpg','Content-Type':mime},
+         body:new Blob([bytes],{type:mime})})
+        .then(function(r){return r.ok?true:postText();})
+        .catch(function(){return postText().catch(function(){return false;});});
     }
-  }catch(e){try{postText().catch(function(){});}catch(_){}}
+    return postText().catch(function(){return false;});
+  }catch(e){return postText().catch(function(){return false;});}
+}
+var backfilling=false;
+function backfillCloud(){ /* 打开页面时把以前只存在本机的信自动补传云端，每封只补一次 */
+  if(backfilling||!window.fetch||!window.Promise)return;
+  try{ /* 多标签页/连开防重复：60 秒内只跑一轮 */
+    var lock=parseInt(localStorage.getItem('lili2026GbBackfillLock'),10)||0;
+    if(Date.now()-lock<60000)return;
+    localStorage.setItem('lili2026GbBackfillLock',String(Date.now()));
+  }catch(e){}
+  var sent=loadSent(),items=load(),changed=false;
+  items.forEach(function(it){ /* 已补传过但条目上没标记的，补标记不重发 */
+    var at=sent[gbFingerprint(it)];
+    if(!it.cloudAt&&at){it.cloudAt=at;changed=true;}
+  });
+  if(changed)save(items);
+  var queue=items.filter(function(it){
+    return !it.cloudAt&&(it.msg||it.photo)&&!isMoodPreset(it);
+  }).sort(function(a,b){return (a.at||0)-(b.at||0);});
+  if(!queue.length)return;
+  backfilling=true;
+  var chain=Promise.resolve();
+  queue.forEach(function(it){
+    chain=chain.then(function(){
+      try{localStorage.setItem('lili2026GbBackfillLock',String(Date.now()));}catch(e){}
+      return postGuest(it).then(function(ok){if(ok)markCloudSent(it);});
+    }).then(function(){return new Promise(function(res){setTimeout(res,450);});});
+  });
+  chain.then(function(){backfilling=false;}).catch(function(){backfilling=false;});
 }
 function syncMailEntry(){
   var code=ownerCode(); /* 只有本机存了主人同步口令才出现「收到的信」，别人的设备看不到入口 */
@@ -9305,7 +9360,7 @@ function addItem(name,msg,photo,sendCloud){
   if(!ok&&photo){items[0].photo='';ok=save(items);} /* 存不下合照时至少把话留住 */
   renderWall();
   spawnDanmaku(name,msg);
-  if(sendCloud)postGuest(items[0]);
+  if(sendCloud)postGuest(items[0]).then(function(ok){if(ok)markCloudSent(items[0]);});
   return ok;
 }
 function hangPhoto(data,at,done){
@@ -9416,6 +9471,7 @@ if(mailHere)mailHere.addEventListener('click',function(e){e.stopPropagation();op
 if(mailClose)mailClose.addEventListener('click',function(e){e.stopPropagation();if(mailPanel)mailPanel.classList.remove('open');});
 finalScreen.addEventListener('scroll',function(){layer.classList.toggle('dim',finalScreen.scrollTop>180);},{passive:true});
 hangExistingPhotos();
+setTimeout(backfillCloud,1800); /* 首帧先出来，再在后台补传旧信 */
 try{seenAt=parseInt(localStorage.getItem(SEEN_KEY),10)||0;
   var cached=JSON.parse(localStorage.getItem(MAIL_KEY)||'[]');mailItems=Array.isArray(cached)?cached:[];}catch(e){}
 renderMail();
