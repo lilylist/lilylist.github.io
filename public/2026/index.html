@@ -741,7 +741,7 @@
       <div class="wm-status" id="wmStatus" role="status"></div>
     </div>
   </div>
-  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版18</span>
+  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版19</span>
 </main>
 
 <script src="photos1.js"></script><script src="photos2.js"></script><script src="photos3.js"></script><script src="photos4.js"></script><script src="photos5.js"></script><script>
@@ -7585,7 +7585,9 @@ setInterval(function(){
     ['这一年好快呀','明年见 ♡'],['写信呢？','陪你写 ♡']
   ];
   function pickTarget(a){
-    var m=34;a.target=m+Math.random()*Math.max(40,CW-m*2);a.dir=a.target>=a.x?1:-1;
+    /* 只在自己均匀分到的位置附近走动，不再全场乱跑扎堆到一边 */
+    var lo=Math.max(30,(a.home||a.x)-(a.wander||24)),hi=Math.min(CW-30,(a.home||a.x)+(a.wander||24));
+    a.target=lo+Math.random()*Math.max(8,hi-lo);a.dir=a.target>=a.x?1:-1;
   }
   function stageSig(){return ROADSIDE_FRIENDS.length+'/'+customDolls.length;}
   function buildAgents(){
@@ -7613,16 +7615,20 @@ setInterval(function(){
     for(var sk=0;sk<defs.length&&skyPicked<skyCount;sk++){
       if(defs[sk].kind!=='dog'&&!skySet[sk]){skySet[sk]=1;skyPicked++;}
     }
-    var laneCount=[0,0],skyIdx=0,groundTotal=defs.length-skyPicked;
+    var laneCount=[0,0],skyIdx=0,groundTotal=defs.length-skyPicked,laneTotals=[Math.ceil(groundTotal/2),Math.floor(groundTotal/2)];
     defs.forEach(function(d,i){
       var sky=!!skySet[i];
       var lane=sky?2:(laneCount[0]<=laneCount[1]?0:1),laneIdx=sky?skyIdx++:laneCount[lane]++;
       var a={kind:d.kind,fr:d.fr||null,look:d.look||null,variant:d.variant||'',dollId:d.dollId||'',
         lane:lane,laneIdx:laneIdx,sky:sky,skyY:laneIdx%2?66:48,seat:laneIdx%3===2?'star':'cloud',
-        x:sky?40+(CW-80)*((laneIdx+.5)/Math.max(1,skyPicked))
-             :36+(CW-72)*((laneIdx+.5)/Math.max(1,Math.ceil(groundTotal/2))),
+        x:0,home:0,wander:24,
         dir:i%2?-1:1,speed:sky?5+Math.random()*4:9+Math.random()*11,phase:Math.random()*6.28,
         mode:sky?'sky':'walk',wait:0,target:0,bubble:'',bubbleT:0,bubbleDur:1,hop:0,wave:0,_gy:0,_h:60,_hopY:0};
+      /* 天上/地面两排各自横向均匀铺满全宽，两排错开半格 */
+      var rowTotal=sky?skyPicked:laneTotals[lane],slot=(CW-64)/Math.max(1,rowTotal);
+      a.home=32+slot*(laneIdx+.5)+(sky?0:(lane?slot*.18:-slot*.18));
+      a.home=Math.max(32,Math.min(CW-32,a.home));a.x=a.home;
+      a.wander=Math.max(10,Math.min(sky?30:26,slot*.42));
       agents.push(a);pickTarget(a);
       if(!sky&&i%3===2){a.mode='pause';a.wait=.7+Math.random()*1.5;} /* 不是所有人同时起步 */
     });
@@ -7693,8 +7699,9 @@ setInterval(function(){
       if(a.sky){ /* 天上慢慢漂，晃着腿，不下地 */
         a.mode='sky';a.phase+=dt*5;
         a.x+=a.dir*a.speed*dt;
-        if(a.x<36){a.x=36;a.dir=1;}
-        if(a.x>CW-36){a.x=CW-36;a.dir=-1;}
+        var slo=Math.max(32,a.home-a.wander),shi=Math.min(CW-32,a.home+a.wander);
+        if(a.x<slo){a.x=slo;a.dir=1;}
+        if(a.x>shi){a.x=shi;a.dir=-1;}
         return;
       }
       if(a.mode==='pause'){
@@ -7732,6 +7739,7 @@ setInterval(function(){
     g.setTransform(dpr,0,0,dpr,0,0);
     agents.forEach(function(a){
       a.x=Math.max(28,Math.min(CW-28,a.x));
+      a.home=Math.max(32,Math.min(CW-32,a.home||a.x));
       a.target=Math.max(28,Math.min(CW-28,a.target||a.x));
     });
     return true;
