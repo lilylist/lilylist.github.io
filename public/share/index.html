@@ -488,23 +488,6 @@
   @keyframes micPulse{0%,100%{opacity:.25}50%{opacity:1}}
   .voice-status{margin-top:9px;font-size:12.5px;line-height:1.65;color:var(--dim);min-height:18px}
   .voice-status.ok{color:var(--mint)} .voice-status.err{color:#ff9db8}
-  .voice-card{margin-top:14px;border:1px solid rgba(255,209,102,.4);border-radius:16px;
-    background:rgba(0,0,0,.3);padding:14px}
-  .voice-card[hidden]{display:none}
-  .voice-card h3{margin:0 0 11px;font-size:14px;font-weight:900;letter-spacing:.05em;color:var(--gold)}
-  .vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .vc-grid .wide{grid-column:1/-1}
-  .vc-time{display:flex;gap:8px}
-  .vc-time select{flex:0 0 92px}
-  .vc-time input{flex:1;min-width:0}
-  .voice-card .field input,.voice-card .field select{width:100%;min-height:44px;background:rgba(0,0,0,.32);
-    border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:14.5px;outline:none}
-  .voice-card .field input:focus,.voice-card .field select:focus{border-color:var(--violet)}
-  .vc-out{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
-  .vc-out-label{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--mint);margin-bottom:10px}
-  .vc-apply-row{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
-  .vc-apply-row .btn{flex:1 1 160px;min-height:52px;font-size:15px;border-radius:15px}
-  .vc-applied{margin-top:10px;font-size:13px;line-height:1.65;color:var(--mint);min-height:18px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}.danmaku{animation:none;display:none}#voiceMicBtn.listening .mic-dot{animation:none}}
 
   /* ---------- home: My 2026 main screen, settings behind the gear ---------- */
@@ -790,7 +773,7 @@
     <button type="button" class="home-icon-btn" id="homeLibBtn" aria-label="人物库" title="人物库"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="2" width="14" height="5" fill="#211d22"/><rect x="7" y="6" width="4" height="14" fill="#211d22"/><rect x="21" y="6" width="4" height="14" fill="#211d22"/><rect x="10" y="6" width="12" height="11" fill="#ffd9bd"/><rect x="10" y="6" width="12" height="4" fill="#211d22"/><rect x="13" y="12" width="2" height="3" fill="#2b2118"/><rect x="18" y="12" width="2" height="3" fill="#2b2118"/><rect x="11" y="15" width="3" height="2" fill="#ffb3c8"/><rect x="19" y="15" width="3" height="2" fill="#ffb3c8"/><rect x="15" y="16" width="3" height="1" fill="#e56b8c"/><rect x="9" y="18" width="14" height="8" fill="#ff8fb8"/><rect x="7" y="19" width="3" height="7" fill="#ffd9bd"/><rect x="22" y="19" width="3" height="7" fill="#ffd9bd"/><rect x="10" y="26" width="5" height="4" fill="#39415e"/><rect x="17" y="26" width="5" height="4" fill="#39415e"/></svg></button>
     <button type="button" class="home-icon-btn" id="homeImgBtn" aria-label="图库" title="图库"><svg viewBox="0 0 32 32" aria-hidden="true"><!-- back polaroid --><rect x="10" y="2" width="18" height="22" fill="#43324f"/><rect x="12" y="4" width="14" height="18" fill="#e6dcff"/><rect x="14" y="6" width="10" height="10" fill="#c9b8f5"/><!-- front polaroid --><rect x="3" y="6" width="20" height="24" fill="#43324f"/><rect x="5" y="8" width="16" height="20" fill="#fff8ec"/><rect x="7" y="10" width="12" height="12" fill="#bfe9f7"/><!-- pixel sun --><rect x="15" y="11" width="3" height="3" fill="#ffd166"/><rect x="16" y="10" width="1" height="1" fill="#ffd166"/><rect x="16" y="14" width="1" height="1" fill="#ffd166"/><!-- pixel hills --><rect x="7" y="19" width="12" height="3" fill="#8fd8b8"/><rect x="7" y="17" width="4" height="2" fill="#8fd8b8"/><rect x="9" y="15" width="3" height="2" fill="#8fd8b8"/><rect x="13" y="18" width="6" height="1" fill="#5fbfa3"/><rect x="15" y="16" width="3" height="2" fill="#5fbfa3"/><rect x="16" y="15" width="1" height="1" fill="#fff8ec"/><!-- tiny pixel heart --><rect x="16" y="23" width="2" height="2" fill="#ff8fb8"/><rect x="19" y="23" width="2" height="2" fill="#ff8fb8"/><rect x="16" y="25" width="5" height="1" fill="#ff8fb8"/><rect x="17" y="26" width="3" height="1" fill="#ff8fb8"/><rect x="18" y="27" width="1" height="1" fill="#ff8fb8"/></svg></button>
   </div>
-  <button type="button" class="home-icon-btn" id="homeVoiceBtn" aria-label="快速配置，说一句">
+  <button type="button" class="home-icon-btn" id="homeVoiceBtn" aria-label="说一句，改个月背景">
     <svg width="30" height="30" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
       <rect x="6" y="1" width="4" height="7" fill="#ff6fae"/><rect x="7" y="2" width="1" height="3" fill="#ffd7e8"/>
       <rect x="4" y="6" width="2" height="4" fill="#d9d2ff"/><rect x="10" y="6" width="2" height="4" fill="#d9d2ff"/>
@@ -880,60 +863,17 @@
   </section>
 
   <section id="voiceSection" class="voice-box">
-    <h2><span class="no">♪</span>说一句，记一个月</h2>
-    <p class="sub">点麦克风说一句，自动整理成时间、地点、心情和文案。</p>
-    <textarea id="voiceText" maxlength="300" rows="3" placeholder="7月1号去看演唱会，当时下雪了很激动，看的是准准的演唱会" aria-label="说说这个月发生了什么"></textarea>
+    <h2><span class="no">♪</span>说一句，改个月背景</h2>
+    <p class="sub">说某个月干了啥，那个月的背景就跟着变。</p>
+    <textarea id="voiceText" maxlength="300" rows="3" placeholder="比如：7月去海边看海了、1月去滑雪了" aria-label="说说某个月发生了什么"></textarea>
     <div class="voice-actions">
       <button type="button" class="btn" id="voiceMicBtn" aria-pressed="false">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#ff6fae"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#f4f2ff" stroke-width="2" stroke-linecap="round"/><circle class="mic-dot" cx="19" cy="5" r="2.4" fill="#ff4d6d" opacity="0"/></svg>
         <span id="voiceMicLabel">点我说</span>
       </button>
-      <button type="button" class="btn primary" id="voiceOrganizeBtn">整理一下</button>
+      <button type="button" class="btn primary" id="voiceBgBtn">改背景</button>
     </div>
     <div class="voice-status" id="voiceStatus" aria-live="polite"></div>
-    <div class="voice-card" id="voiceCard" hidden>
-      <h3>看看对不对，都能改</h3>
-      <div class="vc-grid">
-        <div class="field wide"><label>时间</label>
-          <div class="vc-time">
-            <select id="vcMonth" aria-label="月份"></select>
-            <input type="text" id="vcDate" maxlength="12" placeholder="几号，如 7月1号" autocomplete="off" aria-label="日期">
-          </div>
-        </div>
-        <div class="field"><label for="vcPlace">地点</label><input type="text" id="vcPlace" aria-label="地点" maxlength="16" placeholder="在哪儿" autocomplete="off"></div>
-        <div class="field"><label for="vcMood">心情</label><input type="text" id="vcMood" aria-label="心情" maxlength="16" placeholder="当时什么感觉" autocomplete="off"></div>
-        <div class="field"><label for="vcPeople">人物</label><input type="text" id="vcPeople" aria-label="人物" maxlength="16" placeholder="和谁 / 看的是谁" autocomplete="off"></div>
-        <div class="field"><label for="vcEvent">事件</label><input type="text" id="vcEvent" aria-label="事件" maxlength="24" placeholder="发生了什么" autocomplete="off"></div>
-      </div>
-      <div class="vc-out">
-        <div class="vc-out-label">填进游戏会变成</div>
-        <div class="vc-grid">
-          <div class="field"><label for="vcTheme">本月主题</label><input type="text" id="vcTheme" aria-label="本月主题" maxlength="12" autocomplete="off"></div>
-          <div class="field"><label for="vcScene">背景氛围</label>
-            <select id="vcScene" aria-label="背景氛围">
-              <option value="">默认季节</option>
-              <option value="snow">下雪</option>
-              <option value="rain">下雨</option>
-              <option value="blossom">樱花飘</option>
-              <option value="lantern">灯笼</option>
-              <option value="wave">海浪</option>
-              <option value="sun">夏日阳光</option>
-              <option value="maple">枫叶</option>
-              <option value="ginkgo">银杏</option>
-              <option value="leaf">绿叶</option>
-              <option value="moon">星星舞台</option>
-            </select>
-          </div>
-          <div class="field wide"><label for="vcLine">本月文案</label><input type="text" id="vcLine" aria-label="本月文案" maxlength="40" autocomplete="off"></div>
-          <div class="field wide"><label for="vcMsg">人物台词（路边小人会说）</label><input type="text" id="vcMsg" aria-label="人物台词" maxlength="14" autocomplete="off"></div>
-        </div>
-      </div>
-      <div class="vc-apply-row">
-        <button type="button" class="btn primary" id="vcApplyBtn">填进这个月 ✓</button>
-        <button type="button" class="btn ghost" id="vcAgainBtn">再说一句</button>
-      </div>
-      <div class="vc-applied" id="vcApplied" aria-live="polite"></div>
-    </div>
   </section>
 
   <section id="step3">
@@ -948,7 +888,7 @@
   </section>
 
   <section id="voiceEntrySection">
-    <button type="button" class="btn primary" id="voiceEntryBtn">♪ 说一句，记一个月</button>
+    <button type="button" class="btn primary" id="voiceEntryBtn">♪ 说一句，改背景</button>
   </section>
 
   <button type="button" id="advancedToggle" aria-expanded="false" aria-controls="advancedBox">更多设置 ▾</button>
@@ -1111,7 +1051,7 @@
 <div class="modal" id="voiceModal" role="dialog" aria-modal="true" aria-label="说一句，记一个月">
   <div class="modal-inner">
     <div class="modal-head">
-      <strong id="voiceTitle" class="lp-title">说一句，记一个月</strong>
+      <strong id="voiceTitle" class="lp-title">说一句，改个月背景</strong>
       <button type="button" class="modal-close" id="voiceClose" aria-label="关闭">✕</button>
     </div>
     <div id="voiceModalBody"></div>
@@ -3644,6 +3584,8 @@ function deriveVoiceOutput(f){
   else if(/生日/.test(event)) theme="生日快乐";
   else if(/毕业/.test(event)) theme="毕业啦";
   else if(/旅行|旅游/.test(event)&&place) theme=(place+"之旅").slice(0,8);
+  else if(/海|沙滩/.test(event)) theme="去看海";
+  else if(/滑雪|雪/.test(event)) theme="雪天玩耍";
   else if(event) theme=event.replace(/^(去|看)/,"").slice(0,8);
   else if(place) theme=(place+"的回忆").slice(0,8);
   else theme="难忘的一天";
@@ -3763,143 +3705,75 @@ function parseVoiceMemory(raw){
     event=flat.replace(/(\d{1,2}月\d{0,2}[号日]?|[一二两三四五六七八九十]{1,3}月[一二两三四五六七八九十]{0,3}[号日]?)/,"")
       .replace(/当时.*$/,"").replace(/[，。,.、！!？?]/g,"").slice(0,12);
   }
-  /* scene / ambience: weather spoken aloud wins over the event */
+  /* 根据「这个月干了啥」挑背景氛围：说到的天气优先，其次按事情/季节挑 */
   var scene="";
-  if(/雪|圣诞/.test(flat)) scene="snow";
+  if(/雪|圣诞|滑雪/.test(flat)) scene="snow";
   else if(/下雨|雨天|淋雨/.test(flat)) scene="rain";
-  else if(/樱花|花瓣/.test(flat)) scene="blossom";
-  else if(/海边|海浪|沙滩|海岛|看海/.test(flat)) scene="wave";
-  else if(/灯笼|春节|过年|元宵/.test(flat)) scene="lantern";
+  else if(/樱花|赏樱|花瓣/.test(flat)) scene="blossom";
+  else if(/海边|海浪|沙滩|海岛|看海|游泳|冲浪/.test(flat)) scene="wave";
+  else if(/灯笼|春节|过年|元宵|跨年|生日|火锅|聚餐|聚会/.test(flat)) scene="lantern";
   else if(/银杏/.test(flat)) scene="ginkgo";
-  else if(/枫叶|秋天|秋日/.test(flat)) scene="maple";
-  else if(/演唱会|舞台|星星|月亮|夜晚|晚上|应援/.test(flat)) scene="moon";
-  else if(/夏天|夏日|阳光|西瓜|晴天/.test(flat)) scene="sun";
-  else if(/春天|春日|绿叶|野餐|公园/.test(flat)) scene="leaf";
+  else if(/枫叶|秋天|秋日|爬山|登山/.test(flat)) scene="maple";
+  else if(/演唱会|舞台|星星|月亮|夜晚|晚上|应援|演出|看电影/.test(flat)) scene="moon";
+  else if(/夏天|夏日|阳光|西瓜|晴天|野餐|露营|毕业|旅行|旅游|拍照/.test(flat)) scene="sun";
+  else if(/春天|春日|绿叶|公园|散步|骑车/.test(flat)) scene="leaf";
   var f={month:month,date:date,place:place,mood:mood,people:people,event:event,scene:scene};
   var out=deriveVoiceOutput(f);
   f.theme=out.theme; f.line=out.line; f.msg=out.msg; f.color=out.color;
   return f;
 }
-function sanitizeVoice(o,local){
+function sanitizeVoiceBg(o,local){
   o=o&&typeof o==="object"?o:{};
   var mv=parseInt(o.month,10);
-  var f={
-    month:(mv>=1&&mv<=12)?mv-1:(mv===0?0:local.month),
-    date:String(o.date||local.date||"").slice(0,12),
-    place:String(o.place||local.place||"").slice(0,16),
-    mood:String(o.mood||local.mood||"").slice(0,16),
-    people:String(o.people||local.people||"").slice(0,16),
+  var f={month:(mv>=1&&mv<=12)?mv-1:local.month,
+    scene:VOICE_SCENES.indexOf(o.scene)>=0?o.scene:local.scene,
     event:String(o.event||local.event||"").slice(0,24),
-    scene:VOICE_SCENES.indexOf(o.scene)>=0?o.scene:local.scene
-  };
+    people:String(o.people||local.people||"").slice(0,16),
+    mood:String(o.mood||local.mood||"").slice(0,16),
+    place:String(o.place||local.place||"").slice(0,16)};
   var out=deriveVoiceOutput(f);
   f.theme=String(o.theme||out.theme).slice(0,12);
   f.line=String(o.line||out.line).slice(0,40);
-  f.msg=String(o.msg||out.msg).slice(0,14);
-  f.color=/^#[0-9a-fA-F]{6}$/.test(o.color||"")?o.color:out.color;
+  f.color=/^#[0-9a-fA-F]{6}$/.test(o.color||"")?o.color:(SCENE_COLOR[f.scene]||out.color);
   return f;
 }
 function voiceStatus(msg,cls){
   var el=$("voiceStatus"); el.textContent=msg||"";
   el.className="voice-status"+(cls?" "+cls:"");
 }
-function showVoiceCard(f,via){
-  $("vcMonth").value=f.month;
-  $("vcDate").value=f.date||""; $("vcPlace").value=f.place||"";
-  $("vcMood").value=f.mood||""; $("vcPeople").value=f.people||"";
-  $("vcEvent").value=f.event||""; $("vcScene").value=f.scene||"";
-  $("vcTheme").value=f.theme||""; $("vcLine").value=f.line||"";
-  $("vcMsg").value=f.msg||"";
-  ["vcTheme","vcLine","vcMsg"].forEach(function(id){ delete $(id).dataset.touched; });
-  $("voiceCard").dataset.color=f.color||"";
-  $("vcApplied").textContent="";
-  $("vcApplyBtn").textContent="填进这个月 ✓";
-  var card=$("voiceCard"); card.hidden=false;
-  voiceStatus("整理好啦，看看对不对，不对直接改。","ok");
-  card.scrollIntoView({behavior:"smooth",block:"nearest"});
+function applyVoiceBg(f){
+  var m=f.month, out=deriveVoiceOutput(f);
+  var scene=VOICE_SCENES.indexOf(f.scene)>=0?f.scene:"";
+  var color=SCENE_COLOR[scene]||f.color||out.color;
+  cfg.months[m]={theme:f.theme||out.theme||MONTH_ZH[m],
+    line:f.line||out.line||"",color:color,scene:scene};
+  saveCfg(); buildMonthGrid();
+  voiceStatus(MONTH_ZH[m]+"改成"+(scene?SCENE_LABEL[scene]+"背景":"默认季节背景")+"啦 ♡","ok");
+  toast(MONTH_ZH[m]+"："+cfg.months[m].theme);
 }
-function currentVoiceFields(){
-  return {month:clamp(parseInt($("vcMonth").value,10)||0,0,11),
-    date:$("vcDate").value.trim(),place:$("vcPlace").value.trim(),
-    mood:$("vcMood").value.trim(),people:$("vcPeople").value.trim(),
-    event:$("vcEvent").value.trim(),scene:$("vcScene").value,
-    theme:$("vcTheme").value.trim(),line:$("vcLine").value.trim(),
-    msg:$("vcMsg").value.trim(),color:$("voiceCard").dataset.color||""};
-}
-function refreshVoiceOutput(){
-  var f=currentVoiceFields(), out=deriveVoiceOutput(f);
-  if(!$("vcTheme").dataset.touched) $("vcTheme").value=out.theme;
-  if(!$("vcLine").dataset.touched) $("vcLine").value=out.line;
-  if(!$("vcMsg").dataset.touched) $("vcMsg").value=out.msg;
-  $("voiceCard").dataset.color=out.color;
-  $("vcApplyBtn").textContent="填进这个月 ✓";
-}
-function organizeVoice(){
+function applyVoiceBgFromText(){
   var text=$("voiceText").value.trim();
-  if(!text){ voiceStatus("先说一句，或者打字写一句这个月的事吧。","err");
-    $("voiceText").focus(); return; }
-  var local=parseVoiceMemory(text);
-  var btn=$("voiceOrganizeBtn");
-  function doneBtn(){ btn.disabled=false; btn.textContent="整理一下"; }
-  if(!apiKey){ showVoiceCard(local,"local"); return; }
-  btn.disabled=true; btn.textContent="整理中…";
-  var prompt="用户口头回忆了这一年里的一个月：「"+text+"」。"+
-    "请整理成规整字段，只输出一个 JSON 对象。字段："+
+  if(!text){ voiceStatus("先说一句某个月干了啥吧。","err"); $("voiceText").focus(); return; }
+  var local=parseVoiceMemory(text), btn=$("voiceBgBtn");
+  function doneBtn(){ btn.disabled=false; btn.textContent="改背景"; }
+  if(!apiKey){ applyVoiceBg(local); return; }
+  btn.disabled=true; btn.textContent="改背景中…";
+  var prompt="用户说某个月干了啥，要根据这件事改那个月的游戏背景。只输出一个 JSON 对象，字段："+
     "month（1到12的整数，1是一月；没提到就按节日/季节推断，实在没有填"+(local.month+1)+"）、"+
-    "date（如「7月1号」，没提到留空）、place（地点，没提到留空，不要编造）、"+
-    "mood（心情，几个词）、people（人物：和谁一起或看的是谁，没提到留空）、"+
-    "event（事件，一句短语，如「看准准的演唱会」）、"+
-    "scene（背景氛围，只能是 snow 下雪、rain 下雨、blossom 樱花、lantern 灯笼、wave 海浪、sun 夏日、maple 枫叶、ginkgo 银杏、leaf 绿叶、moon 星星舞台 或空字符串；话里提到天气优先按天气）、"+
-    "theme（2到8字月份主题）、line（一句20字以内的温柔文案）、"+
-    "msg（路边小人打招呼的话，14字以内）、color（#开头的十六进制配色）。";
+    "scene（背景氛围，只能从 snow 下雪、rain 下雨、blossom 樱花飘、lantern 灯笼、wave 海浪、sun 夏日阳光、maple 枫叶、ginkgo 银杏、leaf 绿叶、moon 星星舞台 里选一个最贴合的；提到天气优先按天气，没有贴合的填空字符串）、"+
+    "color（#开头的十六进制背景主色，贴合场景气氛）、"+
+    "theme（2到8字月份主题）、line（一句20字以内的温柔文案）。"+
+    "不要输出时间、地点、心情、人物等无关字段。用户说的：「"+text+"」";
   callLLMText(prompt).then(function(txt){
     var cleaned=txt.replace(/```json|```/g,"").trim();
     var a=cleaned.indexOf("{"),b=cleaned.lastIndexOf("}");
     if(a<0||b<0) throw new Error("不是 JSON");
-    showVoiceCard(sanitizeVoice(JSON.parse(cleaned.slice(a,b+1)),local),"llm");
+    applyVoiceBg(sanitizeVoiceBg(JSON.parse(cleaned.slice(a,b+1)),local));
   }).catch(function(){
-    showVoiceCard(local,"fallback");
+    applyVoiceBg(local);
   }).then(doneBtn);
 }
-function applyVoiceMemory(){
-  var f=currentVoiceFields();
-  if(!f.theme||!f.line){ refreshVoiceOutput(); f=currentVoiceFields(); }
-  var m=f.month, existing=cfg.months[m]||{};
-  cfg.months[m]={theme:f.theme||existing.theme||MONTH_ZH[m],
-    line:f.line||existing.line||"",color:f.color||existing.color||"#ff8fb8",
-    scene:f.scene||""};
-  saveCfg(); buildMonthGrid();
-  /* 人物台词：同名小人更新台词和月份，没有就新放一个站在这个月路边 */
-  var name=cleanVoiceName((f.people||"").split(/[、，,和与]/)[0]||"");
-  var whoNote="";
-  if(name&&name!=="我"){
-    var desc=[f.date,f.place,f.event,f.mood].filter(Boolean).join(" · ").slice(0,200);
-    var reply=(/激动|兴奋/.test(f.mood)?"超激动 ♡":
-      f.mood?(f.mood.split("、")[0]+" ♡"):"贴贴 ♡").slice(0,14);
-    var found=null;
-    characters.forEach(function(ch){ if(ch.name===name) found=ch; });
-    if(found){
-      found.month=m; found.msg=f.msg||found.msg; found.reply=reply;
-      if(desc) found.desc=desc;
-    }else if(characters.length<40){
-      var nc=sanitizeCharacter({name:name.slice(0,8),month:m,pos:0.52,
-        msg:f.msg||"好久不见",reply:reply,desc:desc,
-        cloth:cfg.months[m].color,
-        accessory:f.scene==="snow"?"scarf":"none",
-        prop:/演唱会|演出/.test(f.event)?"lightstick":
-          /生日/.test(f.event)?"cake":f.scene==="blossom"?"flower":"none"});
-      if(nc) characters.push(nc);
-    }
-    saveCharacters(); renderCharLib();
-    whoNote="，"+name+"也站在"+MONTH_ZH[m]+"路边啦";
-  }
-  var sceneNote=f.scene?("、"+SCENE_LABEL[f.scene]+"的背景"):"";
-  $("vcApplied").textContent="填好啦："+MONTH_ZH[m]+"「"+cfg.months[m].theme+"」——文案"+
-    sceneNote+"和台词都进游戏了"+whoNote+"。点下面开始跑就能看到。";
-  $("vcApplyBtn").textContent="已填进"+MONTH_ZH[m]+" ✓";
-  toast(MONTH_ZH[m]+"记好啦："+cfg.months[m].theme);
-}
-var voiceRec=null,voiceListening=false,voicePendingOrganize=false,voiceBaseText="";
+var voiceRec=null,voiceListening=false,voicePendingApply=false,voiceBaseText="";
 function setMicUI(on){
   voiceListening=on;
   $("voiceMicBtn").classList.toggle("listening",on);
@@ -3911,22 +3785,22 @@ function setMicUI(on){
 function startVoice(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){
-    voiceStatus("这个浏览器不支持语音输入，打字说也一样，整理功能照常。","err");
+    voiceStatus("这个浏览器不支持语音输入，打字说也一样，改背景照常。","err");
     $("voiceText").focus(); return;
   }
-  if(voiceListening){ voicePendingOrganize=true; try{ voiceRec.stop(); }catch(e){} return; }
+  if(voiceListening){ voicePendingApply=true; try{ voiceRec.stop(); }catch(e){} return; }
   var rec=new SR();
   voiceRec=rec;
   rec.lang="zh-CN"; rec.interimResults=true; rec.continuous=true;
   voiceBaseText=$("voiceText").value.trim();
-  voicePendingOrganize=false;
+  voicePendingApply=false;
   rec.onresult=function(e){
     var txt="";
     for(var i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript;
     $("voiceText").value=(voiceBaseText?voiceBaseText+"，":"")+txt;
   };
   rec.onerror=function(e){
-    voicePendingOrganize=false;
+    voicePendingApply=false;
     if(e.error==="not-allowed"||e.error==="service-not-allowed")
       voiceStatus("没拿到麦克风权限，允许一下再试，或者打字说也一样。","err");
     else if(e.error==="no-speech")
@@ -3936,37 +3810,23 @@ function startVoice(){
   };
   rec.onend=function(){
     setMicUI(false);
-    if(voicePendingOrganize&&$("voiceText").value.trim()){
-      voicePendingOrganize=false; organizeVoice();
+    if(voicePendingApply&&$("voiceText").value.trim()){
+      voicePendingApply=false; applyVoiceBgFromText();
     }
   };
   try{
     rec.start(); setMicUI(true);
-    voiceStatus("在听啦，慢慢说，说完点一下停。","");
+    voiceStatus("在听啦，慢慢说，说完点一下停，自动改背景。","");
   }catch(err){
     setMicUI(false);
     voiceStatus("麦克风没打开，打字说也一样。","err");
   }
 }
 function bindVoice(){
-  monthOptions($("vcMonth"),new Date().getMonth());
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  voiceStatus(SR?"点麦克风说一句，说完再点一下停。":"这个浏览器不支持语音，打字也一样。","");
+  voiceStatus(SR?"点麦克风说一句，说完自动改背景。":"这个浏览器不支持语音，打字说也一样。","");
   $("voiceMicBtn").addEventListener("click",startVoice);
-  $("voiceOrganizeBtn").addEventListener("click",organizeVoice);
-  $("vcApplyBtn").addEventListener("click",applyVoiceMemory);
-  $("vcAgainBtn").addEventListener("click",function(){
-    $("voiceText").value=""; $("voiceCard").hidden=true;
-    $("vcApplied").textContent="";
-    if(SR) startVoice(); else $("voiceText").focus();
-  });
-  ["vcMonth","vcDate","vcPlace","vcMood","vcPeople","vcEvent","vcScene"].forEach(function(id){
-    $(id).addEventListener("input",refreshVoiceOutput);
-    $(id).addEventListener("change",refreshVoiceOutput);
-  });
-  ["vcTheme","vcLine","vcMsg"].forEach(function(id){
-    $(id).addEventListener("input",function(){ $(id).dataset.touched="1"; });
-  });
+  $("voiceBgBtn").addEventListener("click",applyVoiceBgFromText);
 }
 
 
@@ -7126,7 +6986,6 @@ function downloadFullPack(){
   var msg=q("#msgBox"); if(msg) msg.textContent="";
   var gn=q("#guestName"); if(gn) gn.removeAttribute("value");
   var vt=q("#voiceText"); if(vt) vt.textContent="";
-  var vc=q("#voiceCard"); if(vc) vc.hidden=true;
   var vs=q("#voiceStatus"); if(vs) vs.textContent="";
   var note=q("#avatarNote");
   if(note) note.textContent="不传也行，点预设就能开跑。";
