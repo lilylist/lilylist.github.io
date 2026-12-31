@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="lili2026-build" content="2026-12-31-panel-fix2">
+<meta name="lili2026-build" content="2026-12-31-where-is-me">
 <link rel="icon" href="data:,">
 <title>Lilylist 2026</title>
 <meta name="description" content="Lilylist 的 2026 · 像素跑酷年终总结">
@@ -178,6 +178,42 @@
   /* 信纸下面：像素小人们走来走去聊天（无框无卡，地面一条细线，点小人会打招呼） */
   .letter-stage{position:static;inset:auto;width:calc(100% + 56px);height:198px;margin:26px -28px 0;display:block;image-rendering:pixelated;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
   @media(prefers-reduced-motion:reduce){.letter-stage{cursor:default}}
+  /* where is me?：信件舞台下面的小入口，克制一行字 */
+  .where-me{display:block;margin:14px auto 0;padding:8px 10px;border:0;background:none;cursor:pointer;
+    font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.22em;color:#aeb6cf;
+    border-bottom:1px dotted rgba(255,217,77,.55);-webkit-tap-highlight-color:transparent}
+  .where-me:active{color:#ffd94d}
+  .where-me:focus-visible{outline:2px solid #ffd94d;outline-offset:3px}
+  /* where is me 面板：底部小卡，样式跟人物库一致 */
+  .wm-mask{position:absolute;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(4,5,16,.66);touch-action:pan-y}
+  .wm-mask.open{display:flex}
+  .wm-card{width:min(100%,430px);max-height:92%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+    padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));background:#0b0e24;text-align:left;
+    border-top:1px solid rgba(238,232,214,.28);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+  .wm-card::-webkit-scrollbar{display:none}
+  .wm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .wm-head strong{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:600;letter-spacing:.22em;color:#f2ecd9}
+  .wm-sub{margin-top:6px;font-size:11px;line-height:1.6;letter-spacing:.06em;color:#8d94ad}
+  .wm-top{display:flex;gap:14px;align-items:flex-start;margin-top:14px}
+  .wm-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .wm-fields label{display:flex;align-items:center;gap:6px;font-size:11px;color:#8d94ad;letter-spacing:.06em}
+  .wm-fields label span{flex:0 0 44px}
+  .wm-fields input,.wm-fields select,.wm-fields textarea{min-width:0;flex:1;padding:7px;border:1px solid rgba(238,232,214,.28);border-radius:4px;
+    background:rgba(6,8,22,.7);color:#f2ecd9;font-family:inherit;font-size:12px;outline:none;
+    user-select:text;-webkit-user-select:text;touch-action:auto}
+  .wm-fields textarea{resize:none;line-height:1.5}
+  .wm-fields input:focus,.wm-fields select:focus,.wm-fields textarea:focus{border-color:#ffd94d}
+  .wm-key{margin-top:12px}
+  .wm-key label span{flex:0 0 58px}
+  .wm-key-note{margin-top:5px;font-size:10px;line-height:1.6;letter-spacing:.04em;color:#6d7492}
+  .wm-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .wm-gen{flex:1;min-height:42px;border:1px solid rgba(140,165,255,.5);border-radius:4px;cursor:pointer;
+    background:rgba(12,16,42,.55);color:#e8e4d8;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.14em}
+  .wm-gen:active{transform:translate(1px,1px)}
+  .wm-gen[disabled]{opacity:.55}
+  .wm-status{margin-top:9px;min-height:17px;font-size:11px;line-height:1.6;letter-spacing:.06em;color:#5dffc8}
+
   /* 领奖台左右切换月份形象：按钮抬到欢呼气泡与朋友头顶之间的空档，不挡两侧朋友的脸/身体
      地面 gy=H-118；按钮底边 gy-116、顶边 gy-158，气泡底约 gy-164、后排朋友头顶最高约 gy-106 */
   .look-switch{position:absolute;bottom:234px;z-index:26;width:42px;height:42px;padding:0;cursor:pointer;
@@ -519,7 +555,6 @@
         <div class="char-add-top">
           <div class="char-add-preview" id="charAddPreview"><span class="char-add-preview-empty" id="charAddPreviewEmpty">像素小人<br>预览</span><label class="char-add-plus" id="charAddPlus" aria-label="上传人物图片，可多选"><span aria-hidden="true">＋</span><input type="file" id="charAddFile" accept="image/*" multiple aria-label="上传人物图片，可多选"></label></div>
           <div class="char-add-fields">
-            <label class="char-add-pick" id="charAddPick" for="charAddFile">上传人物图片（可多选）</label>
             <label><span>名字</span><input id="charAddName" type="text" maxlength="8" placeholder="比如：小明"></label>
             <label><span>安排在</span><select id="charAddMonth"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></label>
             <label><span>位置</span><select id="charAddPos"><option value="0.3">前段</option><option value="0.52" selected>中段</option><option value="0.74">后段</option></select></label>
@@ -673,11 +708,39 @@
     </form>
 
       <canvas class="letter-stage" id="letterStage" role="img" aria-label="像素小人们在信纸下面走来走去聊天，点一下他们会打招呼"></canvas>
+      <button class="where-me" id="whereIsMe" type="button">where is me?</button>
       <div class="wall" id="guestWall" aria-label="留言墙"></div>
       <button class="btn" id="againBtn" type="button">再跑一次</button>
     </div>
   </section>
-  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版16</span>
+
+  <div class="wm-mask" id="wmMask" role="dialog" aria-modal="true" aria-label="生成你的像素小人">
+    <div class="wm-card">
+      <div class="wm-head"><strong>where is me?</strong><button class="img-close" id="wmClose" type="button" aria-label="关闭">×</button></div>
+      <div class="wm-sub">上传一张照片，或者描述一下你，生成一个像素小人放进这一年 ♡</div>
+      <div class="wm-top">
+        <div class="char-add-preview" id="wmPreview"><span class="char-add-preview-empty" id="wmPreviewEmpty">像素小人<br>预览</span><label class="char-add-plus" id="wmPlus" aria-label="上传你的照片"><span aria-hidden="true">＋</span><input type="file" id="wmFile" accept="image/*" aria-label="上传你的照片"></label></div>
+        <div class="wm-fields">
+          <label><span>描述</span><textarea id="wmDesc" rows="2" maxlength="60" placeholder="比如：粉色裙子 长头发 蝴蝶结"></textarea></label>
+          <label><span>名字</span><input id="wmName" type="text" maxlength="8" placeholder="你的名字"></label>
+          <label><span>安排在</span><select id="wmMonth"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12" selected>12月</option></select></label>
+          <label><span>位置</span><select id="wmPos"><option value="0.3">前段</option><option value="0.52" selected>中段</option><option value="0.74">后段</option></select></label>
+          <label><span>她说</span><input id="wmMsg" type="text" maxlength="14" placeholder="我也来啦"></label>
+          <label><span>你回</span><input id="wmReply" type="text" maxlength="14" placeholder="贴贴 ♡"></label>
+        </div>
+      </div>
+      <div class="wm-fields wm-key">
+        <label><span>龙猫 key</span><input id="wmKey" type="password" autocomplete="off" placeholder="LongCat key（可不填）"></label>
+        <div class="wm-key-note">填了就用龙猫按描述生成；key 只存在这台设备上，不填也能本地生成</div>
+      </div>
+      <div class="wm-foot">
+        <button class="wm-gen" id="wmGen" type="button">生成小人</button>
+        <button class="char-add-save" id="wmSave" type="button">放进这一年</button>
+      </div>
+      <div class="wm-status" id="wmStatus" role="status"></div>
+    </div>
+  </div>
+  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版17</span>
 </main>
 
 <script src="photos1.js"></script><script src="photos2.js"></script><script src="photos3.js"></script><script src="photos4.js"></script><script src="photos5.js"></script><script>
@@ -1188,12 +1251,14 @@ window.addEventListener('keydown',function(e){
   }
   if(e.code==='Space'&&e.target&&e.target.closest&&e.target.closest('button'))return; /* 焦点在按钮上时空格归按钮（开人物库等），不误开跑 */
   var _cp=document.getElementById('charPanel'),_ip=document.getElementById('imgPanel'),
-      _pf=document.getElementById('charProfile'),_dt=document.getElementById('imgDetail');
-  var _panelOpen=(_cp&&_cp.classList.contains('open'))||(_ip&&_ip.classList.contains('open'));
+      _pf=document.getElementById('charProfile'),_dt=document.getElementById('imgDetail'),
+      _wm=document.getElementById('wmMask');
+  var _panelOpen=(_cp&&_cp.classList.contains('open'))||(_ip&&_ip.classList.contains('open'))||(_wm&&_wm.classList.contains('open'));
   if(e.code==='Escape'){
     if(_pf&&_pf.classList.contains('open')){e.preventDefault();document.getElementById('charProfileBack').click();return;}
     if(_cp&&_cp.classList.contains('open')){e.preventDefault();document.getElementById('charClose').click();return;}
     if(_dt&&_dt.classList.contains('open')){e.preventDefault();document.getElementById('imgBack').click();return;}
+    if(_wm&&_wm.classList.contains('open')){e.preventDefault();document.getElementById('wmClose').click();return;}
     if(_ip&&_ip.classList.contains('open')){e.preventDefault();document.getElementById('imgClose').click();return;}
     return;
   }
@@ -1328,7 +1393,7 @@ function saveDolls(){
   });
 })();
 var dogOutfitOverride=''; /* 人物库卡片画各自造型时临时指定，不受当前选中影响 */
-var letterStageDrawing=false; /* 信纸下面小舞台绘制中：无光晕圆盘、影子放轻 */
+var letterStageDrawing=false,letterSkyDrawing=false; /* 信纸下面小舞台绘制中：无光晕圆盘、影子放轻 */
 function dogOutfit(){
   if(dogOutfitOverride)return dogOutfitOverride;
   if(companion.kind==='dog'&&companion.variant&&companion.variant!=='auto')return companion.variant;
@@ -1353,7 +1418,7 @@ function drawCompanion(x,ground,airborne,scale,jumpY){
   var sc=scale||1,jy=(jumpY==null?py:jumpY);
   var bob=airborne?0:Math.abs(Math.sin(runPhase))*2.5;
   var cx=x+41*sc,feet=ground-jy-bob; /* 与布丁狗同一占位，脚底同一条地面线 */
-  ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
+  ctx.fillStyle=letterSkyDrawing?'rgba(0,0,0,0)':letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
   var sh=Math.max(.35,1-jy/320);
   ctx.beginPath();ctx.ellipse(cx,ground+10,27*sc*sh,6*sc*sh,0,0,Math.PI*2);ctx.fill();
   if(inv>0&&Math.floor(time*7)%2===0)ctx.globalAlpha=.35;
@@ -1452,7 +1517,7 @@ function drawDog(x,ground,airborne,scale,jumpY){
   var px=4.6*(scale||1), jumpY=(jumpY==null?py:jumpY), w=18*px, bob=airborne?0:Math.abs(Math.sin(runPhase))*2.5;
   var top=ground-jumpY-63*(scale||1)-bob; /* 脚底与主角落在同一条地面线 */
   // 影子
-  ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
+  ctx.fillStyle=letterSkyDrawing?'rgba(0,0,0,0)':letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
   var sh=Math.max(.35,1-jumpY/320);
   ctx.beginPath();ctx.ellipse(x+w/2,ground+10,27*(scale||1)*sh,6*(scale||1)*sh,0,0,Math.PI*2);ctx.fill();
   if(inv>0 && Math.floor(time*7)%2===0)ctx.globalAlpha=.35;
@@ -1758,7 +1823,7 @@ function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode,letter){ /
     var feet=gy-bounce, top=feet-76, skin='#ffd9bd';
     ctx.save();
     var fscale=(fr.detail==='sister'?.88:1)*84/76*((cheer||letter)?(cheerScale||.6):1); // 朋友统一84高与主角一致，妹妹稍小(约74)
-    ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(sx+16,gy+10,20*fscale,5.5*fscale,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=letterSkyDrawing?'rgba(0,0,0,0)':letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(sx+16,gy+10,20*fscale,5.5*fscale,0,0,Math.PI*2);ctx.fill();
     ctx.translate(sx+16,gy);ctx.scale(fscale,fscale);ctx.translate(-(sx+16),-gy);
     if(fr.spriteImg&&fr.spriteImg.complete&&fr.spriteImg.naturalWidth){
       /* 上传人物生成的像素小人：整图站路边，跟着蹦、照样打招呼 */
@@ -2185,7 +2250,7 @@ function drawGirl(x,ground,airborne){
   var feet=ground-py-bob;           // 脚底 y
   var top=feet-84;                  // 头顶 y（总高约84）
   // 影子
-  ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
+  ctx.fillStyle=letterSkyDrawing?'rgba(0,0,0,0)':letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
   var sh=Math.max(.35,1-py/320);
   ctx.beginPath();ctx.ellipse(x+18,ground+10,24*sh,6*sh,0,0,Math.PI*2);ctx.fill();
   if(inv>0 && Math.floor(time*7)%2===0)ctx.globalAlpha=.35;
@@ -6409,9 +6474,8 @@ function drawFinishCrowd(gy){
     e.stopPropagation();addForm.classList.remove('open');clearAddDraft();
   });
   /* 上传入口：左侧预览加号里就是原生 file input 本身、铺满整个预览，点加号直接命中 input 唤起相册（可多选）；
-     右侧文字 label[for] 保留作第二入口。只 stopPropagation 防误触跳跃，绝不 preventDefault，否则相册打不开 */
+     只 stopPropagation 防误触跳跃，绝不 preventDefault，否则相册打不开 */
   ['pointerdown','touchstart'].forEach(function(ev){
-    document.getElementById('charAddPick').addEventListener(ev,function(e){e.stopPropagation();},{passive:true});
     document.getElementById('charAddPlus').addEventListener(ev,function(e){e.stopPropagation();},{passive:true});
     addFile.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});
   });
@@ -6506,6 +6570,231 @@ function drawFinishCrowd(gy){
       built=false;build();addSay(n+' 个小人都安排在 '+v.m+' 月啦，点小人就能写描述 (≧▽≦)');
     }
   });
+  /* ---- where is me?：信件页生成自己的像素小人（上传像素化 / 描述本地或龙猫生成） ----
+     保存走同一条 customChars 路：该月路边 + 人物库「友」+ 信件舞台，刷新还在，可在人物库删 */
+  (function(){
+    var mask=document.getElementById('wmMask'),entry=document.getElementById('whereIsMe');
+    if(!mask||!entry)return;
+    var preview=document.getElementById('wmPreview'),fileInp=document.getElementById('wmFile'),
+        descInp=document.getElementById('wmDesc'),keyInp=document.getElementById('wmKey'),
+        genBtn=document.getElementById('wmGen'),saveBtn=document.getElementById('wmSave'),
+        statusEl=document.getElementById('wmStatus');
+    var KEY_LS='lili2026LongCatKey',wmSprite='',wmFile=null,wmBusy=false;
+    function say(t){statusEl.textContent=t;}
+    try{keyInp.value=localStorage.getItem(KEY_LS)||'';}catch(e){}
+    keyInp.addEventListener('input',function(){
+      try{var v=keyInp.value.trim();if(v)localStorage.setItem(KEY_LS,v);else localStorage.removeItem(KEY_LS);}catch(e){}
+    });
+    function showSprite(sprite){
+      wmSprite=sprite;
+      var empty=document.getElementById('wmPreviewEmpty');if(empty)empty.style.display='none';
+      var old=preview.querySelector('img');if(old)old.remove();
+      var im=document.createElement('img');im.alt='像素小人预览';im.decoding='async';im.src=sprite;
+      preview.insertBefore(im,preview.firstChild);
+      saveBtn.textContent='放进这一年';
+    }
+    entry.addEventListener('click',function(e){e.stopPropagation();mask.classList.add('open');});
+    document.getElementById('wmClose').addEventListener('click',function(e){e.stopPropagation();mask.classList.remove('open');});
+    mask.addEventListener('click',function(e){e.stopPropagation();if(e.target===mask)mask.classList.remove('open');});
+    ['pointerdown','touchstart'].forEach(function(ev){
+      document.getElementById('wmPlus').addEventListener(ev,function(e){e.stopPropagation();},{passive:true});
+      fileInp.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});
+    });
+    fileInp.addEventListener('click',function(e){e.stopPropagation();});
+    fileInp.addEventListener('change',function(){
+      var f=(fileInp.files||[])[0];fileInp.value='';
+      if(!f)return;
+      if(!(/^image\//.test(f.type||'')||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name||''))){
+        say('没选到图片，换一张 JPG/PNG 试试');return;
+      }
+      wmFile=f;generate();
+    });
+
+    /* 描述 -> 造型参数（本地关键词；龙猫返回的也是同一套字段） */
+    var COLOR_WORDS=[['粉','#ff8fb8'],['红','#e5484d'],['蓝','#5b8dd9'],['绿','#5fbfa3'],
+      ['紫','#a78bfa'],['黄','#ffd94d'],['橙','#ff9f43'],['棕','#9a6a4a'],['咖','#9a6a4a'],
+      ['灰','#9aa3b2'],['白','#f4f1e8'],['黑','#2b2f3a'],['金','#e8c85a']];
+    function hashOf(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;}
+    function specFromDesc(desc){
+      var h=hashOf(desc||'me');
+      var palettes=[['#ff8fb8','#39415e'],['#5b8dd9','#f4f1e8'],['#a78bfa','#2b2f3a'],
+        ['#5dffc8','#39415e'],['#ffd94d','#e5484d'],['#f4f1e8','#ff8fb8']];
+      var pal=palettes[h%palettes.length];
+      var spec={hair:'#211d22',hairStyle:'long',top:pal[0],bottom:pal[1],skin:'#ffd9bd',
+        dress:true,accessory:'none',shoe:'#2b2f3a'};
+      var found=[];
+      COLOR_WORDS.forEach(function(cw){var ix=desc.indexOf(cw[0]);if(ix>=0)found.push([ix,cw[1]]);});
+      found.sort(function(a,b){return a[0]-b[0];});
+      if(found[0])spec.top=found[0][1];
+      if(found[1]&&found[1][1]!==spec.top)spec.bottom=found[1][1];
+      var hm=desc.match(/(粉|金|棕|红|蓝|紫|灰|白|黑)色?(头发|发)/);
+      if(hm){var hc={粉:'#ff9ec4',金:'#e8c85a',棕:'#6b4632',红:'#b03a3a',蓝:'#4a6fa5',紫:'#8b7fd4',灰:'#b8bcc4',白:'#f0ead8',黑:'#211d22'};spec.hair=hc[hm[1]];}
+      if(/双马尾/.test(desc))spec.hairStyle='twin';
+      else if(/马尾/.test(desc))spec.hairStyle='ponytail';
+      else if(/丸子|发髻/.test(desc))spec.hairStyle='bun';
+      else if(/短发|短头发/.test(desc))spec.hairStyle='short';
+      else if(/波波|bob/i.test(desc))spec.hairStyle='bob';
+      if(/裤|牛仔/.test(desc))spec.dress=false;
+      if(/和服/.test(desc)){spec.dress=true;spec.accessory='bow';}
+      if(/蝴蝶结/.test(desc))spec.accessory='bow';
+      else if(/猫耳/.test(desc))spec.accessory='cat';
+      else if(/皇冠|王冠/.test(desc))spec.accessory='crown';
+      else if(/眼镜/.test(desc))spec.accessory='glasses';
+      else if(/围巾/.test(desc))spec.accessory='scarf';
+      else if(/帽/.test(desc))spec.accessory='hat';
+      else if(/星星|星/.test(desc))spec.accessory='star';
+      return spec;
+    }
+    function cleanSpec(raw,fallback){
+      var spec={},k;
+      for(k in fallback)spec[k]=fallback[k];
+      if(!raw||typeof raw!=='object')return spec;
+      ['hair','top','bottom','skin','shoe'].forEach(function(f){
+        if(typeof raw[f]==='string'&&/^#[0-9a-fA-F]{6}$/.test(raw[f]))spec[f]=raw[f];
+      });
+      if(['long','short','twin','ponytail','bun','bob'].indexOf(raw.hairStyle)>=0)spec.hairStyle=raw.hairStyle;
+      if(['bow','hat','glasses','cat','star','crown','scarf','none'].indexOf(raw.accessory)>=0)spec.accessory=raw.accessory;
+      if(typeof raw.dress==='boolean')spec.dress=raw.dress;
+      return spec;
+    }
+    /* 按造型参数画 48×64 像素小人（脸不大，比例跟人物库小人接近） */
+    function drawSpec(spec){
+      var c=document.createElement('canvas');c.width=48;c.height=64;
+      var g=c.getContext('2d');
+      function R(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
+      var hair=spec.hair,skin=spec.skin,top=spec.top,bottom=spec.bottom;
+      /* 后发 */
+      if(spec.hairStyle==='long')R(14,6,20,36,hair);
+      else if(spec.hairStyle==='bob')R(14,6,20,22,hair);
+      else if(spec.hairStyle==='twin'){R(8,10,7,26,hair);R(33,10,7,26,hair);}
+      else if(spec.hairStyle==='ponytail')R(31,8,7,28,hair);
+      /* 腿鞋 */
+      if(spec.dress){R(19,47,4,11,skin);R(26,47,4,11,skin);}
+      else{R(18,42,5,16,bottom);R(26,42,5,16,bottom);}
+      R(17,58,7,4,spec.shoe);R(25,58,7,4,spec.shoe);
+      /* 身体 */
+      if(spec.dress){
+        R(17,28,14,8,top);
+        for(var i=0;i<6;i++)R(17-i,36+i*2,14+i*2,2,i%2?top:bottom===top?top:bottom);
+        R(15,46,18,3,bottom);
+      }else{
+        R(17,28,14,15,top);R(17,41,14,3,bottom);
+      }
+      R(17,28,14,2,'rgba(255,255,255,.35)');
+      /* 手臂 */
+      R(13,30,4,6,top);R(31,30,4,6,top);
+      R(13,36,4,9,skin);R(31,36,4,9,skin);
+      /* 脸 */
+      R(21,24,6,5,skin);
+      R(17,10,14,15,skin);
+      R(15,15,2,5,skin);R(31,15,2,5,skin);
+      /* 刘海与侧发 */
+      R(15,5,18,7,hair);
+      R(15,12,18,2,hair);R(19,14,3,2,hair);R(26,14,3,2,hair);
+      if(spec.hairStyle!=='short'){R(14,10,4,18,hair);R(30,10,4,18,hair);}
+      if(spec.hairStyle==='bun')R(20,1,8,6,hair);
+      if(spec.hairStyle==='twin'){R(11,7,5,5,'#ff8fb8');R(32,7,5,5,'#ff8fb8');}
+      /* 五官 */
+      R(20,17,2,3,'#2b2118');R(26,17,2,3,'#2b2118');
+      R(18,20,3,2,'#ffb3c8');R(27,20,3,2,'#ffb3c8');
+      R(23,21,3,1,'#e56b8c');
+      drawAccessory(g,spec.accessory,top);
+      return c.toDataURL('image/png');
+    }
+    function drawAccessory(g,kind,top){
+      function R(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
+      if(kind==='bow'){R(27,3,6,4,'#ff5f9e');R(35,3,6,4,'#ff5f9e');R(33,4,3,3,'#e5487d');}
+      else if(kind==='cat'){R(15,1,5,6,'#2b2f3a');R(28,1,5,6,'#2b2f3a');R(16,3,3,3,'#ffb3c8');R(29,3,3,3,'#ffb3c8');}
+      else if(kind==='crown'){R(18,3,12,4,'#ffd94d');R(18,0,3,4,'#ffd94d');R(23,0,3,4,'#ffd94d');R(27,0,3,4,'#ffd94d');}
+      else if(kind==='hat'){R(13,6,22,3,top);R(17,1,14,6,top);}
+      else if(kind==='star'){R(34,2,3,9,'#ffd94d');R(31,5,9,3,'#ffd94d');}
+      else if(kind==='glasses'){R(18,16,6,5,'rgba(43,47,58,.85)');R(25,16,6,5,'rgba(43,47,58,.85)');R(20,18,2,2,'#fff');R(27,18,2,2,'#fff');}
+      else if(kind==='scarf'){R(16,25,16,5,'#f4f1e8');R(27,29,5,9,'#f4f1e8');}
+    }
+    /* 上传图 + 描述里提到的头饰：叠到像素小人头顶 */
+    function overlayAccessory(sprite,kind,done){
+      if(!kind||kind==='none'||kind==='glasses'||kind==='scarf'){done(sprite);return;}
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');c.width=48;c.height=64;
+          var g=c.getContext('2d');g.imageSmoothingEnabled=false;
+          g.drawImage(img,0,0,48,64);drawAccessory(g,kind,'#ff8fb8');
+          done(c.toDataURL('image/png'));
+        }catch(e){done(sprite);}
+      };
+      img.onerror=function(){done(sprite);};
+      img.src=sprite;
+    }
+    /* 龙猫：用户自己的 key 直连，只问造型参数，画还是本地画；失败就本地生成 */
+    function longcatSpec(desc,key,done){
+      if(!window.fetch){done(null);return;}
+      var ctrl=window.AbortController?new AbortController():null;
+      var timer=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},14000):0;
+      fetch('https://api.longcat.chat/openai/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+        signal:ctrl?ctrl.signal:undefined,
+        body:JSON.stringify({model:'LongCat-2.6-Flash-Preview',temperature:.7,max_tokens:220,
+          messages:[
+            {role:'system',content:'你把人物描述转成像素小人造型参数，只输出一个 JSON 对象，不要解释。字段：hair/top/bottom/skin/shoe 为 #rrggbb 颜色；hairStyle 为 long/short/twin/ponytail/bun/bob 之一；accessory 为 bow/hat/glasses/cat/star/crown/scarf/none 之一；dress 为 true（裙子）或 false（裤子）。'},
+            {role:'user',content:desc}
+          ]})
+      }).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        clearTimeout(timer);
+        var txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+        var m=txt&&String(txt).match(/\{[\s\S]*\}/);
+        done(m?JSON.parse(m[0]):null);
+      }).catch(function(){clearTimeout(timer);done(null);});
+    }
+    function generate(){
+      if(wmBusy)return;
+      var desc=(descInp.value||'').trim();
+      if(wmFile){
+        wmBusy=true;genBtn.disabled=true;say('像素化 ing…');
+        pixelate(wmFile,function(sprite){
+          wmBusy=false;genBtn.disabled=false;
+          if(!sprite){say('这张没读出来，换 JPG/PNG 再试试');return;}
+          overlayAccessory(sprite,desc?specFromDesc(desc).accessory:'none',function(finalSprite){
+            showSprite(finalSprite);
+            say('生成好啦，选个月份放进这一年吧 ♡');
+          });
+        });
+        return;
+      }
+      if(!desc){say('上传一张照片，或者描述一下你呀');descInp.focus();return;}
+      var local=specFromDesc(desc),key=keyInp.value.trim();
+      if(!key){
+        showSprite(drawSpec(local));
+        say('生成好啦，选个月份放进这一年吧 ♡');
+        return;
+      }
+      wmBusy=true;genBtn.disabled=true;say('问龙猫 ing…');
+      longcatSpec(desc,key,function(raw){
+        wmBusy=false;genBtn.disabled=false;
+        showSprite(drawSpec(cleanSpec(raw,local)));
+        say(raw?'龙猫生成好啦，选个月份放进这一年吧 ♡':'龙猫没接上，先用本地生成啦 ♡');
+      });
+    }
+    genBtn.addEventListener('click',function(e){e.stopPropagation();generate();});
+    saveBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(!wmSprite){say('先生成小人呀，上传照片或者写句描述');return;}
+      var name=(document.getElementById('wmName').value||'').trim().slice(0,8)||'新朋友';
+      var m=parseInt(document.getElementById('wmMonth').value,10)||12;
+      var pos=parseFloat(document.getElementById('wmPos').value)||.52;
+      var msg=(document.getElementById('wmMsg').value||'').trim().slice(0,14)||'我也来啦';
+      var reply=(document.getElementById('wmReply').value||'').trim().slice(0,14)||'贴贴 ♡';
+      var before=ROADSIDE_FRIENDS.length;
+      var fr=addOneFriend(wmSprite,name,m,pos,msg,reply);
+      if(fr&&ROADSIDE_FRIENDS.length===before){ /* 同一个小人重新安排月份/台词 */
+        fr.customName=name;fr.m=m;fr.p=pos;fr.msg=msg;fr.reply=reply;fr.msg0=msg;fr.reply0=reply;
+      }
+      persistCustom();built=false; /* 人物库下次打开重建，信件舞台按人数自动补上 */
+      saveBtn.textContent='已经放进这一年啦 ♡';
+      say(name+' 已经安排在 '+m+' 月啦，关掉就能在下面看到她；人物库「友」里也能找到、能删掉');
+    });
+  })();
   /* 台词改完重画朋友卡片，气泡立刻是新台词，不留旧图让她以为没存上 */
   function repaintFriendCard(fr){
     lineEditors.forEach(function(it){
@@ -7300,18 +7589,33 @@ setInterval(function(){
     [{kind:'dog',variant:'birthday'},{kind:'dog',variant:'octoApr'},{kind:'dog',variant:'deerDec'}]
       .forEach(function(d,i){defs.splice(Math.min(defs.length,3+i*7),0,d);});
     customDolls.forEach(function(doll){defs.push({kind:'dog',dollId:doll.id});});
-    var laneCount=[0,0];
+    /* 人太多挤不下地面两排：一部分上天，坐云朵/星星上晃腿漂着（新加的小人优先上天，一眼能找到） */
+    var skyCount=defs.length>18?Math.min(7,Math.ceil((defs.length-16)/2)):0,skySet={},skyPicked=0;
+    for(var si=defs.length-1;si>=0&&skyPicked<Math.min(2,skyCount);si--){
+      if(defs[si].kind==='friend'&&defs[si].fr&&defs[si].fr.customId){skySet[si]=1;skyPicked++;}
+    }
+    for(var sj=0;sj<defs.length&&skyPicked<skyCount;sj++){
+      var sidx=Math.floor((sj+.5)*defs.length/Math.max(1,skyCount))%defs.length;
+      if(defs[sidx].kind!=='dog'&&!skySet[sidx]){skySet[sidx]=1;skyPicked++;}
+    }
+    for(var sk=0;sk<defs.length&&skyPicked<skyCount;sk++){
+      if(defs[sk].kind!=='dog'&&!skySet[sk]){skySet[sk]=1;skyPicked++;}
+    }
+    var laneCount=[0,0],skyIdx=0,groundTotal=defs.length-skyPicked;
     defs.forEach(function(d,i){
-      var lane=i%2,laneIdx=laneCount[lane]++;
+      var sky=!!skySet[i];
+      var lane=sky?2:(laneCount[0]<=laneCount[1]?0:1),laneIdx=sky?skyIdx++:laneCount[lane]++;
       var a={kind:d.kind,fr:d.fr||null,look:d.look||null,variant:d.variant||'',dollId:d.dollId||'',
-        lane:lane,laneIdx:laneIdx,
-        x:36+(CW-72)*((laneIdx+.5)/Math.max(1,Math.ceil(defs.length/2))),
-        dir:i%2?-1:1,speed:9+Math.random()*11,phase:Math.random()*6.28,
-        mode:'walk',wait:0,target:0,bubble:'',bubbleT:0,bubbleDur:1,hop:0,wave:0,_gy:0,_h:60,_hopY:0};
+        lane:lane,laneIdx:laneIdx,sky:sky,skyY:laneIdx%2?66:48,seat:laneIdx%3===2?'star':'cloud',
+        x:sky?40+(CW-80)*((laneIdx+.5)/Math.max(1,skyPicked))
+             :36+(CW-72)*((laneIdx+.5)/Math.max(1,Math.ceil(groundTotal/2))),
+        dir:i%2?-1:1,speed:sky?5+Math.random()*4:9+Math.random()*11,phase:Math.random()*6.28,
+        mode:sky?'sky':'walk',wait:0,target:0,bubble:'',bubbleT:0,bubbleDur:1,hop:0,wave:0,_gy:0,_h:60,_hopY:0};
       agents.push(a);pickTarget(a);
-      if(i%3===2){a.mode='pause';a.wait=.7+Math.random()*1.5;} /* 不是所有人同时起步 */
+      if(!sky&&i%3===2){a.mode='pause';a.wait=.7+Math.random()*1.5;} /* 不是所有人同时起步 */
     });
     stageEl.dataset.count=String(agents.length);
+    stageEl.dataset.sky=String(skyPicked);
     if(reduced&&agents[0])say(agents[0],'2027 见 ♡',9999);
   }
   function say(a,txt,dur){a.bubble=txt;a.bubbleT=dur;a.bubbleDur=dur;}
@@ -7342,7 +7646,7 @@ setInterval(function(){
     var cands=[];
     for(var i=0;i<agents.length;i++)for(var j=i+1;j<agents.length;j++){
       var d=Math.abs(agents[i].x-agents[j].x);
-      if(d>=30&&d<=145)cands.push({a:agents[i],b:agents[j],score:d+(agents[i].lane===agents[j].lane?0:42),key:i+'-'+j});
+      if(d>=30&&d<=145)cands.push({a:agents[i],b:agents[j],score:d+(agents[i].lane===agents[j].lane?0:42)+((agents[i].sky!==agents[j].sky)?36:0),key:i+'-'+j});
     }
     if(!cands.length)return false;
     cands.sort(function(p,q){return p.score-q.score;});
@@ -7374,6 +7678,13 @@ setInterval(function(){
     }
     agents.forEach(function(a){
       if(chat&&(a===chat.a||a===chat.b))return;
+      if(a.sky){ /* 天上慢慢漂，晃着腿，不下地 */
+        a.mode='sky';a.phase+=dt*5;
+        a.x+=a.dir*a.speed*dt;
+        if(a.x<36){a.x=36;a.dir=1;}
+        if(a.x>CW-36){a.x=CW-36;a.dir=-1;}
+        return;
+      }
       if(a.mode==='pause'){
         a.wait-=dt;
         if(a.wait<=0){a.mode='walk';pickTarget(a);}
@@ -7391,7 +7702,7 @@ setInterval(function(){
     for(var i=0;i<agents.length;i++)for(var j=i+1;j<agents.length;j++){
       var a=agents[i],b=agents[j];
       if(chat&&((a===chat.a&&b===chat.b)||(a===chat.b&&b===chat.a)))continue;
-      var dx=b.x-a.x,adx=Math.abs(dx),minGap=a.lane===b.lane?25:13;
+      var dx=b.x-a.x,adx=Math.abs(dx),minGap=(a.sky&&b.sky)?46:(a.sky||b.sky)?0:(a.lane===b.lane?25:13);
       if(adx<minGap){
         var push=(minGap-adx)/2*(dx>=0?1:-1);
         a.x=Math.max(28,Math.min(CW-28,a.x-push));
@@ -7423,6 +7734,10 @@ setInterval(function(){
     var tw=Math.max(44,Math.min(CW-12,g.measureText(a.bubble).width+20)),th=22;
     var bx=Math.max(6,Math.min(CW-tw-6,a.x-tw/2));
     var by=Math.max(4,a._gy-a._h-a._hopY-34+Math.sin(localT*3+a.phase)*1.2);
+    if(a.sky){ /* 天上头顶没地方，气泡放旁边，不挡脸 */
+      bx=a.x<CW/2?Math.min(CW-tw-6,a.x+16):Math.max(6,a.x-tw-16);
+      by=Math.max(4,a._gy-a._h+2);
+    }
     g.fillStyle='rgba(255,255,255,.95)';g.strokeStyle='rgba(20,20,40,.32)';g.lineWidth=1.3;
     g.beginPath();if(g.roundRect)g.roundRect(bx,by,tw,th,8);else g.rect(bx,by,tw,th);g.fill();g.stroke();
     var tx=Math.max(bx+10,Math.min(bx+tw-10,a.x));
@@ -7449,10 +7764,26 @@ setInterval(function(){
     var keep={ctx:ctx,month:month,stage:stage,state:state,py:py,runPhase:runPhase,inv:inv,greet:greetAmt,wob:wobble67};
     ctx=g;month=12;stage='snowDec';py=0;inv=0;greetAmt=0;wobble67=0;letterStageDrawing=true;
     try{
-      agents.slice().sort(function(p,q){return p.lane-q.lane;}).forEach(function(a){
-        var gy=a.lane?CH-24:CH-64,sc=a.lane?.64:.50; /* 人多：两排错落、整体缩小，不挤成一团 */
+      agents.slice().sort(function(p,q){return (p.sky?0:p.lane+1)-(q.sky?0:q.lane+1);}).forEach(function(a){
+        var bob=a.sky&&!reduced?Math.sin(localT*1.3+a.phase)*4:0;
+        var gy=a.sky?a.skyY+bob:(a.lane?CH-24:CH-64),sc=a.sky?.46:(a.lane?.64:.50); /* 地面两排错落；天上坐云朵星星轻轻浮 */
         var hopY=a.hop>0?Math.sin(Math.max(0,(.45-a.hop)/.45)*Math.PI)*9:0;
         a._gy=gy;a._hopY=hopY;runPhase=a.phase;py=hopY;
+        if(a.sky){ /* 云朵 / 星星座位 */
+          g.save();
+          if(a.seat==='star'){
+            g.fillStyle='#ffd94d';
+            g.fillRect(a.x-3,gy+1,6,16);g.fillRect(a.x-11,gy+6,22,6);
+            g.fillRect(a.x-7,gy+12,5,5);g.fillRect(a.x+3,gy+12,5,5);
+            g.fillStyle='rgba(255,255,255,.75)';g.fillRect(a.x-2,gy+3,2,2);
+          }else{
+            g.fillStyle='rgba(244,241,232,.92)';
+            g.fillRect(a.x-17,gy+5,34,7);g.fillRect(a.x-12,gy+1,22,6);g.fillRect(a.x-20,gy+8,40,4);
+            g.fillStyle='rgba(255,179,209,.55)';g.fillRect(a.x-17,gy+11,34,2);
+          }
+          g.restore();
+        }
+        letterSkyDrawing=!!a.sky;
         g.save();
         if(a.kind==='girl'){
           a._h=84*sc;
@@ -7472,8 +7803,9 @@ setInterval(function(){
           a._h=84*sc*(a.fr.detail==='sister'?.88:1);
           if(a.dir<0){g.translate(a.x*2,0);g.scale(-1,1);}
           drawRoadsideFriends(0,gy-hopY,a.fr,a.x-16,sc,true,
-            {walking:a.mode==='walk',phase:a.phase,wave:a.wave>0});
+            {walking:a.mode==='walk'||a.sky,phase:a.phase,wave:a.wave>0});
         }
+        letterSkyDrawing=false;
         g.restore();
       });
       agents.forEach(drawBubble);
@@ -7563,13 +7895,7 @@ function save(items){
 function renderWall(){
   var items=load();
   wall.textContent='';
-  if(!items.length){
-    var empty=document.createElement('div');
-    empty.className='wall-empty';
-    empty.textContent='还没有信，第一封留给你呀 (´▽`)';
-    wall.appendChild(empty);
-    return;
-  }
+  if(!items.length)return; /* 没信时只留 where is me? 入口，不再放文字 */
   items.forEach(function(item,idx){
     var card=document.createElement('article');card.className='wall-card';
     if(item.photo){
@@ -7618,8 +7944,9 @@ function hangPhoto(data,at,done){
     if(done)done(ok);
   });
 }
-function hangExistingPhotos(){ /* 以前已经寄出的合照也补挂到途中，只补一次 */
-  load().slice().reverse().forEach(function(it){if(it.photo&&!it.hung)hangPhoto(it.photo,it.at);}); /* 留言墙是新到旧，补挂按寄出先后 */
+function hangExistingPhotos(){ /* 以前已经寄出的合照也补挂到途中，只补一次；按寄出先后挂（load 是最新在前） */
+  load().slice().sort(function(a,b){return (a.at||0)-(b.at||0);})
+    .forEach(function(it){if(it.photo&&!it.hung)hangPhoto(it.photo,it.at);});
 }
 document.querySelectorAll('.mood-btn').forEach(function(btn){
   btn.addEventListener('click',function(){
