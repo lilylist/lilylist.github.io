@@ -216,10 +216,6 @@
   #monthToast .pill{display:inline-block;padding:12px 30px 11px;border-radius:999px;border:1.5px solid rgba(255,217,150,.65);
     background:rgba(10,10,35,.55);backdrop-filter:blur(6px);font-size:clamp(24px,7vw,34px);font-weight:900;letter-spacing:.28em;text-indent:.28em;color:#ffe3ae}
   #monthToast .line{margin-top:10px;font-size:14px;color:rgba(244,242,255,.92);text-shadow:0 2px 10px rgba(0,0,0,.8);letter-spacing:.06em;text-wrap:balance;line-height:1.55}
-  #pop67{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.6);z-index:3;pointer-events:none;opacity:0;
-    font-family:"Press Start 2P",monospace;font-size:clamp(54px,17vw,96px);color:var(--gold);
-    text-shadow:5px 5px 0 #ff6fae,10px 10px 0 rgba(0,0,0,.45);transition:opacity .25s,transform .25s}
-  #pop67.show{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}
   #hint{position:absolute;left:50%;bottom:calc(26px + var(--bottom));transform:translateX(-50%);z-index:3;pointer-events:none;
     font-size:12.5px;color:rgba(244,242,255,.85);background:rgba(10,10,35,.5);border:1px solid rgba(255,255,255,.18);
     padding:8px 16px;border-radius:999px;white-space:nowrap;transition:opacity .6s}
@@ -357,17 +353,259 @@
   body:not(.advanced-on) .mm-theme{display:none}
   body:not(.advanced-on) .mcard .theme{display:none}
   body:not(.advanced-on) .mcard{min-height:104px}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}.danmaku{animation:none;display:none}}
+  /* voice memory: say one sentence, it becomes a month */
+  .voice-box textarea{width:100%;min-height:76px;resize:vertical;line-height:1.65;background:rgba(0,0,0,.32);
+    border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-size:15px;outline:none}
+  .voice-box textarea:focus{border-color:var(--pink)}
+  .voice-actions{display:flex;gap:10px;margin-top:11px;flex-wrap:wrap}
+  .voice-actions .btn{flex:1 1 150px;min-height:52px;font-size:15px;border-radius:15px}
+  #voiceMicBtn svg{flex:none}
+  #voiceMicBtn.listening{background:rgba(255,111,174,.18);border-color:var(--pink);color:#ffd7e8}
+  #voiceMicBtn.listening .mic-dot{animation:micPulse 1s ease-in-out infinite}
+  @keyframes micPulse{0%,100%{opacity:.25}50%{opacity:1}}
+  .voice-status{margin-top:9px;font-size:12.5px;line-height:1.65;color:var(--dim);min-height:18px}
+  .voice-status.ok{color:var(--mint)} .voice-status.err{color:#ff9db8}
+  .voice-card{margin-top:14px;border:1px solid rgba(255,209,102,.4);border-radius:16px;
+    background:rgba(0,0,0,.3);padding:14px}
+  .voice-card[hidden]{display:none}
+  .voice-card h3{margin:0 0 11px;font-size:14px;font-weight:900;letter-spacing:.05em;color:var(--gold)}
+  .vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vc-grid .wide{grid-column:1/-1}
+  .vc-time{display:flex;gap:8px}
+  .vc-time select{flex:0 0 92px}
+  .vc-time input{flex:1;min-width:0}
+  .voice-card .field input,.voice-card .field select{width:100%;min-height:44px;background:rgba(0,0,0,.32);
+    border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:14.5px;outline:none}
+  .voice-card .field input:focus,.voice-card .field select:focus{border-color:var(--violet)}
+  .vc-out{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+  .vc-out-label{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--mint);margin-bottom:10px}
+  .vc-apply-row{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+  .vc-apply-row .btn{flex:1 1 160px;min-height:52px;font-size:15px;border-radius:15px}
+  .vc-applied{margin-top:10px;font-size:13px;line-height:1.65;color:var(--mint);min-height:18px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}.danmaku{animation:none;display:none}#voiceMicBtn.listening .mic-dot{animation:none}}
+
+  /* ---------- home: My 2026 main screen, settings behind the gear ---------- */
+  body.home-on #setup,body.home-on .startbar{display:none!important}
+  #home{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);
+    width:min(100%,580px);z-index:6;display:none;overflow:hidden;
+    border-left:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.07);
+    background:linear-gradient(180deg,#261340 0%,#1c0e33 52%,#140a28 100%)}
+  body.home-on #home{display:block}
+  body.game-on #home{display:none}
+  #home::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;
+    background-image:radial-gradient(2px 2px at 12% 22%,#cfd2ff 50%,transparent 51%),
+      radial-gradient(2px 2px at 82% 34%,#ffd7ec 50%,transparent 51%),
+      radial-gradient(2px 2px at 30% 46%,#aab4ff 50%,transparent 51%),
+      radial-gradient(2px 2px at 64% 16%,#fff3c9 50%,transparent 51%),
+      radial-gradient(2px 2px at 92% 58%,#cfd2ff 50%,transparent 51%),
+      radial-gradient(2px 2px at 6% 62%,#ffd7ec 50%,transparent 51%),
+      radial-gradient(2px 2px at 44% 8%,#ffffff 50%,transparent 51%),
+      radial-gradient(2px 2px at 74% 72%,#aab4ff 50%,transparent 51%)}
+  .home-bunting{position:absolute;top:0;left:0;width:100%;height:112px;pointer-events:none}
+  .home-moon{position:absolute;top:11.5%;right:8%;width:54px;height:54px;border-radius:50%;
+    background:radial-gradient(circle at 36% 34%,#f4e7ba,#ddc98f 62%,#c9b276);
+    box-shadow:0 0 0 12px rgba(232,217,160,.07),0 0 34px rgba(232,217,160,.22);pointer-events:none}
+  .home-moon::before,.home-moon::after{content:"";position:absolute;border-radius:50%;background:rgba(160,138,88,.4)}
+  .home-moon::before{width:11px;height:11px;left:13px;top:20px}
+  .home-moon::after{width:7px;height:7px;left:31px;top:11px}
+  .home-one{position:absolute;top:13%;left:57%;width:15px;height:15px;pointer-events:none;
+    background:rgba(150,116,196,.34);
+    box-shadow:-15px 15px 0 rgba(150,116,196,.34),0 15px 0 rgba(150,116,196,.34),
+      0 30px 0 rgba(150,116,196,.34),0 45px 0 rgba(150,116,196,.34),
+      -15px 60px 0 rgba(150,116,196,.34),0 60px 0 rgba(150,116,196,.34),
+      15px 60px 0 rgba(150,116,196,.34)}
+  .home-inner{position:relative;z-index:2;max-width:560px;height:100%;height:100dvh;margin:0 auto;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(14px + var(--bottom));
+    display:flex;flex-direction:column;align-items:center}
+  #homeTitle{display:block;width:min(80vw,360px);height:auto;margin-top:clamp(56px,12.5dvh,118px);
+    image-rendering:pixelated;cursor:pointer;touch-action:none}
+  .home-speed{display:flex;align-items:center;gap:10px;width:min(90vw,430px);margin-top:clamp(14px,3dvh,26px);
+    font-size:13px;color:var(--ink);letter-spacing:.14em;white-space:nowrap}
+  .home-speed .home-speed-val{font-family:"Press Start 2P",monospace;font-size:11px;color:#37e6f5;letter-spacing:0}
+  .home-speed input[type=range]{flex:1;min-width:0;min-height:34px;-webkit-appearance:none;appearance:none;background:transparent}
+  .home-speed input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#19d7ea}
+  .home-speed input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:23px;height:23px;margin-top:-8.5px;
+    border-radius:50%;background:#2fe3f2;border:3px solid #0d3a44;box-shadow:0 2px 10px rgba(25,215,234,.55)}
+  .home-speed input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#19d7ea}
+  .home-speed input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;
+    background:#2fe3f2;border:3px solid #0d3a44}
+  .home-hint{margin-top:12px;font-size:13.5px;letter-spacing:.18em;color:rgba(244,242,255,.92)}
+  #homePlay{position:relative;z-index:3;margin-top:clamp(12px,2.6dvh,22px);width:min(68vw,330px);height:86px;
+    border:none;border-radius:18px;background:linear-gradient(180deg,#fff7fa,#ffe4f0);
+    box-shadow:0 16px 38px rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center}
+  #homePlay:active{transform:scale(.985)}
+  .home-viewer{display:none;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+  body.viewer .home-viewer{display:flex}
+  .home-viewer .btn{min-height:42px;background:rgba(20,12,44,.55)}
+  .home-scene{position:relative;flex:1;width:100%;min-height:168px;pointer-events:none}
+  .home-scene-art{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(80vw,372px);height:auto}
+  #homeRunner{position:absolute;left:19%;bottom:28px;width:56px;height:75px;image-rendering:pixelated}
+  .home-door{position:absolute;right:3%;bottom:28px;width:62px;height:132px;
+    border:3px solid rgba(47,227,242,.75);border-bottom:none;border-radius:4px 4px 0 0;
+    box-shadow:0 0 18px rgba(47,227,242,.28),inset 0 0 18px rgba(47,227,242,.12)}
+  .home-ground{position:absolute;left:-20px;right:-20px;bottom:27px;border-top:2px dashed rgba(255,255,255,.28)}
+  .home-side{position:absolute;left:12px;bottom:calc(40px + var(--bottom));z-index:4;
+    display:flex;flex-direction:column;gap:10px}
+  .home-icon-btn{width:52px;height:52px;border-radius:15px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(18,10,40,.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:0}
+  .home-icon-btn:active{transform:scale(.96)}
+  #homeGear{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:4;
+    width:55px;height:63px;border-radius:15px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(18,10,40,.58);backdrop-filter:blur(4px);color:var(--dim);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:10.5px;font-weight:700;letter-spacing:.2em;text-indent:.2em;padding:0}
+  #homeGear:active{transform:scale(.96)}
+  .home-stamp{position:absolute;right:16px;bottom:calc(8px + var(--bottom));z-index:4;
+    font-size:11px;color:rgba(167,163,199,.8);letter-spacing:.1em}
+  .settings-top{display:flex;align-items:center;gap:12px;margin-bottom:2px}
+  .settings-top span{font-size:13px;font-weight:900;letter-spacing:.34em;color:var(--dim)}
+  #homeBackBtn{min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.07);font-size:13.5px;font-weight:700}
+  @media (max-height:640px){
+    #homeTitle{margin-top:44px;width:min(72vw,300px)}
+    #homePlay{height:74px}
+    .home-scene-art{width:min(66vw,300px)}
+    .home-door{height:104px}
+  }
 </style>
 </head>
-<body>
+<body class="home-on">
 <div class="sky" id="sky"></div>
 
+<div id="home" aria-label="主界面">
+  <svg class="home-bunting" viewBox="0 0 800 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <path d="M-10 6 Q 400 74 810 2" fill="none" stroke="rgba(230,225,255,.5)" stroke-width="2"/>
+    <path d="M-10 44 Q 400 112 810 40" fill="none" stroke="rgba(230,225,255,.42)" stroke-width="2"/>
+    <g>
+      <polygon points="70,17 96,21 82,44" fill="#e8a7bf"/><polygon points="160,28 186,31 172,54" fill="#f2d492"/>
+      <polygon points="250,35 276,37 262,60" fill="#9fd8c9"/><polygon points="340,38 366,38 352,62" fill="#b7a6e8"/>
+      <polygon points="430,37 456,35 442,59" fill="#e8a7bf"/><polygon points="520,31 546,28 532,52" fill="#f2d492"/>
+      <polygon points="610,22 636,18 622,42" fill="#9fd8c9"/><polygon points="700,12 726,8 712,32" fill="#b7a6e8"/>
+      <polygon points="110,58 134,62 121,84" fill="#b7a6e8"/><polygon points="205,70 229,73 216,95" fill="#e8a7bf"/>
+      <polygon points="300,77 324,79 311,101" fill="#f2d492"/><polygon points="395,79 419,79 406,102" fill="#9fd8c9"/>
+      <polygon points="490,76 514,74 501,97" fill="#b7a6e8"/><polygon points="585,68 609,64 596,87" fill="#e8a7bf"/>
+      <polygon points="675,56 699,51 686,74" fill="#f2d492"/>
+    </g>
+  </svg>
+  <div class="home-moon" aria-hidden="true"></div>
+  <div class="home-one" aria-hidden="true"></div>
+  <button type="button" id="homeGear" aria-label="设置">
+    <svg width="27" height="27" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <g fill="#cfc8ff">
+        <rect x="10" y="1" width="4" height="5"/><rect x="10" y="18" width="4" height="5"/>
+        <rect x="1" y="10" width="5" height="4"/><rect x="18" y="10" width="5" height="4"/>
+        <rect x="3.5" y="3.5" width="4" height="4" transform="rotate(45 5.5 5.5)"/>
+        <rect x="16.5" y="3.5" width="4" height="4" transform="rotate(45 18.5 5.5)"/>
+        <rect x="3.5" y="16.5" width="4" height="4" transform="rotate(45 5.5 18.5)"/>
+        <rect x="16.5" y="16.5" width="4" height="4" transform="rotate(45 18.5 18.5)"/>
+        <circle cx="12" cy="12" r="6.4"/>
+      </g>
+      <circle cx="12" cy="12" r="2.9" fill="#1c0e33"/>
+    </svg>
+    设置
+  </button>
+  <div class="home-inner">
+    <h1 class="sr-only" id="homeSr">My 2026 像素跑酷</h1>
+    <canvas id="homeTitle" width="184" height="104" aria-hidden="true"></canvas>
+    <div class="home-speed">
+      <span>速度&nbsp;慢</span>
+      <input type="range" id="homeSpeed" min="0.5" max="2" step="0.1" value="1" aria-label="跑酷速度">
+      <span>快</span>
+      <span class="home-speed-val" id="homeSpeedVal">1.0×</span>
+    </div>
+    <div class="home-hint">点按短跳 · 长按长跳</div>
+    <button type="button" id="homePlay" aria-label="开始跑酷">
+      <svg width="52" height="60" viewBox="0 0 11 15" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#ff5f9e" d="M1 0h2v2h2v2h2v2h2v3H7v2H5v2H3v2H1z"/>
+      </svg>
+    </button>
+    <div class="home-viewer">
+      <button type="button" class="btn" id="homeMakeBtn">我也要做我的 2026</button>
+      <button type="button" class="btn ghost" id="homeEditBtn">编辑这一版</button>
+    </div>
+    <div class="home-scene" aria-hidden="true">
+      <svg class="home-scene-art" viewBox="0 0 360 176" shape-rendering="crispEdges">
+        <!-- generic winter / new-year scene: fireworks, snow pines, snowman -->
+        <g>
+          <path fill="#ffd166" d="M66 8h4v10h10v4H70v10h-4V22H56v-4h10zM52 6h4v4h-4zM80 6h4v4h-4zM52 32h4v4h-4zM80 32h4v4h-4z"/>
+          <path fill="#ff8fb8" d="M292 4h4v9h9v4h-9v9h-4v-9h-9v-4h9zM280 2h4v4h-4zM304 2h4v4h-4zM280 24h4v4h-4zM304 24h4v4h-4z"/>
+          <path fill="#9fd8c9" d="M178 14h3v7h7v3h-7v7h-3v-7h-7v-3h7z"/>
+          <g fill="#ffffff" opacity=".85">
+            <rect x="34" y="52" width="4" height="4"/><rect x="118" y="34" width="4" height="4"/>
+            <rect x="226" y="48" width="4" height="4"/><rect x="326" y="62" width="4" height="4"/>
+            <rect x="150" y="66" width="3" height="3"/><rect x="262" y="84" width="3" height="3"/>
+            <rect x="88" y="88" width="3" height="3"/>
+          </g>
+          <!-- left pine -->
+          <rect x="96" y="140" width="9" height="34" fill="#4a3423"/>
+          <polygon points="100,58 66,112 134,112" fill="#1e5c46"/>
+          <polygon points="100,82 58,140 142,140" fill="#256b50"/>
+          <polygon points="100,108 50,168 150,168" fill="#1e5c46"/>
+          <rect x="78" y="94" width="44" height="5" fill="#eef4ff"/>
+          <rect x="66" y="122" width="68" height="5" fill="#eef4ff"/>
+          <rect x="58" y="150" width="84" height="5" fill="#eef4ff"/>
+          <polygon fill="#ffd166" points="100,42 103,50 111,50 105,55 107,63 100,58 93,63 95,55 89,50 97,50"/>
+          <!-- right pine -->
+          <rect x="272" y="146" width="8" height="28" fill="#4a3423"/>
+          <polygon points="276,76 246,122 306,122" fill="#256b50"/>
+          <polygon points="276,100 238,150 314,150" fill="#1e5c46"/>
+          <polygon points="276,124 232,172 320,172" fill="#256b50"/>
+          <rect x="256" y="108" width="40" height="5" fill="#eef4ff"/>
+          <rect x="246" y="136" width="60" height="5" fill="#eef4ff"/>
+          <circle cx="262" cy="128" r="4" fill="#ff8fb8"/><circle cx="292" cy="142" r="4" fill="#ffd166"/>
+          <circle cx="276" cy="156" r="4" fill="#37e6f5"/>
+          <!-- snowman -->
+          <ellipse cx="188" cy="168" rx="52" ry="9" fill="#dfe9f7"/>
+          <circle cx="188" cy="140" r="27" fill="#f4f8ff"/>
+          <circle cx="188" cy="104" r="19" fill="#ffffff"/>
+          <rect x="172" y="118" width="32" height="8" fill="#ff6fae"/>
+          <rect x="196" y="124" width="9" height="20" fill="#ff6fae"/>
+          <circle cx="181" cy="100" r="2.6" fill="#26223e"/><circle cx="195" cy="100" r="2.6" fill="#26223e"/>
+          <polygon points="188,104 202,107 188,110" fill="#ff9a3c"/>
+          <circle cx="188" cy="136" r="3" fill="#26223e"/><circle cx="188" cy="148" r="3" fill="#26223e"/>
+          <path d="M164 132 L140 116 M148 122 L140 108" stroke="#4a3423" stroke-width="4" fill="none"/>
+          <path d="M212 132 L236 114 M228 120 L238 106" stroke="#4a3423" stroke-width="4" fill="none"/>
+          <ellipse cx="96" cy="172" rx="66" ry="8" fill="#dfe9f7"/>
+          <ellipse cx="282" cy="172" rx="62" ry="8" fill="#dfe9f7"/>
+        </g>
+      </svg>
+      <canvas id="homeRunner" width="108" height="144"></canvas>
+      <div class="home-door"></div>
+      <div class="home-ground"></div>
+    </div>
+  </div>
+  <div class="home-side">
+    <button type="button" class="home-icon-btn" id="homeLibBtn" aria-label="人物库">
+      <svg width="30" height="30" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="5" y="1" width="6" height="3" fill="#2b2b3e"/><rect x="4" y="3" width="8" height="5" fill="#ffd9c2"/>
+        <rect x="4" y="3" width="2" height="6" fill="#2b2b3e"/><rect x="10" y="3" width="2" height="6" fill="#2b2b3e"/>
+        <rect x="6" y="6" width="1.6" height="1.6" fill="#2b2b3e"/><rect x="9" y="6" width="1.6" height="1.6" fill="#2b2b3e"/>
+        <rect x="4" y="9" width="8" height="4" fill="#ff8fb8"/><rect x="5" y="13" width="2" height="2" fill="#f4f2ff"/>
+        <rect x="9" y="13" width="2" height="2" fill="#f4f2ff"/>
+      </svg>
+    </button>
+    <button type="button" class="home-icon-btn" id="homePhotoBtn" aria-label="图片">
+      <svg width="30" height="30" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="4" y="1" width="11" height="11" fill="#b7a6e8"/>
+        <rect x="1" y="4" width="11" height="11" fill="#fff7fa"/>
+        <rect x="2.5" y="5.5" width="8" height="8" fill="#bfe3f2"/>
+        <circle cx="8.6" cy="7.6" r="1.5" fill="#ffd166"/>
+        <path fill="#3fd08c" d="M2.5 13.5 6 9.5l2 2 1.6-1.6 1.4 1.4v2.2z"/>
+      </svg>
+    </button>
+  </div>
+  <div class="home-stamp">分享版</div>
+</div>
+
 <main id="setup">
+  <div class="settings-top">
+    <button type="button" id="homeBackBtn">← 主界面</button>
+    <span>设置</span>
+  </div>
   <div class="hero">
     <h1><span class="sr-only" id="heroSr">2026 像素跑酷</span><canvas id="pixelTitle" width="184" height="104" aria-hidden="true"></canvas></h1>
     <div class="ttl" id="heroTitle">像素跑酷</div>
-    <p id="heroSub">三步做好你的这一年：选小人 · 传照片 · 开始跑<br>不用写任何文案。</p>
+    <p id="heroSub">三步做好你的这一年：选小人 · 传照片 · 开始跑<br>不用写文案，说一句也能记下一个月。</p>
     <div id="viewerActions">
       <button type="button" id="viewerStartBtn" aria-label="开始跑酷"><span class="tri" aria-hidden="true"></span></button>
       <button type="button" class="btn" id="viewerMakeBtn">我也要做我的 2026</button>
@@ -376,7 +614,7 @@
     <div id="viewerFriends" aria-label="这一年里等你的朋友"></div>
   </div>
 
-  <section>
+  <section id="step1">
     <h2><span class="no">1</span>选你的小人</h2>
     <p class="sub">点一个预设造型就好，也可以自己换发型、衣服、鞋子；或者上传照片，自动像素化做头像。全部免费随便换。</p>
     <div class="hero-stage">
@@ -418,10 +656,67 @@
     <p class="avatar-note">发型、衣服、鞋子随便换，发色衣色也能调。</p>
   </section>
 
-  <section>
+  <section id="step2">
     <h2><span class="no">2</span>传照片（可跳过）</h2>
     <p class="sub">点月份传照片，想传几个月就传几个月，空着的月份直接跳过。不用写干了什么，文案都是现成的。照片只存本机。<span id="photoTotal"></span></p>
     <div class="months" id="monthsGrid"></div>
+  </section>
+
+  <section id="voiceSection" class="voice-box">
+    <h2><span class="no">♪</span>说一句，记一个月</h2>
+    <p class="sub">点麦克风随便说，比如「7月1号去看演唱会，当时下雪了很激动，看的是准准的演唱会」。我帮你整理成时间、地点、心情、人物，确认后填进那个月。打字也一样。</p>
+    <textarea id="voiceText" maxlength="300" rows="3" placeholder="7月1号去看演唱会，当时下雪了很激动，看的是准准的演唱会" aria-label="说说这个月发生了什么"></textarea>
+    <div class="voice-actions">
+      <button type="button" class="btn" id="voiceMicBtn" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#ff6fae"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#f4f2ff" stroke-width="2" stroke-linecap="round"/><circle class="mic-dot" cx="19" cy="5" r="2.4" fill="#ff4d6d" opacity="0"/></svg>
+        <span id="voiceMicLabel">点我说</span>
+      </button>
+      <button type="button" class="btn primary" id="voiceOrganizeBtn">整理一下</button>
+    </div>
+    <div class="voice-status" id="voiceStatus" aria-live="polite"></div>
+    <div class="voice-card" id="voiceCard" hidden>
+      <h3>整理好啦，看看对不对（都能改）</h3>
+      <div class="vc-grid">
+        <div class="field wide"><label>时间</label>
+          <div class="vc-time">
+            <select id="vcMonth" aria-label="月份"></select>
+            <input type="text" id="vcDate" maxlength="12" placeholder="几号，如 7月1号" autocomplete="off" aria-label="日期">
+          </div>
+        </div>
+        <div class="field"><label for="vcPlace">地点</label><input type="text" id="vcPlace" aria-label="地点" maxlength="16" placeholder="在哪儿" autocomplete="off"></div>
+        <div class="field"><label for="vcMood">心情</label><input type="text" id="vcMood" aria-label="心情" maxlength="16" placeholder="当时什么感觉" autocomplete="off"></div>
+        <div class="field"><label for="vcPeople">人物</label><input type="text" id="vcPeople" aria-label="人物" maxlength="16" placeholder="和谁 / 看的是谁" autocomplete="off"></div>
+        <div class="field"><label for="vcEvent">事件</label><input type="text" id="vcEvent" aria-label="事件" maxlength="24" placeholder="发生了什么" autocomplete="off"></div>
+      </div>
+      <div class="vc-out">
+        <div class="vc-out-label">填进游戏里会变成</div>
+        <div class="vc-grid">
+          <div class="field"><label for="vcTheme">本月主题</label><input type="text" id="vcTheme" aria-label="本月主题" maxlength="12" autocomplete="off"></div>
+          <div class="field"><label for="vcScene">背景氛围</label>
+            <select id="vcScene" aria-label="背景氛围">
+              <option value="">默认季节</option>
+              <option value="snow">下雪</option>
+              <option value="rain">下雨</option>
+              <option value="blossom">樱花飘</option>
+              <option value="lantern">灯笼</option>
+              <option value="wave">海浪</option>
+              <option value="sun">夏日阳光</option>
+              <option value="maple">枫叶</option>
+              <option value="ginkgo">银杏</option>
+              <option value="leaf">绿叶</option>
+              <option value="moon">星星舞台</option>
+            </select>
+          </div>
+          <div class="field wide"><label for="vcLine">本月文案</label><input type="text" id="vcLine" aria-label="本月文案" maxlength="40" autocomplete="off"></div>
+          <div class="field wide"><label for="vcMsg">人物台词（路边小人会说）</label><input type="text" id="vcMsg" aria-label="人物台词" maxlength="14" autocomplete="off"></div>
+        </div>
+      </div>
+      <div class="vc-apply-row">
+        <button type="button" class="btn primary" id="vcApplyBtn">填进这个月 ✓</button>
+        <button type="button" class="btn ghost" id="vcAgainBtn">再说一句</button>
+      </div>
+      <div class="vc-applied" id="vcApplied" aria-live="polite"></div>
+    </div>
   </section>
 
   <section id="step3">
@@ -466,7 +761,7 @@
       <input type="range" id="speedIn" min="0.5" max="2" step="0.1">
     </div>
   </section>
-  <section>
+  <section id="libSection">
     <h2>人物库（朋友）</h2>
     <p class="sub">朋友们会站在每个月的路边跟你打招呼。点小人看资料卡，改名字、描述、台词和月份，也能用一句话描述改形象。</p>
     <div class="lib-grid" id="libGrid"></div>
@@ -583,6 +878,13 @@
       <div class="field"><label for="mmTheme">本月主题</label><input type="text" id="mmTheme" maxlength="12" autocomplete="off"></div>
       <div class="field" style="flex:2 1 180px"><label for="mmLine">本月文案</label><input type="text" id="mmLine" maxlength="40" autocomplete="off"></div>
       <div class="colorfield"><label for="mmColor">背景色</label><input type="color" id="mmColor"></div>
+      <div class="field" style="flex:1 1 130px"><label for="mmScene">背景氛围</label>
+        <select id="mmScene" style="width:100%;min-height:42px;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:14px;outline:none">
+          <option value="">默认季节</option><option value="snow">下雪</option><option value="rain">下雨</option>
+          <option value="blossom">樱花飘</option><option value="lantern">灯笼</option><option value="wave">海浪</option>
+          <option value="sun">夏日阳光</option><option value="maple">枫叶</option><option value="ginkgo">银杏</option>
+          <option value="leaf">绿叶</option><option value="moon">星星舞台</option>
+        </select></div>
     </div>
     <div class="mm-grid" id="mmGrid"></div>
     <div class="modal-foot">
@@ -641,7 +943,6 @@
   <canvas id="cv"></canvas>
   <button type="button" id="backBtn" aria-label="回设置">✕</button>
   <div id="monthToast"><span class="pill" id="toastMonth">一月</span><div class="line" id="toastLine"></div></div>
-  <div id="pop67">67</div>
   <div id="hint">点按短跳 · 长按跳更高 · 空中再点二段跳</div>
   <div id="danmakuLayer" aria-hidden="true"></div>
   <button type="button" class="look-switch" id="lookPrev" aria-label="上一个月份造型">‹</button>
@@ -723,9 +1024,9 @@ var SEASONS=[
 
 /* ================= state ================= */
 var cfg={
-  name:"",year:new Date().getFullYear(),speed:1.0,avatarZoom:1,avatarCX:0.5,avatarCY:0.5,
+  name:"",year:2026,speed:1.0,avatarZoom:1,avatarCX:0.5,avatarCY:0.5,
   hair:"#4a2c20",cloth:"#ff6fae",hairStyle:"long",accessory:"none",prop:"none",
-  title:"像素跑酷",finishTitle:"恭喜通关",finishLine:"成长、幸福，也有点混乱。希望明年会更好 ♡",msgOn:true,desc:"",avatarPixel:false,
+  title:"像素跑酷",finishTitle:"恭喜通关",finishLine:"",msgOn:true,desc:"",avatarPixel:false,
   outfit:"dress",shoes:"sneakers",
   months:JSON.parse(JSON.stringify(DEFAULT_MONTHS)),
   baseUrl:"https://api.openai.com/v1",model:"gpt-4o-mini",style:"",llmPrompt:""
@@ -769,7 +1070,8 @@ var DEFAULT_CHARACTERS=[
   {id:"preset-3",name:"小满",month:8,pos:0.55,msg:"吃蛋糕呀",reply:"好呀 ♡",desc:"",hair:"#6b4226",cloth:"#ffb03a",hairStyle:"bun",accessory:"none",prop:"cake",outfit:"sweater",shoes:"canvas",sprite:null},
   {id:"preset-4",name:"冬冬",month:11,pos:0.6,msg:"下雪啦",reply:"新年快乐 ♡",desc:"",hair:"#211d22",cloth:"#f3e2c7",hairStyle:"long",accessory:"scarf",prop:"lightstick",outfit:"coat",shoes:"snowboots",sprite:null}
 ];
-var characters=JSON.parse(JSON.stringify(DEFAULT_CHARACTERS));
+/* 分享版默认置空：没有预置朋友，需要时在人物库里恢复默认或自己添加 */
+var characters=[];
 function sanitizeCharacter(c){
   if(!c||typeof c!=="object") return null;
   var sprite=(typeof c.sprite==="string"&&c.sprite.indexOf("data:image/")===0&&c.sprite.length<500000)?c.sprite:null;
@@ -852,6 +1154,7 @@ function hexRgb(h){ h=String(h||"#888").replace("#",""); if(h.length===3)h=h.spl
 function mixHex(a,b,t){ var A=hexRgb(a),B=hexRgb(b);
   return "rgb("+Math.round(lerp(A[0],B[0],t))+","+Math.round(lerp(A[1],B[1],t))+","+Math.round(lerp(A[2],B[2],t))+")"; }
 function shade(hex,f){ var c=hexRgb(hex); return "rgb("+Math.round(c[0]*f)+","+Math.round(c[1]*f)+","+Math.round(c[2]*f)+")"; }
+function hexA(hex,a){ var c=hexRgb(hex); return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")"; }
 function compressImage(file,maxSide,quality){
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(file), img=new Image();
@@ -1214,6 +1517,12 @@ function drawPreviews(){
   if(z&&document.activeElement!==z) z.value=cfg.avatarZoom;
   var zv=$("avatarZoomVal");
   if(zv) zv.textContent=Number(cfg.avatarZoom||1).toFixed(1)+"x";
+  var homeRunner=$("homeRunner");
+  if(homeRunner){
+    var hctx=homeRunner.getContext("2d"); hctx.clearRect(0,0,homeRunner.width,homeRunner.height);
+    drawRunner(hctx,homeRunner.width/2,homeRunner.height-4,128,
+      heroFigureOpts({running:false,cheer:false}));
+  }
   var libHero=$("libHeroCanvas");
   if(libHero){
     var lctx=libHero.getContext("2d"); lctx.clearRect(0,0,libHero.width,libHero.height);
@@ -1331,6 +1640,54 @@ function renderPresets(){
       toast("换上「"+pr.label+"」啦");
     });
     grid.appendChild(btn);
+  });
+}
+/* 主界面 <-> 设置：设置键打开三步向导（高级设置仍在里面折叠） */
+function syncSpeedUI(){
+  var v=Number(cfg.speed)||1;
+  var a=$("speedIn"),b=$("homeSpeed");
+  if(a) a.value=v;
+  if(b) b.value=v;
+  var av=$("speedVal"),bv=$("homeSpeedVal");
+  if(av) av.textContent=v.toFixed(1)+"x";
+  if(bv) bv.textContent=v.toFixed(1)+"×";
+}
+function openSettings(targetId,openAdvanced){
+  document.body.classList.remove("home-on");
+  if(openAdvanced&&$("advancedBox").hidden){
+    $("advancedBox").hidden=false;
+    document.body.classList.add("advanced-on");
+    $("advancedToggle").setAttribute("aria-expanded","true");
+    $("advancedToggle").textContent="高级设置 ▴";
+  }
+  window.scrollTo(0,0);
+  if(targetId){
+    var el=$(targetId);
+    if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); },60);
+  }
+}
+function openSettingsFromHome(targetId,openAdvanced){
+  if(isViewer){
+    exitViewer("edit").then(function(){ openSettings(targetId,openAdvanced); });
+  }else{
+    openSettings(targetId,openAdvanced);
+  }
+}
+function goHome(){
+  document.body.classList.add("home-on");
+  window.scrollTo(0,0);
+  syncSpeedUI(); drawPixelTitle(); drawPreviews();
+}
+function bindHome(){
+  $("homePlay").addEventListener("click",startGame);
+  $("homeGear").addEventListener("click",function(){ openSettingsFromHome(); });
+  $("homeLibBtn").addEventListener("click",function(){ openSettingsFromHome("libSection",true); });
+  $("homePhotoBtn").addEventListener("click",function(){ openSettingsFromHome("step2",false); });
+  $("homeBackBtn").addEventListener("click",goHome);
+  $("homeMakeBtn").addEventListener("click",function(){ exitViewer("make"); });
+  $("homeEditBtn").addEventListener("click",function(){ exitViewer("edit"); });
+  $("homeSpeed").addEventListener("input",function(e){
+    cfg.speed=parseFloat(e.target.value); syncSpeedUI(); saveCfg();
   });
 }
 function bindSimple(){
@@ -2213,6 +2570,370 @@ function describeNewCharacter(){
   });
 }
 
+/* ================= voice memory: say it, we file it into a month =================
+   本地规则默认可用（月份/日期/地点/心情/人物/事件关键词）；
+   高级设置里填了大模型 Key 时改用模型整理，接口不通自动退回本地。
+   Key 只存本机（已有逻辑），不进链接、不进分享包。 */
+var VOICE_SCENES=["snow","rain","blossom","lantern","wave","sun","maple","ginkgo","leaf","moon"];
+var SCENE_COLOR={snow:"#7fb7ff",rain:"#5c8dff",blossom:"#ff8fb8",lantern:"#ff7a5c",
+  wave:"#3aa0ff",sun:"#ffb03a",maple:"#e08a3c",ginkgo:"#d9a441",leaf:"#3fd08c",moon:"#8b7cff"};
+var SCENE_LABEL={snow:"下雪",rain:"下雨",blossom:"樱花飘",lantern:"灯笼",wave:"海浪",
+  sun:"夏日阳光",maple:"枫叶",ginkgo:"银杏",leaf:"绿叶",moon:"星星舞台"};
+function cnNum(str){
+  var d={"一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+  if(!str) return null;
+  if(str==="十") return 10;
+  var i=str.indexOf("十");
+  if(i>=0){
+    var tens=i===0?1:(d[str.slice(0,i)]||0);
+    var ones=i===str.length-1?0:(d[str.slice(i+1)]||0);
+    return tens*10+ones;
+  }
+  return d[str]||null;
+}
+function cleanVoiceName(s){
+  return String(s||"").replace(/[，。,.、！!？?\s]/g,"")
+    .replace(/^(当时|然后|就是|那个|去看|看了|看|去|在|和|跟|与|陪|的)+/,"")
+    .replace(/(的|了|呀|啊|啦)$/,"").slice(0,10);
+}
+function deriveVoiceOutput(f){
+  var event=f.event||"",people=f.people||"",mood=f.mood||"",place=f.place||"";
+  var firstPerson=people.split(/[、，,和与]/)[0]||"";
+  var concert=/演唱会|演出|舞台/.test(event);
+  var theme="";
+  if(concert&&f.scene==="snow") theme="雪夜演唱会";
+  else if(concert) theme="演唱会之夜";
+  else if(/生日/.test(event)) theme="生日快乐";
+  else if(/毕业/.test(event)) theme="毕业啦";
+  else if(/旅行|旅游/.test(event)&&place) theme=(place+"之旅").slice(0,8);
+  else if(event) theme=event.replace(/^(去|看)/,"").slice(0,8);
+  else if(place) theme=(place+"的回忆").slice(0,8);
+  else theme="难忘的一天";
+  var line="";
+  if(concert){
+    line=(f.scene==="snow"?"雪落下来，":"")+
+      (firstPerson?("见到"+firstPerson+"啦"):"那晚的歌声还在耳边")+
+      (mood?("，"+mood+"得不行"):"")+"。";
+  }else{
+    var bits=[];
+    if(place) bits.push("在"+place);
+    if(event) bits.push(event);
+    if(firstPerson&&event.indexOf(firstPerson)<0) bits.push("和"+firstPerson+"一起");
+    if(mood) bits.push(mood+"的一天");
+    line=bits.length?bits.join("，")+"。":"这一天，要好好记住。";
+  }
+  if(f.date&&line.indexOf(f.date)<0&&line.length+f.date.length<=34)
+    line=f.date+"，"+line;
+  var msg="";
+  if(concert) msg="今晚一起唱 ♡";
+  else if(f.scene==="snow") msg="下雪啦，抱抱";
+  else if(/生日/.test(event)) msg="生日快乐 ♡";
+  else if(/毕业/.test(event)) msg="毕业快乐";
+  else if(/旅行|旅游/.test(event)) msg="下一站见 ♡";
+  else if(mood) msg=(mood.split("、")[0]+"的一天 ♡").slice(0,14);
+  else msg="好久不见 ♡";
+  var color=SCENE_COLOR[f.scene]||(concert?"#ff6fae":
+    /开心|幸福|激动|兴奋|惊喜/.test(mood)?"#ffd166":
+    /难过|失落|想哭/.test(mood)?"#8b7cff":"#ff8fb8");
+  return {theme:theme.slice(0,12),line:line.slice(0,40),msg:msg.slice(0,14),color:color};
+}
+function parseVoiceMemory(raw){
+  var text=String(raw||"").trim();
+  var flat=text.replace(/\s+/g,"");
+  var month=null,day=null;
+  var m=flat.match(/(\d{1,2})月(\d{1,2})?[号日]?/);
+  if(m&&+m[1]>=1&&+m[1]<=12){ month=+m[1]-1; if(m[2]) day=+m[2]; }
+  if(month===null){
+    var cm=flat.match(/([一二两三四五六七八九十]{1,3})月([一二两三四五六七八九十]{1,3})?[号日]/) ||
+           flat.match(/([一二两三四五六七八九十]{1,3})月份?/);
+    if(cm){ var cn=cnNum(cm[1]); if(cn>=1&&cn<=12){ month=cn-1; if(cm[2]) day=cnNum(cm[2]); } }
+  }
+  if(month===null){
+    var fest=[[/圣诞/,11],[/万圣/,9],[/中秋/,8],[/国庆/,9],[/情人节/,1],
+      [/毕业/,5],[/开学/,8],[/春节|过年|元宵/,1],[/元旦/,0],[/跨年/,11],
+      [/春天|春日/,2],[/夏天|夏日/,6],[/秋天|秋日/,9],[/冬天|冬日/,11]];
+    for(var fi=0;fi<fest.length;fi++) if(fest[fi][0].test(flat)){ month=fest[fi][1]; break; }
+  }
+  if(month===null) month=new Date().getMonth();
+  var date=day?((month+1)+"月"+day+"号"):"";
+  /* place: known city first, then venue words, then 在/去 pattern */
+  var place="";
+  var cities=["首尔","东京","大阪","京都","香港","澳门","台北","上海","北京","广州","深圳",
+    "武汉","成都","重庆","西安","南京","杭州","苏州","长沙","青岛","厦门","三亚","大理",
+    "丽江","昆明","哈尔滨","天津","郑州","合肥","福州","济南","沈阳","大连","珠海","桂林",
+    "黄山","庐山","景德镇","东湖","西湖","海边","雪场","学校","校园","老家","家里","公司",
+    "公园","游乐园","机场","车站","咖啡馆","电影院","体育馆","操场","图书馆","宿舍",
+    "海岛","温泉","夜市","商场","山上","河边","湖边"];
+  for(var ci=0;ci<cities.length;ci++) if(flat.indexOf(cities[ci])>=0){ place=cities[ci]; break; }
+  if(!place){
+    var pm=flat.match(/(?:在|去了|来到|到)([^\s，。,.、]{2,7}?)(?:看|玩|旅行|旅游|吃|逛|参加|过生日|的时候|，|。|$)/);
+    if(pm&&!/^(看|吃|玩|逛|那|这|当时)/.test(pm[1])) place=cleanVoiceName(pm[1]);
+  }
+  if(!place&&/演唱会/.test(flat)) place="演唱会现场";
+  /* mood keywords, in the order spoken */
+  var moodDefs=[["激动",/激动/],["兴奋",/兴奋/],["开心",/开心|高兴|快乐|愉快|好笑/],
+    ["幸福",/幸福/],["感动",/感动/],["想哭",/想哭|哭了|眼泪/],["紧张",/紧张/],
+    ["害怕",/害怕|吓/],["治愈",/治愈/],["放松",/放松|舒服|惬意/],["难忘",/难忘|忘不了/],
+    ["期待",/期待/],["浪漫",/浪漫/],["热闹",/热闹/],["安心",/安心|踏实/],
+    ["自由",/自由/],["骄傲",/骄傲|自豪/],["惊喜",/惊喜/],["满足",/满足/],
+    ["难过",/难过|失落|伤心|遗憾/],["生气",/生气/],["累",/好累|很累|疲惫/],
+    ["平静",/平静|安静/]];
+  var moods=[];
+  moodDefs.forEach(function(def){
+    var mm=flat.match(def[1]);
+    if(mm) moods.push({label:def[0],at:mm.index});
+  });
+  moods.sort(function(a,b){ return a.at-b.at; });
+  var mood=moods.slice(0,2).map(function(x){ return x.label; }).join("、");
+  /* people: performer first (看的是谁的演唱会), then companion */
+  var people="";
+  var perf=flat.match(/看的是(.{1,10}?)(?:的演唱会|的演出|，|。|$)/) ||
+           flat.match(/看(?:了)?(.{1,10}?)的演唱会/) ||
+           flat.match(/(.{1,10}?)的演唱会/);
+  if(perf) people=cleanVoiceName(perf[1].replace(/^.*?(?:去看|看了|看|是)/,""));
+  if(!people){
+    var comp=flat.match(/(?:和|跟|与)(.{1,8}?)(?:一起|去|在|逛|吃|看|过)/) ||
+             flat.match(/(.{1,6}?)陪我/) ||
+             flat.match(/陪(.{1,6}?)(?:去|看|过|一起|逛|吃)/);
+    if(comp) people=cleanVoiceName(comp[1]);
+  }
+  if(!people){
+    var kin=["妈妈","爸爸","妹妹","姐姐","哥哥","弟弟","奶奶","爷爷","外婆","外公",
+      "男朋友","女朋友","闺蜜","朋友","同事","同学","老师"];
+    for(var ki=0;ki<kin.length;ki++) if(flat.indexOf(kin[ki])>=0){ people=kin[ki]; break; }
+  }
+  if(people==="我"||people==="自己") people="";
+  /* event */
+  var event="";
+  var evDefs=[
+    [/演唱会/,people?("看"+people+"的演唱会"):"看演唱会"],
+    [/毕业/,"毕业"],[/生日/,"过生日"],[/跨年/,"跨年"],
+    [/旅行|旅游|出游|玩了几天/,"去旅行"],[/看海|海边/,"看海"],
+    [/爬山|登山|上山/,"爬山"],[/露营/,"露营"],[/野餐/,"野餐"],
+    [/滑雪/,"滑雪"],[/游泳/,"游泳"],[/樱花|赏樱/,"看樱花"],[/赏花|看花/,"赏花"],
+    [/火锅/,"吃火锅"],[/聚餐|聚会|一起吃饭/,"聚餐"],[/约会/,"约会"],
+    [/考试|考研|高考/,"考试"],[/入职|新工作|上班第一天/,"入职"],
+    [/搬家/,"搬家"],[/结婚|婚礼/,"参加婚礼"],[/拍照|写真|拍了照/,"拍照"],
+    [/逛街/,"逛街"],[/看电影|电影院/,"看电影"],[/演出|表演|舞台/,"看演出"],
+    [/比赛/,"看比赛"],[/回老家|回家/,"回家"],[/过年|春节/,"过年"],
+    [/圣诞/,"过圣诞"],[/万圣/,"过万圣节"],[/中秋/,"过中秋"],[/端午/,"过端午"],
+    [/下雪|看雪|雪景/,"看雪"],[/散步/,"散步"],[/骑车|骑行/,"骑车"],
+    [/跑步/,"跑步"],[/面试/,"面试"],[/录取|上岸|考上/,"上岸啦"],
+    [/表白/,"表白"],[/见面|重逢|见到了/,"见面"],[/加班|工作/,"工作"]];
+  for(var ei=0;ei<evDefs.length;ei++) if(evDefs[ei][0].test(flat)){ event=evDefs[ei][1]; break; }
+  if(!event){
+    event=flat.replace(/(\d{1,2}月\d{0,2}[号日]?|[一二两三四五六七八九十]{1,3}月[一二两三四五六七八九十]{0,3}[号日]?)/,"")
+      .replace(/当时.*$/,"").replace(/[，。,.、！!？?]/g,"").slice(0,12);
+  }
+  /* scene / ambience: weather spoken aloud wins over the event */
+  var scene="";
+  if(/雪|圣诞/.test(flat)) scene="snow";
+  else if(/下雨|雨天|淋雨/.test(flat)) scene="rain";
+  else if(/樱花|花瓣/.test(flat)) scene="blossom";
+  else if(/海边|海浪|沙滩|海岛|看海/.test(flat)) scene="wave";
+  else if(/灯笼|春节|过年|元宵/.test(flat)) scene="lantern";
+  else if(/银杏/.test(flat)) scene="ginkgo";
+  else if(/枫叶|秋天|秋日/.test(flat)) scene="maple";
+  else if(/演唱会|舞台|星星|月亮|夜晚|晚上|应援/.test(flat)) scene="moon";
+  else if(/夏天|夏日|阳光|西瓜|晴天/.test(flat)) scene="sun";
+  else if(/春天|春日|绿叶|野餐|公园/.test(flat)) scene="leaf";
+  var f={month:month,date:date,place:place,mood:mood,people:people,event:event,scene:scene};
+  var out=deriveVoiceOutput(f);
+  f.theme=out.theme; f.line=out.line; f.msg=out.msg; f.color=out.color;
+  return f;
+}
+function sanitizeVoice(o,local){
+  o=o&&typeof o==="object"?o:{};
+  var mv=parseInt(o.month,10);
+  var f={
+    month:(mv>=1&&mv<=12)?mv-1:(mv===0?0:local.month),
+    date:String(o.date||local.date||"").slice(0,12),
+    place:String(o.place||local.place||"").slice(0,16),
+    mood:String(o.mood||local.mood||"").slice(0,16),
+    people:String(o.people||local.people||"").slice(0,16),
+    event:String(o.event||local.event||"").slice(0,24),
+    scene:VOICE_SCENES.indexOf(o.scene)>=0?o.scene:local.scene
+  };
+  var out=deriveVoiceOutput(f);
+  f.theme=String(o.theme||out.theme).slice(0,12);
+  f.line=String(o.line||out.line).slice(0,40);
+  f.msg=String(o.msg||out.msg).slice(0,14);
+  f.color=/^#[0-9a-fA-F]{6}$/.test(o.color||"")?o.color:out.color;
+  return f;
+}
+function voiceStatus(msg,cls){
+  var el=$("voiceStatus"); el.textContent=msg||"";
+  el.className="voice-status"+(cls?" "+cls:"");
+}
+function showVoiceCard(f,via){
+  $("vcMonth").value=f.month;
+  $("vcDate").value=f.date||""; $("vcPlace").value=f.place||"";
+  $("vcMood").value=f.mood||""; $("vcPeople").value=f.people||"";
+  $("vcEvent").value=f.event||""; $("vcScene").value=f.scene||"";
+  $("vcTheme").value=f.theme||""; $("vcLine").value=f.line||"";
+  $("vcMsg").value=f.msg||"";
+  ["vcTheme","vcLine","vcMsg"].forEach(function(id){ delete $(id).dataset.touched; });
+  $("voiceCard").dataset.color=f.color||"";
+  $("vcApplied").textContent="";
+  $("vcApplyBtn").textContent="填进这个月 ✓";
+  var card=$("voiceCard"); card.hidden=false;
+  voiceStatus(via==="llm"?"大模型整理好啦，看看对不对，不对直接改。":
+    via==="fallback"?"接口没通，已用本地整理好啦，看看对不对。":
+    "整理好啦，看看对不对，不对直接改。","ok");
+  card.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function currentVoiceFields(){
+  return {month:clamp(parseInt($("vcMonth").value,10)||0,0,11),
+    date:$("vcDate").value.trim(),place:$("vcPlace").value.trim(),
+    mood:$("vcMood").value.trim(),people:$("vcPeople").value.trim(),
+    event:$("vcEvent").value.trim(),scene:$("vcScene").value,
+    theme:$("vcTheme").value.trim(),line:$("vcLine").value.trim(),
+    msg:$("vcMsg").value.trim(),color:$("voiceCard").dataset.color||""};
+}
+function refreshVoiceOutput(){
+  var f=currentVoiceFields(), out=deriveVoiceOutput(f);
+  if(!$("vcTheme").dataset.touched) $("vcTheme").value=out.theme;
+  if(!$("vcLine").dataset.touched) $("vcLine").value=out.line;
+  if(!$("vcMsg").dataset.touched) $("vcMsg").value=out.msg;
+  $("voiceCard").dataset.color=out.color;
+  $("vcApplyBtn").textContent="填进这个月 ✓";
+}
+function organizeVoice(){
+  var text=$("voiceText").value.trim();
+  if(!text){ voiceStatus("先说一句，或者打字写一句这个月的事吧。","err");
+    $("voiceText").focus(); return; }
+  var local=parseVoiceMemory(text);
+  if(!apiKey){ showVoiceCard(local,"local"); return; }
+  var btn=$("voiceOrganizeBtn");
+  btn.disabled=true; btn.textContent="整理中…";
+  var prompt="用户口头回忆了这一年里的一个月：「"+text+"」。"+
+    "请整理成规整字段，只输出一个 JSON 对象。字段："+
+    "month（1到12的整数，1是一月；没提到就按节日/季节推断，实在没有填"+(local.month+1)+"）、"+
+    "date（如「7月1号」，没提到留空）、place（地点，没提到留空，不要编造）、"+
+    "mood（心情，几个词）、people（人物：和谁一起或看的是谁，没提到留空）、"+
+    "event（事件，一句短语，如「看准准的演唱会」）、"+
+    "scene（背景氛围，只能是 snow 下雪、rain 下雨、blossom 樱花、lantern 灯笼、wave 海浪、sun 夏日、maple 枫叶、ginkgo 银杏、leaf 绿叶、moon 星星舞台 或空字符串；话里提到天气优先按天气）、"+
+    "theme（2到8字月份主题）、line（一句20字以内的温柔文案）、"+
+    "msg（路边小人打招呼的话，14字以内）、color（#开头的十六进制配色）。";
+  callLLMText(prompt).then(function(txt){
+    var cleaned=txt.replace(/```json|```/g,"").trim();
+    var a=cleaned.indexOf("{"),b=cleaned.lastIndexOf("}");
+    if(a<0||b<0) throw new Error("不是 JSON");
+    showVoiceCard(sanitizeVoice(JSON.parse(cleaned.slice(a,b+1)),local),"llm");
+  }).catch(function(){
+    showVoiceCard(local,"fallback");
+  }).then(function(){ btn.disabled=false; btn.textContent="整理一下"; });
+}
+function applyVoiceMemory(){
+  var f=currentVoiceFields();
+  if(!f.theme||!f.line){ refreshVoiceOutput(); f=currentVoiceFields(); }
+  var m=f.month, existing=cfg.months[m]||{};
+  cfg.months[m]={theme:f.theme||existing.theme||MONTH_ZH[m],
+    line:f.line||existing.line||"",color:f.color||existing.color||"#ff8fb8",
+    scene:f.scene||""};
+  saveCfg(); buildMonthGrid();
+  if($("themesPreview").classList.contains("show")) showThemesPreview(true);
+  /* 人物台词：同名小人更新台词和月份，没有就新放一个站在这个月路边 */
+  var name=cleanVoiceName((f.people||"").split(/[、，,和与]/)[0]||"");
+  var whoNote="";
+  if(name&&name!=="我"){
+    var desc=[f.date,f.place,f.event,f.mood].filter(Boolean).join(" · ").slice(0,200);
+    var reply=(/激动|兴奋/.test(f.mood)?"超激动 ♡":
+      f.mood?(f.mood.split("、")[0]+" ♡"):"贴贴 ♡").slice(0,14);
+    var found=null;
+    characters.forEach(function(ch){ if(ch.name===name) found=ch; });
+    if(found){
+      found.month=m; found.msg=f.msg||found.msg; found.reply=reply;
+      if(desc) found.desc=desc;
+    }else if(characters.length<40){
+      var nc=sanitizeCharacter({name:name.slice(0,8),month:m,pos:0.52,
+        msg:f.msg||"好久不见",reply:reply,desc:desc,
+        cloth:cfg.months[m].color,
+        accessory:f.scene==="snow"?"scarf":"none",
+        prop:/演唱会|演出/.test(f.event)?"lightstick":
+          /生日/.test(f.event)?"cake":f.scene==="blossom"?"flower":"none"});
+      if(nc) characters.push(nc);
+    }
+    saveCharacters(); renderCharLib();
+    whoNote="，"+name+"也站在"+MONTH_ZH[m]+"路边啦";
+  }
+  var sceneNote=f.scene?("、"+SCENE_LABEL[f.scene]+"的背景"):"";
+  $("vcApplied").textContent="填好啦："+MONTH_ZH[m]+"「"+cfg.months[m].theme+"」——文案"+
+    sceneNote+"和台词都进游戏了"+whoNote+"。点下面开始跑就能看到。";
+  $("vcApplyBtn").textContent="已填进"+MONTH_ZH[m]+" ✓";
+  toast(MONTH_ZH[m]+"记好啦："+cfg.months[m].theme);
+}
+var voiceRec=null,voiceListening=false,voicePendingOrganize=false,voiceBaseText="";
+function setMicUI(on){
+  voiceListening=on;
+  $("voiceMicBtn").classList.toggle("listening",on);
+  $("voiceMicBtn").setAttribute("aria-pressed",on?"true":"false");
+  $("voiceMicLabel").textContent=on?"正在听…点一下停":"点我说";
+  var dot=$("voiceMicBtn").querySelector(".mic-dot");
+  if(dot) dot.setAttribute("opacity",on?"1":"0");
+}
+function startVoice(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    voiceStatus("这个浏览器不支持语音输入，打字说也一样，整理功能照常。","err");
+    $("voiceText").focus(); return;
+  }
+  if(voiceListening){ voicePendingOrganize=true; try{ voiceRec.stop(); }catch(e){} return; }
+  var rec=new SR();
+  voiceRec=rec;
+  rec.lang="zh-CN"; rec.interimResults=true; rec.continuous=true;
+  voiceBaseText=$("voiceText").value.trim();
+  voicePendingOrganize=false;
+  rec.onresult=function(e){
+    var txt="";
+    for(var i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript;
+    $("voiceText").value=(voiceBaseText?voiceBaseText+"，":"")+txt;
+  };
+  rec.onerror=function(e){
+    voicePendingOrganize=false;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")
+      voiceStatus("没拿到麦克风权限，允许一下再试，或者打字说也一样。","err");
+    else if(e.error==="no-speech")
+      voiceStatus("没听清，再点麦克风说一次吧。","err");
+    else if(e.error!=="aborted")
+      voiceStatus("语音没听成（"+e.error+"），打字说也一样。","err");
+  };
+  rec.onend=function(){
+    setMicUI(false);
+    if(voicePendingOrganize&&$("voiceText").value.trim()){
+      voicePendingOrganize=false; organizeVoice();
+    }
+  };
+  try{
+    rec.start(); setMicUI(true);
+    voiceStatus("在听啦，慢慢说，说完点一下停。","");
+  }catch(err){
+    setMicUI(false);
+    voiceStatus("麦克风没打开，打字说也一样。","err");
+  }
+}
+function bindVoice(){
+  monthOptions($("vcMonth"),new Date().getMonth());
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  voiceStatus(SR?"点麦克风说一句，说完再点一下停，我自动整理。":
+    "这个浏览器不支持语音输入，打字说也一样，整理功能照常。","");
+  $("voiceMicBtn").addEventListener("click",startVoice);
+  $("voiceOrganizeBtn").addEventListener("click",organizeVoice);
+  $("vcApplyBtn").addEventListener("click",applyVoiceMemory);
+  $("vcAgainBtn").addEventListener("click",function(){
+    $("voiceText").value=""; $("voiceCard").hidden=true;
+    $("vcApplied").textContent="";
+    if(SR) startVoice(); else $("voiceText").focus();
+  });
+  ["vcMonth","vcDate","vcPlace","vcMood","vcPeople","vcEvent","vcScene"].forEach(function(id){
+    $(id).addEventListener("input",refreshVoiceOutput);
+    $(id).addEventListener("change",refreshVoiceOutput);
+  });
+  ["vcTheme","vcLine","vcMsg"].forEach(function(id){
+    $(id).addEventListener("input",function(){ $(id).dataset.touched="1"; });
+  });
+}
+
 /* ================= month photo detail （图片） ================= */
 var mmMonth=0;
 function openMonthDetail(m){
@@ -2230,6 +2951,7 @@ function renderMonthDetail(){
   var mo=cfg.months[mmMonth]||{};
   $("mmTheme").value=mo.theme||""; $("mmLine").value=mo.line||"";
   $("mmColor").value=/^#[0-9a-fA-F]{6}$/.test(mo.color||"")?mo.color:"#888888";
+  $("mmScene").value=VOICE_SCENES.indexOf(mo.scene)>=0?mo.scene:"";
   var list=photos[mmMonth];
   $("mmTitle").textContent=MONTH_ZH[mmMonth]+" · "+MONTH_EN[mmMonth];
   $("mmCount").textContent="共 "+list.length+" 张 · 按顺序飘过";
@@ -2292,6 +3014,9 @@ function bindMonthDetail(){
   $("mmLine").addEventListener("input",function(e){
     cfg.months[mmMonth].line=e.target.value.trim().slice(0,40); saveCfg();
   });
+  $("mmScene").addEventListener("change",function(e){
+    cfg.months[mmMonth].scene=e.target.value; saveCfg(); buildMonthGrid();
+  });
   $("mmColor").addEventListener("input",function(e){
     cfg.months[mmMonth].color=e.target.value; saveCfg();
   });
@@ -2341,10 +3066,10 @@ function drawPixelTitle(){
     x.fillStyle="#fff"; x.fillRect(px,py,1,1);
   }
   x.clearRect(0,0,184,104);
-  var name=(cfg.name||"Your").slice(0,10);
-  var fs=name.length>6?30:name.length>4?38:44;
-  word(name,10,54,"italic 900 "+fs+"px Georgia,\"Times New Roman\",serif",ph);
-  word(String(cfg.year),88,90,"italic 900 35px Georgia,\"Times New Roman\",serif",ph+.7);
+  var name=(cfg.name||"My").slice(0,10);
+  var fs=name.length>6?30:name.length>4?38:name.length>2?48:64;
+  word(name,name.length>2?10:16,name.length>2?54:60,"italic 900 "+fs+"px Georgia,\"Times New Roman\",serif",ph);
+  word(String(cfg.year),82,94,"italic 900 38px Georgia,\"Times New Roman\",serif",ph+.7);
   plus(8,17,hsl(hue,100,78),titleTick%2?2:1);
   plus(168,15,hsl(hue-70,90,84),titleTick%2?1:2);
   plus(176,62,hsl(hue-128,100,74),titleTick%2?2:1);
@@ -2358,36 +3083,42 @@ function drawPixelTitle(){
     }
     x.putImageData(im,0,0);
   }catch(e){}
-  var sr=$("heroSr"); if(sr) sr.textContent=(cfg.name?cfg.name+"的":"")+" "+cfg.year+" "+(cfg.title||"像素跑酷");
+  var hc=$("homeTitle");
+  if(hc){ var hx=hc.getContext("2d"); hx.imageSmoothingEnabled=false;
+    hx.clearRect(0,0,hc.width,hc.height); hx.drawImage(c,0,0); }
+  var sr=$("heroSr"); if(sr) sr.textContent=(cfg.name||"My")+" "+cfg.year+" "+(cfg.title||"像素跑酷");
+  var hs=$("homeSr"); if(hs) hs.textContent=(cfg.name||"My")+" "+cfg.year+" "+(cfg.title||"像素跑酷");
   var ht=$("heroTitle"); if(ht) ht.textContent=cfg.title||"像素跑酷";
 }
 function bindPixelTitle(){
-  var c=$("pixelTitle"); if(!c) return;
   var dragging=false,lastX=0,lastY=0,raf=0;
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function queue(){
     if(raf) return;
     raf=requestAnimationFrame(function(){ raf=0; drawPixelTitle(); });
   }
-  c.addEventListener("pointerdown",function(e){
-    e.preventDefault(); dragging=true; lastX=e.clientX; lastY=e.clientY;
-    try{ c.setPointerCapture(e.pointerId); }catch(err){}
-    titleHue+=55; titleTick+=4; drawPixelTitle();
-    titleBoostUntil=Date.now()+1800;
-  });
-  c.addEventListener("pointermove",function(e){
-    if(!dragging) return;
-    e.preventDefault();
-    var dist=Math.hypot(e.clientX-lastX,e.clientY-lastY);
-    if(dist<1) return;
-    lastX=e.clientX; lastY=e.clientY;
-    titleHue+=dist*2.4+5; titleTick++;
-    titleBoostUntil=Date.now()+1400; queue();
-  });
   function end(){ if(dragging){ dragging=false; titleHue+=35; drawPixelTitle();
     titleBoostUntil=Date.now()+1800; } }
-  c.addEventListener("pointerup",end);
-  c.addEventListener("pointercancel",end);
+  [$("pixelTitle"),$("homeTitle")].forEach(function(c){
+    if(!c) return;
+    c.addEventListener("pointerdown",function(e){
+      e.preventDefault(); dragging=true; lastX=e.clientX; lastY=e.clientY;
+      try{ c.setPointerCapture(e.pointerId); }catch(err){}
+      titleHue+=55; titleTick+=4; drawPixelTitle();
+      titleBoostUntil=Date.now()+1800;
+    });
+    c.addEventListener("pointermove",function(e){
+      if(!dragging) return;
+      e.preventDefault();
+      var dist=Math.hypot(e.clientX-lastX,e.clientY-lastY);
+      if(dist<1) return;
+      lastX=e.clientX; lastY=e.clientY;
+      titleHue+=dist*2.4+5; titleTick++;
+      titleBoostUntil=Date.now()+1400; queue();
+    });
+    c.addEventListener("pointerup",end);
+    c.addEventListener("pointercancel",end);
+  });
   if(!reduced){
     (function loopTitle(){
       var fast=Date.now()<titleBoostUntil;
@@ -2405,8 +3136,7 @@ function bindPixelTitle(){
 function syncSetup(){
   $("nameIn").value=cfg.name||"";
   $("yearIn").value=cfg.year;
-  $("speedIn").value=cfg.speed;
-  $("speedVal").textContent=Number(cfg.speed).toFixed(1)+"x";
+  syncSpeedUI();
   $("hairIn").value=cfg.hair; $("clothIn").value=cfg.cloth;
   $("baseIn").value=cfg.baseUrl||""; $("modelIn").value=cfg.model||"";
   $("styleIn").value=cfg.style||""; $("keyIn").value=apiKey||"";
@@ -2448,7 +3178,7 @@ function bindSetup(){
   });
   $("llmPromptIn").addEventListener("input",function(e){ cfg.llmPrompt=e.target.value; saveCfg(); });
   $("speedIn").addEventListener("input",function(e){ cfg.speed=parseFloat(e.target.value);
-    $("speedVal").textContent=cfg.speed.toFixed(1)+"x"; saveCfg(); });
+    syncSpeedUI(); saveCfg(); });
   $("hairIn").addEventListener("input",function(e){ cfg.hair=e.target.value; drawPreviews(); saveCfg(); });
   $("clothIn").addEventListener("input",function(e){ cfg.cloth=e.target.value; drawPreviews(); saveCfg(); });
   $("avatarIn").addEventListener("change",function(e){
@@ -2487,7 +3217,7 @@ function bindSetup(){
   $("heroDesc").addEventListener("keydown",function(e){
     if(e.key==="Enter"){ e.preventDefault(); describeHero(); }
   });
-  bindShare(); bindSimple(); bindAvatarEditor();
+  bindShare(); bindSimple(); bindHome(); bindAvatarEditor(); bindVoice();
   bindCharLib(); bindMonthDetail(); bindProfile(); bindWardrobe(); bindPixelTitle();
   bindGuestbook();
   /* sky stars */
@@ -2546,7 +3276,8 @@ function generateThemes(){
       return {
         theme:String(mo.theme||DEFAULT_MONTHS[i].theme).slice(0,12),
         line:String(mo.line||DEFAULT_MONTHS[i].line).slice(0,40),
-        color:/^#[0-9a-fA-F]{6}$/.test(mo.color||"")?mo.color:DEFAULT_MONTHS[i].color
+        color:/^#[0-9a-fA-F]{6}$/.test(mo.color||"")?mo.color:DEFAULT_MONTHS[i].color,
+        scene:(cfg.months[i]&&cfg.months[i].scene)||""
       };
     });
     saveCfg(); buildMonthGrid(); showThemesPreview(true);
@@ -2687,7 +3418,9 @@ function buildWorld(){
 function startGame(){
   resize();
   var world=buildWorld();
+  var fromHome=document.body.classList.contains("home-on")||!!(G&&G.returnHome);
   G={
+    returnHome:fromHome,
     world:world, x:60, y:0, vy:0, grounded:true, jumps:0, holding:false, holdT:0,
     frame:0, month:-1, hearts:5, stars:0, frags:0, invincible:0, started:performance.now(),
     finished:false, finishAt:0, confetti:[], snow:[], deadFlash:0, hintShown:true, last:performance.now(),
@@ -2700,27 +3433,32 @@ function startGame(){
     if(fr.ch.sprite){ var im=new Image(); im.src=fr.ch.sprite; fr.img=im; }
   });
   $("setup").style.display="none"; $("startBar").style.display="none";
+  document.body.classList.remove("home-on");
+  $("toSetupBtn").textContent=fromHome?"回主界面":"回设置";
   document.body.classList.remove("finish-on","podium-shot");
   $("game").classList.add("on"); $("finish").classList.remove("on");
   $("hint").style.opacity="1";
   document.body.classList.add("game-on");
   requestAnimationFrame(loop);
 }
-function endToSetup(){
+function endToSetup(toHome){
+  var returnHome=(toHome!==undefined)?toHome:!!(G&&G.returnHome);
   G=null;
   stopDanmaku();
   document.body.classList.remove("finish-on","podium-shot");
   $("game").classList.remove("on");
   $("setup").style.display=""; $("startBar").style.display="";
   document.body.classList.remove("game-on");
+  document.body.classList.toggle("home-on",returnHome);
+  if(returnHome){ syncSpeedUI(); drawPixelTitle(); drawPreviews(); window.scrollTo(0,0); }
   buildMonthGrid();
 }
 $("backBtn").addEventListener("click",function(e){ e.stopPropagation(); endToSetup(); });
 $("againBtn").addEventListener("click",function(){ startGame(); });
 $("toSetupBtn").addEventListener("click",function(){ endToSetup(); });
-$("makeMineBtn").addEventListener("click",function(){ endToSetup(); exitViewer("make"); });
+$("makeMineBtn").addEventListener("click",function(){ endToSetup(false); exitViewer("make"); });
 $("shareFinishBtn").addEventListener("click",function(){
-  endToSetup();
+  endToSetup(false);
   $("step3").scrollIntoView({behavior:"smooth",block:"start"});
   generateShareLink();
 });
@@ -2766,8 +3504,6 @@ function showMonthToast(m){
   var t=$("monthToast"); t.classList.add("show");
   clearTimeout(toastHideTimer);
   toastHideTimer=setTimeout(function(){ t.classList.remove("show"); },2300);
-  if(m===6){ var p=$("pop67"); p.classList.add("show");
-    setTimeout(function(){ p.classList.remove("show"); },1500); }
 }
 
 function monthAt(x){
@@ -3037,12 +3773,41 @@ function draw(now){
   G.anchor=anchor;
   var camX=G.x-anchor;
   var cc=colorAt(G.x), m=cc.month, season=SEASONS[m];
+  var amb=(cfg.months[m]&&cfg.months[m].scene)||"";
+  var ambKind=amb||season.particle;
   /* sky: season base blended with the month's custom color */
   var grad=gtx.createLinearGradient(0,0,0,H);
   grad.addColorStop(0,mixHex(season.sky[0],shade(mixToHex(cc),0.35),0.42));
   grad.addColorStop(0.55,mixHex(season.sky[1],shade(mixToHex(cc),0.55),0.38));
   grad.addColorStop(1,mixHex(season.sky[1],mixToHex(cc),0.3));
   gtx.fillStyle=grad; gtx.fillRect(0,0,W,H);
+  /* horizon glow in the month colour, so each month feels lit differently */
+  var glow=gtx.createRadialGradient(W*0.5,gy,10,W*0.5,gy,W*0.85);
+  glow.addColorStop(0,hexA(mixToHex(cc),0.20)); glow.addColorStop(1,hexA(mixToHex(cc),0));
+  gtx.fillStyle=glow; gtx.fillRect(0,0,W,gy);
+  /* distant stepped ridge, slowest parallax */
+  gtx.globalAlpha=0.38;
+  gtx.fillStyle=shade(season.sky[0],0.72);
+  var ridgeStep=54, ridgeOff=camX*0.13, ridgeStart=Math.floor(ridgeOff/ridgeStep);
+  for(var ri=-1;ri<W/ridgeStep+2;ri++){
+    var ridx=ridgeStart+ri;
+    var rh=36+seeded(ridx*3+40)*62+Math.sin(ridx*0.9)*12;
+    gtx.fillRect(ridx*ridgeStep-ridgeOff,gy-rh,ridgeStep+1,rh);
+    if(ambKind==="snow") { gtx.fillStyle="rgba(255,255,255,.5)";
+      gtx.fillRect(ridx*ridgeStep-ridgeOff+8,gy-rh,ridgeStep-16,4);
+      gtx.fillStyle=shade(season.sky[0],0.72); }
+  }
+  gtx.globalAlpha=1;
+  /* slow pixel clouds, skipped in rain */
+  if(ambKind!=="rain"){
+    gtx.fillStyle=ambKind==="snow"?"rgba(255,255,255,.10)":"rgba(255,255,255,.15)";
+    for(var ci=0;ci<5;ci++){
+      var cx2=((seeded(ci+80)*1500-camX*0.18+now/160)%(W+260)+(W+260))%(W+260)-130;
+      var cy2=H*(0.09+seeded(ci+90)*0.2), cw=54+seeded(ci+95)*54;
+      gtx.fillRect(cx2,cy2,cw,10); gtx.fillRect(cx2+cw*0.18,cy2-9,cw*0.55,10);
+      gtx.fillRect(cx2+cw*0.34,cy2-16,cw*0.3,8);
+    }
+  }
   /* stars */
   gtx.fillStyle="rgba(220,225,255,.8)";
   for(var i=0;i<90;i++){
@@ -3055,20 +3820,22 @@ function draw(now){
   gtx.globalAlpha=1;
   /* moon */
   var moonX=W*0.8-(camX*0.03%140), moonY=H*0.16;
-  gtx.fillStyle="rgba(255,236,180,.16)"; gtx.beginPath(); gtx.arc(moonX,moonY,52,0,6.29); gtx.fill();
+  gtx.fillStyle="rgba(255,236,180,.10)"; gtx.beginPath(); gtx.arc(moonX,moonY,44,0,6.29); gtx.fill();
   gtx.fillStyle="#ffe9b0"; gtx.beginPath(); gtx.arc(moonX,moonY,30,0,6.29); gtx.fill();
   gtx.fillStyle="rgba(230,200,130,.7)";
   gtx.fillRect(moonX-14,moonY-8,8,8); gtx.fillRect(moonX+6,moonY+8,6,6); gtx.fillRect(moonX+10,moonY-16,5,5);
   /* giant pixel month number, position changes monthly */
   var numStr=String(m+1), cell=clamp(W*0.028,11,20);
   var pos=[[.78,.3],[.16,.26],[.7,.2],[.2,.36],[.82,.38],[.14,.2],[.72,.3],[.18,.3],[.8,.22],[.15,.38],[.68,.36],[.2,.24]][m];
-  gtx.globalAlpha=0.16;
+  gtx.globalAlpha=0.12;
   drawPixelText(gtx,numStr,W*pos[0],H*pos[1],cell,"#ffffff","center");
   gtx.globalAlpha=1;
-  /* far layer by season (parallax): pines / trees / maples / sea / city */
-  drawFarLayer(season.far,camX,gy,now,cc);
-  /* seasonal particles, kept sparse so photos and people stay the focus */
-  drawScene(season.particle,camX,gy,now,cc);
+  /* far layer by season (parallax); a voice memory's ambience overrides it */
+  var ambFar={snow:"pine",rain:"tree",blossom:"tree",lantern:"city",wave:"sea",
+    sun:"sea",maple:"maple",ginkgo:"maple",leaf:"tree",moon:"city"}[amb];
+  drawFarLayer(ambFar||season.far,camX,gy,now,cc,m);
+  /* seasonal / voice particles, kept sparse so photos and people stay the focus */
+  drawScene(amb||season.particle,camX,gy,now,cc);
   /* ground: seasonal tint, month color as the top strip */
   gtx.fillStyle=mixHex(season.groundDark,shade(mixToHex(cc),0.6),0.35); gtx.fillRect(0,gy,W,H-gy);
   gtx.fillStyle=mixHex(season.ground,mixToHex(cc),0.45); gtx.fillRect(0,gy,W,10);
@@ -3078,6 +3845,22 @@ function draw(now){
   for(var tx=off;tx<W;tx+=tile) gtx.fillRect(tx,gy+14,22,4);
   gtx.fillStyle="rgba(0,0,0,.22)";
   for(var tx2=off+22;tx2<W;tx2+=tile) gtx.fillRect(tx2,gy+34,16,4);
+  var gStep=52, gStart=Math.floor(camX/gStep);
+  for(var gi=-1;gi<W/gStep+2;gi++){
+    var gidx=gStart+gi, gx=gidx*gStep-camX+seeded(gidx*5)*26;
+    gtx.fillStyle="rgba(255,255,255,.16)";
+    gtx.fillRect(gx,gy+22+seeded(gidx*9)*30,5,3);
+    if(ambKind==="snow"){
+      gtx.fillStyle="rgba(255,255,255,.85)";
+      gtx.fillRect(gx+14,gy+8+seeded(gidx*3)*8,3,3);
+    }else if(ambKind==="maple"||ambKind==="ginkgo"){
+      gtx.fillStyle=ambKind==="ginkgo"?"rgba(242,197,61,.8)":"rgba(224,106,60,.8)";
+      gtx.fillRect(gx+10,gy+7,7,3.4); gtx.fillRect(gx+22,gy+11,5,3);
+    }else if(ambKind!=="wave"){
+      gtx.fillStyle=m===2?"rgba(255,183,213,.85)":"rgba(34,110,62,.85)";
+      gtx.fillRect(gx+12,gy-7,3,7); gtx.fillRect(gx+17,gy-10,3,10); gtx.fillRect(gx+22,gy-6,3,6);
+    }
+  }
   /* platforms */
   G.world.platforms.forEach(function(p){
     var sx=p.x-camX; if(sx+p.w<-40||sx>W+40) return;
@@ -3156,7 +3939,7 @@ function mixToHex(cc){
   function h(v){ return ("0"+Math.round(v).toString(16)).slice(-2); }
   return "#"+h(lerp(A[0],B[0],cc.t))+h(lerp(A[1],B[1],cc.t))+h(lerp(A[2],B[2],cc.t));
 }
-function drawFarLayer(kind,camX,gy,now,cc){
+function drawFarLayer(kind,camX,gy,now,cc,m){
   if(kind==="city"){
     drawCity(camX*0.35,gy,shade(mixToHex(cc),0.34),0.75,17);
     drawCity(camX*0.6,gy,shade(mixToHex(cc),0.5),0.95,29);
@@ -3180,8 +3963,11 @@ function drawFarLayer(kind,camX,gy,now,cc){
         gtx.beginPath(); gtx.moveTo(bx-tw/2,ty); gtx.lineTo(bx+tw/2,ty);
         gtx.lineTo(bx,ty-th/2.6); gtx.closePath(); gtx.fill();
       }
-      gtx.fillStyle="rgba(255,255,255,.85)";
-      gtx.fillRect(bx-7,gy-14-2*(th/3.4)-th/2.6+8,14,4);
+      gtx.fillStyle="rgba(255,255,255,.8)";
+      for(var st=0;st<3;st++){
+        var sw2=(44-st*11)*0.62, sy2=gy-14-st*(th/3.4)-th/2.6+10+st*4;
+        gtx.fillRect(bx-sw2/2,sy2,sw2,3.4);
+      }
     }else if(kind==="sea"){
       /* distant sail + buoy */
       var bobY=gy-30+Math.sin(now/900+idx)*3;
@@ -3189,17 +3975,31 @@ function drawFarLayer(kind,camX,gy,now,cc){
       gtx.beginPath(); gtx.moveTo(bx,bobY-34); gtx.lineTo(bx,bobY-6); gtx.lineTo(bx+18,bobY-6);
       gtx.closePath(); gtx.fill();
       gtx.fillStyle="#c94f6d"; gtx.fillRect(bx-13,bobY-5,34,6);
+      gtx.fillStyle="rgba(255,255,255,.55)";
+      for(var fi=0;fi<3;fi++){
+        var fx2=bx-44+fi*38+Math.sin(now/700+idx+fi)*5;
+        gtx.fillRect(fx2,gy-12-fi*13,20,3);
+      }
     }else{
-      var canopy=kind==="maple"
+      var canopy=(m===2)?["rgba(244,160,196,.92)","rgba(255,183,213,.92)","rgba(232,138,178,.92)"][Math.abs(idx)%3]
+        :(m===9)?["rgba(242,197,61,.92)","rgba(255,217,77,.92)","rgba(224,168,44,.92)"][Math.abs(idx)%3]
+        :kind==="maple"
         ?["rgba(196,96,44,.9)","rgba(222,140,52,.9)","rgba(178,70,52,.9)"][Math.abs(idx)%3]
         :["rgba(46,120,72,.9)","rgba(64,148,84,.9)","rgba(38,104,66,.9)"][Math.abs(idx)%3];
       gtx.fillStyle="#4a3423"; gtx.fillRect(bx-3,gy-th*0.42,6,th*0.42);
+      gtx.fillStyle="rgba(8,12,28,.35)";
+      gtx.beginPath(); gtx.arc(bx+5,gy-th*0.58,th*0.34,0,6.29); gtx.fill();
       gtx.fillStyle=canopy;
       gtx.beginPath(); gtx.arc(bx,gy-th*0.62,th*0.34,0,6.29); gtx.fill();
       gtx.beginPath(); gtx.arc(bx-th*0.26,gy-th*0.48,th*0.24,0,6.29); gtx.fill();
       gtx.beginPath(); gtx.arc(bx+th*0.26,gy-th*0.48,th*0.24,0,6.29); gtx.fill();
-      if(kind==="maple"){
-        gtx.fillStyle="rgba(255,210,110,.8)";
+      gtx.fillStyle="rgba(255,255,255,.28)";
+      for(var hi=0;hi<4;hi++){
+        gtx.fillRect(bx-th*0.22+seeded(idx*17+hi)*th*0.44,
+                     gy-th*0.82+seeded(idx*23+hi)*th*0.3,4,4);
+      }
+      if(kind==="maple"||m===2||m===9){
+        gtx.fillStyle=m===2?"rgba(255,240,248,.9)":"rgba(255,210,110,.85)";
         gtx.fillRect(bx-10,gy-th*0.7,4,4); gtx.fillRect(bx+8,gy-th*0.55,4,4);
       }
     }
@@ -3212,6 +4012,14 @@ function drawCity(off,gy,col,scale,seedBase){
     var idx=start+i, bh=(70+seeded(idx+seedBase)*190)*scale*(H/760+0.35);
     var bx=idx*bw-off;
     gtx.fillRect(bx,gy-bh,bw-7,bh);
+    if(seeded(idx+seedBase+7)>0.62){
+      gtx.fillRect(bx+bw*0.42,gy-bh-16*scale,3,16*scale);
+      gtx.fillStyle="rgba(255,92,120,.9)";
+      if(Math.sin(performance.now()/600+idx)>0) gtx.fillRect(bx+bw*0.42-1.5,gy-bh-20*scale,6,6);
+      gtx.fillStyle=col;
+    }else if(seeded(idx+seedBase+11)>0.6){
+      gtx.fillRect(bx+bw*0.2,gy-bh-13*scale,bw*0.34,13*scale);
+    }
     /* windows */
     for(var wy=0;wy<Math.floor(bh/26);wy++) for(var wx=0;wx<3;wx++){
       if(seeded(idx*31+wy*7+wx+seedBase)>0.55){
@@ -3285,6 +4093,10 @@ function drawScene(kind,camX,gy,now,cc){
       gtx.moveTo(0,gy);
       for(var x=0;x<=W;x+=16) gtx.lineTo(x,base+Math.sin((x+camX*0.7)/70+t*2.4+layer)*7);
       gtx.lineTo(W,gy); gtx.closePath(); gtx.fill();
+      gtx.fillStyle="rgba(255,255,255,.5)";
+      for(var wx2=10;wx2<W;wx2+=64)
+        gtx.fillRect(wx2+((camX*0.7+t*40)%64),base+Math.sin((wx2+camX*0.7)/70+t*2.4+layer)*7-2,16,3);
+      gtx.fillStyle="rgba(70,170,255,.35)";
     }
   }else if(kind==="lantern"){
     for(var i=0;i<7;i++){
@@ -3295,6 +4107,9 @@ function drawScene(kind,camX,gy,now,cc){
       gtx.fillStyle="rgba(255,120,90,.28)"; gtx.beginPath(); gtx.arc(lx,ly,30,0,6.29); gtx.fill();
       gtx.fillStyle="#ff7a5c"; gtx.beginPath(); gtx.ellipse(lx,ly,17,21,0,0,6.29); gtx.fill();
       gtx.fillStyle="#ffd166"; gtx.fillRect(lx-8,ly-24,16,5); gtx.fillRect(lx-8,ly+19,16,5);
+      gtx.strokeStyle="rgba(255,209,102,.85)"; gtx.lineWidth=2;
+      gtx.beginPath(); gtx.moveTo(lx,ly+24); gtx.lineTo(lx+Math.sin(t*2+i)*3,ly+38); gtx.stroke();
+      gtx.fillStyle="#ff5c7a"; gtx.fillRect(lx-3+Math.sin(t*2+i)*3,ly+36,6,8);
     }
   }else if(kind==="moon"){
     gtx.fillStyle="rgba(255,220,150,.9)";
@@ -3602,7 +4417,7 @@ function buildSharePayload(){
   return {v:2,n:cfg.name,y:cfg.year,sp:cfg.speed,g:"",h:cfg.hair,c:cfg.cloth,
     hs:cfg.hairStyle,of:cfg.outfit,sh:cfg.shoes,ac:cfg.accessory,pr:cfg.prop,
     ti:cfg.title,ft:cfg.finishTitle,fl:cfg.finishLine,msg:cfg.msgOn?1:0,ds:cfg.desc,
-    mo:cfg.months.map(function(mo){ return [mo.theme,mo.line,mo.color]; }),
+    mo:cfg.months.map(function(mo){ return [mo.theme,mo.line,mo.color,mo.scene||""]; }),
     ch:characters.slice(0,24).map(function(ch){
       return [ch.name,ch.month,Math.round(ch.pos*100)/100,ch.msg,ch.reply,"",
               ch.hair,ch.cloth,ch.hairStyle,ch.accessory,ch.prop,ch.outfit,ch.shoes,
@@ -3612,12 +4427,13 @@ function buildSharePayload(){
 function sanitizeMonths(arr){
   if(!Array.isArray(arr)||arr.length!==12) return JSON.parse(JSON.stringify(DEFAULT_MONTHS));
   return arr.map(function(mo,i){
-    var theme,line,color;
-    if(Array.isArray(mo)){ theme=mo[0]; line=mo[1]; color=mo[2]; }
-    else if(mo&&typeof mo==="object"){ theme=mo.theme; line=mo.line; color=mo.color; }
+    var theme,line,color,scene;
+    if(Array.isArray(mo)){ theme=mo[0]; line=mo[1]; color=mo[2]; scene=mo[3]; }
+    else if(mo&&typeof mo==="object"){ theme=mo.theme; line=mo.line; color=mo.color; scene=mo.scene; }
     return {theme:String(theme||DEFAULT_MONTHS[i].theme).slice(0,12),
             line:String(line||DEFAULT_MONTHS[i].line).slice(0,40),
-            color:/^#[0-9a-fA-F]{6}$/.test(color||"")?color:DEFAULT_MONTHS[i].color};
+            color:/^#[0-9a-fA-F]{6}$/.test(color||"")?color:DEFAULT_MONTHS[i].color,
+            scene:VOICE_SCENES.indexOf(scene)>=0?scene:""};
   });
 }
 function applyCfgFields(o){
@@ -3764,7 +4580,7 @@ function downloadFullPack(){
   var clone=document.documentElement.cloneNode(true);
   function q(sel){ return clone.querySelector(sel); }
   var body=clone.querySelector("body");
-  if(body) body.className="";
+  if(body) body.className="home-on";
   ["#setup","#startBar"].forEach(function(sel){ var el=q(sel); if(el) el.removeAttribute("style"); });
   ["#game","#finish","#monthModal","#profileModal"].forEach(function(sel){
     var el=q(sel); if(el) el.classList.remove("on","open");
@@ -3782,6 +4598,9 @@ function downloadFullPack(){
   var linkRow=q("#shareLinkRow"); if(linkRow) linkRow.style.display="none";
   var msg=q("#msgBox"); if(msg) msg.textContent="";
   var gn=q("#guestName"); if(gn) gn.removeAttribute("value");
+  var vt=q("#voiceText"); if(vt) vt.textContent="";
+  var vc=q("#voiceCard"); if(vc) vc.hidden=true;
+  var vs=q("#voiceStatus"); if(vs) vs.textContent="";
   var note=q("#avatarNote");
   if(note) note.textContent="不传也可以，直接选造型开跑。";
   var status=q("#shareStatus");
@@ -3826,9 +4645,9 @@ function renderViewer(){
     });
   }else{
     document.title=cfg.year+" 像素跑酷 · 分享版";
-    sub.innerHTML="三步做好你的这一年：选小人 · 传照片 · 开始跑<br>不用写任何文案。";
+    sub.innerHTML="三步做好你的这一年：选小人 · 传照片 · 开始跑<br>不用写文案，说一句也能记下一个月。";
   }
-  $("toSetupBtn").textContent=isViewer?"回首页":"回设置";
+  $("homeMakeBtn").textContent="我也要做我的 "+cfg.year;
   $("makeMineBtn").textContent="我也要做我的 "+cfg.year+" →";
 }
 function exitViewer(mode){
@@ -3841,6 +4660,9 @@ function exitViewer(mode){
     }else{
       if(mode==="make"){
         cfg.name=""; cfg.desc=""; message=""; guestbook=[];
+        cfg.title="像素跑酷"; cfg.finishTitle="恭喜通关"; cfg.finishLine="";
+        cfg.months=JSON.parse(JSON.stringify(DEFAULT_MONTHS));
+        characters=[];
         cfg.avatarZoom=1; cfg.avatarCX=0.5; cfg.avatarCY=0.5;
         avatarData=null; avatarPixelData=null; avatarImg=null;
         photos={}; for(var i=0;i<12;i++) photos[i]=[];
@@ -3852,6 +4674,7 @@ function exitViewer(mode){
       idbSet("avatar",avatarData); idbSet("avatarPixel",avatarPixelData);
       idbSet("message",message); idbSet("guestbook",guestbook);
     }
+    document.body.classList.remove("home-on");
     syncSetup(); loadAvatarImg();
     window.scrollTo(0,0);
   });
@@ -3928,7 +4751,7 @@ syncSetup();
       syncSetup(); loadAvatarImg();
     }).catch(function(){
       isViewer=false; document.body.classList.remove("viewer");
-      toast("这个链接没读出来，先看看制作页吧");
+      toast("这个链接没读出来，先看看主界面吧");
       return loadOwnerVals().then(function(vals){
         applyOwnerVals(vals); syncSetup(); loadAvatarImg();
       });
