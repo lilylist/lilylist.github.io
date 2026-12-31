@@ -32,7 +32,7 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Owner-Code",
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
   };
@@ -210,6 +210,28 @@ function sanitizeSharePayload(pay) {
   }
   clean.avatar = img(clean.avatar);
   clean.avatarPixel = img(clean.avatarPixel);
+  clean.heroSprite = img(clean.heroSprite);
+  if (Array.isArray(clean.dolls)) {
+    clean.dolls = clean.dolls.slice(0, 12).map(d => {
+      if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+      return {
+        id: String(d.id || "").slice(0, 40),
+        name: String(d.name || "我的娃娃").slice(0, 12),
+        sprite: img(d.sprite),
+      };
+    }).filter(d => d && d.id && d.sprite);
+  } else {
+    delete clean.dolls;
+  }
+  if (clean.companion && typeof clean.companion === "object" && !Array.isArray(clean.companion)) {
+    clean.companion = {
+      kind: clean.companion.kind === "custom" ? "custom" : "dog",
+      variant: String(clean.companion.variant || "birthday").slice(0, 20),
+      id: String(clean.companion.id || "").slice(0, 40),
+    };
+  } else {
+    delete clean.companion;
+  }
   if (Array.isArray(clean.characters)) {
     clean.characters = clean.characters.slice(0, 40).map(ch => {
       if (ch && typeof ch === "object" && !Array.isArray(ch)) ch.sprite = img(ch.sprite);
@@ -331,6 +353,207 @@ async function handlePhotosPut(request, env) {
   return json({ ok: true, updatedAt: JSON.parse(record).updatedAt });
 }
 
+/* ================= 个人版资料/配置全设备统一 =================
+   GET /prefs：任何设备打开拉最新资料（资料卡名字描述、朋友台词、自定义朋友、自定义娃娃、
+   陪跑月份、当前陪跑、舞台场景、通关副标题），拉到就覆盖本机并刷新一次。
+   PUT /prefs：只有她本人能改，body.ownerCode 必须等于后台 Secret OWNER_PHOTOS_CODE。
+   资料存 SHARE_KV 的 owner:prefs（无 TTL），本地 mock 用内存。 */
+let memOwnerPrefs = null;
+function sanitizePrefs(pay) {
+  if (!pay || typeof pay !== "object" || Array.isArray(pay)) return null;
+  const out = {};
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+  const img = v => (typeof v === "string" && v.startsWith("data:image/") && v.length < 800_000) ? v : null;
+  const badKey = k => k === "__proto__" || k === "constructor" || k === "prototype";
+  if (isObj(pay.profiles)) {
+    const p = {};
+    let n = 0;
+    for (const [k, v] of Object.entries(pay.profiles)) {
+      if (n >= 400) break;
+      if (typeof k !== "string" || k.length > 64 || badKey(k) || !isObj(v)) continue;
+      p[k] = { name: s(v.name, 40), desc: s(v.desc, 300) };
+      n++;
+    }
+    out.profiles = p;
+  }
+  if (isObj(pay.friendLines)) {
+    const o = {};
+    let n = 0;
+    for (const [k, v] of Object.entries(pay.friendLines)) {
+      if (n >= 600) break;
+      if (typeof k !== "string" || k.length > 64 || badKey(k) || !isObj(v)) continue;
+      o[k] = { msg: s(v.msg, 40), reply: s(v.reply, 40), msg2: s(v.msg2, 40), reply2: s(v.reply2, 40) };
+      n++;
+    }
+    out.friendLines = o;
+  }
+  if (typeof pay.friendLinesAt === "number" && isFinite(pay.friendLinesAt) && pay.friendLinesAt > 0)
+    out.friendLinesAt = Math.round(pay.friendLinesAt);
+  if (Array.isArray(pay.deletedFriends))
+    out.deletedFriends = pay.deletedFriends.filter(x => typeof x === "string").map(x => x.slice(0, 80)).slice(0, 400);
+  if (isObj(pay.dollMonths)) {
+    const o = {};
+    for (let m = 1; m <= 12; m++) {
+      const v = pay.dollMonths[m];
+      if (typeof v === "string" && v.length <= 60) o[String(m)] = v;
+    }
+    out.dollMonths = o;
+  }
+  if (isObj(pay.companion)) {
+    const c = pay.companion;
+    out.companion = {
+      kind: c.kind === "custom" ? "custom" : "dog",
+      variant: s(c.variant, 20) || "auto",
+      id: s(c.id, 80),
+    };
+  }
+  if (pay.stageScene === "snow" || pay.stageScene === "classic") out.stageScene = pay.stageScene;
+  if (typeof pay.finalSub === "string") out.finalSub = pay.finalSub.slice(0, 200);
+  if (Array.isArray(pay.customDolls)) {
+    out.customDolls = pay.customDolls.filter(isObj).map(d => {
+      const spr = img(d.sprite);
+      if (!spr || typeof d.id !== "string" || !d.id) return null;
+      return { id: s(d.id, 60), name: s(d.name, 40) || "新娃娃", sprite: spr };
+    }).filter(Boolean).slice(0, 80);
+  }
+  if (Array.isArray(pay.customChars)) {
+    out.customChars = pay.customChars.filter(isObj).map(c => {
+      const spr = img(c.sprite);
+      if (!spr || typeof c.id !== "string" || !c.id) return null;
+      return {
+        id: s(c.id, 60), name: s(c.name, 40),
+        m: Math.min(12, Math.max(1, parseInt(c.m, 10) || 1)),
+        p: Math.min(0.95, Math.max(0.05, Number(c.p) || 0.52)),
+        msg: s(c.msg, 40), reply: s(c.reply, 40), desc: s(c.desc, 300),
+        sprite: spr, pending: false,
+        inGame: c.inGame !== false,
+        seat: s(c.seat, 20), spot: s(c.spot, 20),
+      };
+    }).filter(Boolean).slice(0, 120);
+  }
+  const raw = JSON.stringify(out);
+  if (raw.length > 4 * 1024 * 1024) return null;
+  return out;
+}
+async function handlePrefsGet(env) {
+  const store = shareStore(env);
+  if (!store) return json({ ok: false, error: "资料同步还没配好（后台未绑定 SHARE_KV）。" }, 503);
+  const raw = store === "kv" ? await env.SHARE_KV.get("owner:prefs") : memOwnerPrefs;
+  if (!raw) return json({ ok: true, prefs: null, updatedAt: null });
+  try {
+    const rec = JSON.parse(raw);
+    return json({ ok: true, prefs: rec.prefs, updatedAt: rec.updatedAt });
+  } catch (e) { return json({ ok: false, error: "资料读不出来了。" }, 500); }
+}
+async function handlePrefsPut(request, env) {
+  const store = shareStore(env);
+  if (!store) return json({ ok: false, error: "资料同步还没配好（后台未绑定 SHARE_KV）。" }, 503);
+  if (!env.OWNER_PHOTOS_CODE)
+    return json({ ok: false, error: "后台还没设 OWNER_PHOTOS_CODE，先在 Cloudflare Secret 里设一个只有你知道的口令。" }, 503);
+  let body = {};
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "请求格式不对" }, 400); }
+  if (String(body.ownerCode || "") !== String(env.OWNER_PHOTOS_CODE))
+    return json({ ok: false, error: "口令不对，不能改资料。" }, 403);
+  const prefs = sanitizePrefs(body.prefs);
+  if (!prefs) return json({ ok: false, error: "资料不对或太多了。" }, 400);
+  // 只上传本机有的那几项，这里跟后台现有资料合并，别把没带上的项冲掉（清空用空对象/空数组）
+  let merged = prefs;
+  try {
+    const prevRaw = store === "kv" ? await env.SHARE_KV.get("owner:prefs") : memOwnerPrefs;
+    if (prevRaw) {
+      const prev = JSON.parse(prevRaw);
+      if (prev && prev.prefs && typeof prev.prefs === "object" && !Array.isArray(prev.prefs))
+        merged = Object.assign({}, prev.prefs, prefs);
+    }
+  } catch (e) {}
+  const updatedAt = Date.now();
+  const record = JSON.stringify({ updatedAt, prefs: merged });
+  if (record.length > 4 * 1024 * 1024) return json({ ok: false, error: "资料太多了，没同步上。" }, 413);
+  if (store === "kv") await env.SHARE_KV.put("owner:prefs", record);
+  else memOwnerPrefs = record;
+  return json({ ok: true, updatedAt });
+}
+
+/* ================= 收信箱：朋友匿名寄信，主人凭同步口令看汇总 =================
+   POST /guestbook：个人版和分享版都能寄，存 SHARE_KV owner:guestbook（无 TTL）
+   GET  /guestbook：要 X-Owner-Code 或 ?code= 等于 OWNER_PHOTOS_CODE 才能看全部 */
+let memGuestbook = null;
+function sanitizeGuestItem(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const name = String(v.name || "").trim().slice(0, 12) || "一位朋友";
+  const msg = String(v.msg || "").trim().slice(0, 120);
+  const photo = (typeof v.photo === "string" && v.photo.startsWith("data:image/") && v.photo.length < 1_200_000) ? v.photo : "";
+  if (!msg && !photo) return null;
+  const t = Number(v.at);
+  const at = t > 0 && isFinite(t) ? Math.min(Date.now() + 60000, Math.round(t)) : Date.now();
+  const from = v.from === "share" ? "share" : "personal";
+  return {
+    id: String(v.id || "").slice(0, 40) || ("g" + at.toString(36) + Math.random().toString(36).slice(2, 8)),
+    name, msg, photo, at, from,
+  };
+}
+function gbOwnerOk(request, env) {
+  if (!env.OWNER_PHOTOS_CODE) return false;
+  // 只认请求头，不把口令放进 URL；没口令或口令不对一律 403，别人看不到汇总
+  const code = request.headers.get("X-Owner-Code") || "";
+  return String(code) === String(env.OWNER_PHOTOS_CODE);
+}
+async function readGuestbook(env) {
+  const store = shareStore(env);
+  if (store !== "kv") {
+    if (!memGuestbook) return { items: [], updatedAt: 0 };
+    try {
+      const rec = JSON.parse(memGuestbook);
+      return { items: Array.isArray(rec.items) ? rec.items : [], updatedAt: rec.updatedAt || 0 };
+    } catch (e) { return { items: [], updatedAt: 0 }; }
+  }
+  const raw = await env.SHARE_KV.get("owner:guestbook");
+  if (!raw) return { items: [], updatedAt: 0 };
+  try {
+    const rec = JSON.parse(raw);
+    return { items: Array.isArray(rec.items) ? rec.items : [], updatedAt: rec.updatedAt || 0 };
+  } catch (e) { return { items: [], updatedAt: 0 }; }
+}
+async function handleGuestbookGet(request, env) {
+  if (!shareStore(env)) return json({ ok: false, error: "留言存储还没配好（后台未绑定 SHARE_KV）。" }, 503);
+  if (!env.OWNER_PHOTOS_CODE)
+    return json({ ok: false, error: "后台还没设 OWNER_PHOTOS_CODE，先在 Cloudflare Secret 里设一个只有你知道的口令。" }, 503);
+  if (!gbOwnerOk(request, env)) return json({ ok: false, error: "需要主人同步口令才能看留言汇总。" }, 403);
+  const rec = await readGuestbook(env);
+  return json({ ok: true, items: rec.items, updatedAt: rec.updatedAt });
+}
+async function handleGuestbookPost(request, env) {
+  const store = shareStore(env);
+  if (!store) return json({ ok: false, error: "留言暂时寄不出去（后台未绑定 SHARE_KV）。" }, 503);
+  let body = {};
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "请求格式不对" }, 400); }
+  const item = sanitizeGuestItem(body);
+  if (!item) return json({ ok: false, error: "留言是空的" }, 400);
+  // 每 IP 每天最多 60 封，防刷
+  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "local";
+  const day = new Date().toISOString().slice(0, 10);
+  const key = "gbcnt:" + ip + ":" + day;
+  const cntStore = env.RATE_KV || env.SHARE_KV;
+  if (cntStore) {
+    const n = parseInt((await cntStore.get(key)) || "0", 10) || 0;
+    if (n >= 60) return json({ ok: false, error: "今天寄的信太多啦，明天再寄吧。" }, 429);
+    await cntStore.put(key, String(n + 1), { expirationTtl: 2 * 24 * 3600 });
+  }
+  const cur = await readGuestbook(env);
+  const items = cur.items.slice();
+  if (items.some(x => x.id === item.id || (x.at === item.at && x.name === item.name && x.msg === item.msg)))
+    return json({ ok: true, id: item.id, updatedAt: cur.updatedAt });
+  items.unshift(item);
+  const kept = items.slice(0, 200);
+  const updatedAt = Date.now();
+  const record = JSON.stringify({ updatedAt, items: kept });
+  if (record.length > 4 * 1024 * 1024) return json({ ok: false, error: "留言箱满啦，稍后再试。" }, 413);
+  if (store === "kv") await env.SHARE_KV.put("owner:guestbook", record);
+  else memGuestbook = record;
+  return json({ ok: true, id: item.id, updatedAt });
+}
+
 async function authCode(env, body) {
   const codes = parseCodes(env);
   let code = String(body.code || "").trim().toUpperCase();
@@ -349,6 +572,10 @@ export async function handleRequest(request, env) {
   if (request.method === "POST" && url.pathname === "/share") return handleShareCreate(request, env);
   if (request.method === "GET" && url.pathname === "/photos") return handlePhotosGet(env);
   if (request.method === "PUT" && url.pathname === "/photos") return handlePhotosPut(request, env);
+  if (request.method === "GET" && url.pathname === "/prefs") return handlePrefsGet(env);
+  if (request.method === "PUT" && url.pathname === "/prefs") return handlePrefsPut(request, env);
+  if (request.method === "GET" && url.pathname === "/guestbook") return handleGuestbookGet(request, env);
+  if (request.method === "POST" && url.pathname === "/guestbook") return handleGuestbookPost(request, env);
   if (request.method !== "POST") return json({ ok: false, error: "只支持 POST" }, 405);
 
   let body = {};
