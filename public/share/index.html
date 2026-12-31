@@ -341,6 +341,22 @@
     content-visibility:auto;contain-intrinsic-size:auto 104px}
   .ward-opt canvas{width:48px;height:64px;image-rendering:pixelated;display:block;margin:0 auto 3px}
   .ward-opt.on{border-color:var(--pink);color:var(--ink);background:rgba(255,111,174,.08)}
+
+  /* simple 3-step wizard; complex config folded into advanced */
+  .preset-label{margin:14px 0 2px;font-size:12.5px;font-weight:700;color:var(--dim)}
+  .preset-grid{margin-top:8px}
+  #step3>.btn{width:100%}
+  #step3 .share-linkrow .btn{width:auto;flex:0 0 auto}
+  #startBtn2{min-height:58px;font-size:18px;border-radius:16px;letter-spacing:.08em}
+  #genLinkBtn2{min-height:52px;font-size:15.5px;border-radius:15px;margin-top:10px}
+  #advancedToggle{display:block;width:100%;margin-top:22px;min-height:50px;border-radius:15px;
+    border:1px dashed var(--line);background:transparent;color:var(--dim);font-size:14px;font-weight:700}
+  .adv-hint{margin:8px 0 0;text-align:center;font-size:12px;color:var(--dim)}
+  body.viewer #advancedToggle,body.viewer .adv-hint{display:none!important}
+  body:not(.advanced-on) .desc-row,body:not(.advanced-on) #heroDescStatus{display:none}
+  body:not(.advanced-on) .mm-theme{display:none}
+  body:not(.advanced-on) .mcard .theme{display:none}
+  body:not(.advanced-on) .mcard{min-height:104px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}.danmaku{animation:none;display:none}}
 </style>
 </head>
@@ -351,7 +367,7 @@
   <div class="hero">
     <h1><span class="sr-only" id="heroSr">2026 像素跑酷</span><canvas id="pixelTitle" width="184" height="104" aria-hidden="true"></canvas></h1>
     <div class="ttl" id="heroTitle">像素跑酷</div>
-    <p id="heroSub">把这一年的照片挂上绳子，朋友站在路边等你，<br>小人从一月，跑到十二月。</p>
+    <p id="heroSub">三步做好你的这一年：选小人 · 传照片 · 开始跑<br>不用写任何文案。</p>
     <div id="viewerActions">
       <button type="button" id="viewerStartBtn" aria-label="开始跑酷"><span class="tri" aria-hidden="true"></span></button>
       <button type="button" class="btn" id="viewerMakeBtn">我也要做我的 2026</button>
@@ -361,7 +377,71 @@
   </div>
 
   <section>
-    <h2><span class="no">01</span>你的这一年</h2>
+    <h2><span class="no">1</span>选你的小人</h2>
+    <p class="sub">点一个预设造型就好，也可以自己换发型、衣服、鞋子；或者上传照片，自动像素化做头像。全部免费随便换。</p>
+    <div class="hero-stage">
+      <canvas id="cvHero" width="216" height="288" tabindex="0"
+        aria-label="你的小人。上传照片后，拖动照片对准头部，双指捏合缩放，方向键微调"></canvas>
+      <div class="hero-stage-side">
+        <label class="btn primary" for="avatarIn">上传照片做头像（像素化）</label>
+        <div class="avatar-adjust" id="avatarAdjust">
+          <p>拖动小人头上的照片挪位置，双指捏合缩放，拉滑杆也可以。</p>
+          <div class="zoom-row"><span>缩放</span>
+            <input type="range" id="avatarZoom" min="0.55" max="4" step="0.01" aria-label="头像缩放">
+            <span class="speedval" id="avatarZoomVal">1.0x</span></div>
+          <div class="row">
+            <button type="button" class="btn small ghost" id="avatarReset">居中重置</button>
+            <button type="button" class="btn small ghost" id="avatarClear">移除头像</button>
+          </div>
+        </div>
+        <p class="avatar-note" id="avatarNote" style="margin:0">不传也可以，直接选造型开跑。</p>
+      </div>
+    </div>
+    <input type="file" id="avatarIn" accept="image/*" hidden>
+    <div class="preset-label">预设造型，点一下就换上</div>
+    <div class="ward-grid preset-grid" id="presetGrid"></div>
+    <div class="colorrow">
+      <div class="colorfield"><label for="hairIn">头发颜色</label><input type="color" id="hairIn"></div>
+      <div class="colorfield"><label for="clothIn">衣服颜色</label><input type="color" id="clothIn"></div>
+    </div>
+    <div class="desc-row">
+      <input type="text" id="heroDesc" maxlength="80" placeholder="描述你的小人，如：黑色长发，穿白色大衣，拿应援棒" autocomplete="off">
+      <button type="button" class="btn" id="heroDescBtn">按描述改</button>
+    </div>
+    <div class="desc-status" id="heroDescStatus"></div>
+    <div class="ward-tabs" id="wardTabs">
+      <button type="button" data-cat="hair" class="on">发型</button>
+      <button type="button" data-cat="outfit">衣服</button>
+      <button type="button" data-cat="shoes">鞋子</button>
+    </div>
+    <div class="ward-grid" id="wardGrid"></div>
+    <p class="avatar-note">发型、衣服、鞋子随便换，发色衣色也能调。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span>传照片（可跳过）</h2>
+    <p class="sub">点月份传照片，想传几个月就传几个月，空着的月份直接跳过。不用写干了什么，文案都是现成的。照片只存本机。<span id="photoTotal"></span></p>
+    <div class="months" id="monthsGrid"></div>
+  </section>
+
+  <section id="step3">
+    <h2><span class="no">3</span>开始跑</h2>
+    <p class="sub">好了，就这样。直接开跑，或者生成链接发给朋友。</p>
+    <button type="button" class="btn primary" id="startBtn2">开始跑酷 →</button>
+    <button type="button" class="btn" id="genLinkBtn2">生成我的链接</button>
+    <div class="share-linkrow" id="shareLinkRow" style="display:none">
+      <input type="text" id="shareLink" readonly aria-label="你的专属链接">
+      <button type="button" class="btn" id="copyLinkBtn">复制链接</button>
+    </div>
+    <div class="share-status" id="shareStatus">链接里有你的名字、小人、人物库和每个月的文案。</div>
+    <p class="fineprint">链接带小人和文案，不带照片；想连照片一起发，用高级设置里的完整分享包。</p>
+  </section>
+
+  <button type="button" id="advancedToggle" aria-expanded="false" aria-controls="advancedBox">高级设置 ▾</button>
+  <p class="adv-hint">名字、朋友、每月文案、背景、API、导出都在里面，不打开也能玩。</p>
+  <div id="advancedBox" hidden>
+  <section>
+    <h2>你的这一年</h2>
     <p class="sub">名字和年份会写进标题，终点招牌是下一年。</p>
     <div class="row">
       <div class="field"><label for="nameIn">名字</label><input type="text" id="nameIn" placeholder="你的名字" maxlength="16" autocomplete="off"></div>
@@ -386,49 +466,8 @@
       <input type="range" id="speedIn" min="0.5" max="2" step="0.1">
     </div>
   </section>
-
   <section>
-    <h2><span class="no">02</span>你的小人</h2>
-    <p class="sub">就一个小人，发型、衣服、鞋子随便搭；也可以上传照片做它的头。</p>
-    <div class="hero-stage">
-      <canvas id="cvHero" width="216" height="288" tabindex="0"
-        aria-label="你的小人。上传照片后，拖动照片对准头部，双指捏合缩放，方向键微调"></canvas>
-      <div class="hero-stage-side">
-        <label class="btn primary" for="avatarIn">上传照片做头像</label>
-        <div class="avatar-adjust" id="avatarAdjust">
-          <p>拖动小人头上的照片挪位置，双指捏合缩放，拉滑杆也可以。</p>
-          <div class="zoom-row"><span>缩放</span>
-            <input type="range" id="avatarZoom" min="0.55" max="4" step="0.01" aria-label="头像缩放">
-            <span class="speedval" id="avatarZoomVal">1.0x</span></div>
-          <div class="row">
-            <button type="button" class="btn small ghost" id="avatarReset">居中重置</button>
-            <button type="button" class="btn small ghost" id="avatarClear">移除头像</button>
-          </div>
-        </div>
-        <p class="avatar-note" id="avatarNote" style="margin:0">不用传也可以，发型穿搭在下面随便换。传了照片，头就是照片，身体还是像素风。</p>
-      </div>
-    </div>
-    <input type="file" id="avatarIn" accept="image/*" hidden>
-    <div class="colorrow">
-      <div class="colorfield"><label for="hairIn">头发颜色</label><input type="color" id="hairIn"></div>
-      <div class="colorfield"><label for="clothIn">衣服颜色</label><input type="color" id="clothIn"></div>
-    </div>
-    <div class="desc-row">
-      <input type="text" id="heroDesc" maxlength="80" placeholder="描述你的小人，如：黑色长发，穿白色大衣，拿应援棒" autocomplete="off">
-      <button type="button" class="btn" id="heroDescBtn">按描述改</button>
-    </div>
-    <div class="desc-status" id="heroDescStatus"></div>
-    <div class="ward-tabs" id="wardTabs">
-      <button type="button" data-cat="hair" class="on">发型</button>
-      <button type="button" data-cat="outfit">衣服</button>
-      <button type="button" data-cat="shoes">鞋子</button>
-    </div>
-    <div class="ward-grid" id="wardGrid"></div>
-    <p class="avatar-note">发型、衣服、鞋子随便换，发色衣色也能调。</p>
-  </section>
-
-  <section>
-    <h2><span class="no">03</span>人物库</h2>
+    <h2>人物库（朋友）</h2>
     <p class="sub">朋友们会站在每个月的路边跟你打招呼。点小人看资料卡，改名字、描述、台词和月份，也能用一句话描述改形象。</p>
     <div class="lib-grid" id="libGrid"></div>
     <div class="row" style="margin-top:14px">
@@ -484,15 +523,8 @@
       <div class="char-status" id="charStatus">可一次选多张同一个人的照片，我帮你分析哪张最适合做像素小人；不传就用默认小人。</div>
     </div>
   </section>
-
-  <section>
-    <h2><span class="no">04</span>每个月的照片</h2>
-    <p class="sub">按月份多选上传，跑的时候挂在绳子上飘过。点月份能排序、删图，也能改本月主题和背景色。照片只存本机。<span id="photoTotal"></span></p>
-    <div class="months" id="monthsGrid"></div>
-  </section>
-
   <section id="llmSection">
-    <h2><span class="no">05</span>大模型（可选）</h2>
+    <h2>大模型（可选）</h2>
     <p class="sub">可选。填你自己的 OpenAI 兼容接口，生成每月文案、用一句话改人物；不填也能玩，本地理解 + 默认文案。</p>
     <div class="row">
       <div class="field" style="flex:2 1 220px"><label for="baseIn">Base URL</label><input type="url" id="baseIn" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false"></div>
@@ -512,9 +544,8 @@
     <div class="themes-preview" id="themesPreview"></div>
     <p class="fineprint">如果生成失败，多半是接口不允许浏览器跨域调用（CORS）——换一个支持跨域的接口，或直接用默认文案开跑，不影响游戏。</p>
   </section>
-
   <section id="shareSection">
-    <h2><span class="no">06</span>你的专属链接</h2>
+    <h2>分享包与链接说明</h2>
     <p class="sub"><b style="color:var(--ink)">专属链接</b>轻便秒开，带名字、小人、换装、人物库和每月文案，不含照片；<b style="color:var(--ink)">完整分享包</b>连照片一起带走。朋友打开直接跑，跑完也能做她自己的。</p>
     <ol class="share-steps">
       <li><b>1</b>做好你的这一年</li>
@@ -524,19 +555,13 @@
     <div class="row">
       <button type="button" class="btn primary" id="genLinkBtn" style="flex:1">生成我的专属链接</button>
     </div>
-    <div class="share-linkrow" id="shareLinkRow" style="display:none">
-      <input type="text" id="shareLink" readonly aria-label="你的专属链接">
-      <button type="button" class="btn" id="copyLinkBtn">复制链接</button>
-    </div>
-    <div class="share-status" id="shareStatus">链接里有你的名字、小人、人物库和每个月的文案。</div>
     <p class="fineprint">照片太大了装不进链接，所以链接版跑的是像素场景；想让朋友看到你挂在绳子上的照片，就发完整分享包。</p>
     <div class="row" style="margin-top:12px">
       <button type="button" class="btn" id="fullPackBtn" style="flex:1">下载完整分享包（含照片）</button>
     </div>
   </section>
-
   <section>
-    <h2><span class="no">07</span>配置备份</h2>
+    <h2>配置备份</h2>
     <p class="sub">导出 / 导入 JSON，换设备也不丢。不含 API Key 和照片。</p>
     <div class="row">
       <button type="button" class="btn" id="exportBtn" style="flex:1">导出配置</button>
@@ -544,6 +569,7 @@
     </div>
     <input type="file" id="importIn" accept="application/json,.json" hidden>
   </section>
+  </div>
 </main>
 
 <div class="modal" id="monthModal" role="dialog" aria-modal="true" aria-label="月份照片">
@@ -1270,6 +1296,56 @@ function bindAvatarEditor(){
   });
 }
 
+
+/* ================= simple wizard ================= */
+var PRESETS=[
+  {label:"甜妹",hairStyle:"long",outfit:"dress",shoes:"maryjane",accessory:"bow",hair:"#4a2c20",cloth:"#ff6fae"},
+  {label:"酷盖",hairStyle:"short",outfit:"hoodie",shoes:"sneakers",accessory:"cap",hair:"#1e1e2e",cloth:"#5cc8ff"},
+  {label:"马尾元气",hairStyle:"ponytail",outfit:"tee",shoes:"canvas",accessory:"none",hair:"#2b2b3e",cloth:"#ffb03a"},
+  {label:"丸子头",hairStyle:"bun",outfit:"sweater",shoes:"canvas",accessory:"glasses",hair:"#6b4226",cloth:"#3fe0c0"},
+  {label:"公主切",hairStyle:"hime",outfit:"gown",shoes:"heels",accessory:"bow",hair:"#211d22",cloth:"#8b7cff"},
+  {label:"冬日大衣",hairStyle:"long",outfit:"coat",shoes:"snowboots",accessory:"scarf",hair:"#2b2b3e",cloth:"#f3e2c7"}
+];
+function renderPresets(){
+  var grid=$("presetGrid"); if(!grid) return;
+  grid.innerHTML="";
+  PRESETS.forEach(function(pr){
+    var on=cfg.hairStyle===pr.hairStyle&&cfg.outfit===pr.outfit&&cfg.shoes===pr.shoes&&
+      cfg.accessory===pr.accessory&&cfg.hair===pr.hair&&cfg.cloth===pr.cloth;
+    var btn=document.createElement("button"); btn.type="button";
+    btn.className="ward-opt"+(on?" on":"");
+    btn.setAttribute("aria-label","预设造型："+pr.label);
+    var c=document.createElement("canvas"); c.width=54; c.height=72;
+    btn.appendChild(c);
+    drawRunner(c.getContext("2d"),27,69,64,{hair:pr.hair,cloth:pr.cloth,running:false,
+      cheer:false,frame:0,hairStyle:pr.hairStyle,outfit:pr.outfit,shoes:pr.shoes,
+      accessory:pr.accessory,prop:"none"});
+    var lab=document.createElement("div"); lab.textContent=pr.label;
+    btn.appendChild(lab);
+    btn.addEventListener("click",function(){
+      cfg.hairStyle=pr.hairStyle; cfg.outfit=pr.outfit; cfg.shoes=pr.shoes;
+      cfg.accessory=pr.accessory; cfg.hair=pr.hair; cfg.cloth=pr.cloth;
+      $("hairIn").value=cfg.hair; $("clothIn").value=cfg.cloth;
+      saveCfg(); drawPreviews(); renderCharLib(); renderPresets();
+      var wb=$("wardBox"); if(wb) renderWardrobe(wb,function(){ return cfg; },renderPresets);
+      toast("换上「"+pr.label+"」啦");
+    });
+    grid.appendChild(btn);
+  });
+}
+function bindSimple(){
+  $("startBtn2").addEventListener("click",startGame);
+  $("genLinkBtn2").addEventListener("click",generateShareLink);
+  $("advancedToggle").addEventListener("click",function(){
+    var box=$("advancedBox"), open=box.hidden;
+    box.hidden=!open;
+    document.body.classList.toggle("advanced-on",open);
+    this.setAttribute("aria-expanded",open?"true":"false");
+    this.textContent=open?"高级设置 ▴":"高级设置 ▾";
+    if(open) box.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+
 /* ================= setup UI ================= */
 function buildMonthGrid(){
   var grid=$("monthsGrid"); grid.innerHTML="";
@@ -1586,7 +1662,7 @@ function bindWardrobe(){
   var tabs=$("wardTabs"),grid=$("wardGrid");
   tabs.parentNode.insertBefore(box,tabs);
   tabs.remove(); grid.remove();
-  renderWardrobe(box,function(){ return cfg; },null);
+  renderWardrobe(box,function(){ return cfg; },renderPresets);
 }
 
 /* 上传人物图 -> 像素小人：裁竖版、颜色阶梯化、从边缘抠掉背景；
@@ -2095,7 +2171,8 @@ function describeHero(){
       status.textContent=(res.via==="llm"?"大模型改好啦":res.via==="fallback"?"接口没通，已用本地理解改好":"改好啦")+
         "："+labels.join(" · ")+
         (avatarData?"（头像照片还在，发型配饰会叠在照片上）":"");
-      var wb=$("wardBox"); if(wb) renderWardrobe(wb,function(){ return cfg; },null);
+      var wb=$("wardBox"); if(wb) renderWardrobe(wb,function(){ return cfg; },renderPresets);
+      renderPresets();
     }
     btn.disabled=false; btn.textContent="按描述改";
   });
@@ -2340,7 +2417,8 @@ function syncSetup(){
   syncSeg($("avatarSeg"),cfg.avatarPixel?"1":"0");
   drawPixelTitle();
   drawPreviews(); buildMonthGrid(); renderCharLib(); renderViewer();
-  var wb=$("wardBox"); if(wb) renderWardrobe(wb,function(){ return cfg; },null);
+  var wb=$("wardBox"); if(wb) renderWardrobe(wb,function(){ return cfg; },renderPresets);
+  renderPresets();
 }
 function syncSeg(seg,val){
   if(!seg) return;
@@ -2377,6 +2455,7 @@ function bindSetup(){
     var f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
     compressImage(f,320,0.88).then(function(d){
       avatarData=d; idbSet("avatar",d);
+      cfg.avatarPixel=true; syncSeg($("avatarSeg"),"1");
       cfg.avatarZoom=1; cfg.avatarCX=0.5; cfg.avatarCY=0.5; saveCfg();
       pixelateAvatar(d).then(function(pxd){
         avatarPixelData=pxd; idbSet("avatarPixel",pxd); loadAvatarImg();
@@ -2408,7 +2487,7 @@ function bindSetup(){
   $("heroDesc").addEventListener("keydown",function(e){
     if(e.key==="Enter"){ e.preventDefault(); describeHero(); }
   });
-  bindShare(); bindAvatarEditor();
+  bindShare(); bindSimple(); bindAvatarEditor();
   bindCharLib(); bindMonthDetail(); bindProfile(); bindWardrobe(); bindPixelTitle();
   bindGuestbook();
   /* sky stars */
@@ -2642,7 +2721,7 @@ $("toSetupBtn").addEventListener("click",function(){ endToSetup(); });
 $("makeMineBtn").addEventListener("click",function(){ endToSetup(); exitViewer("make"); });
 $("shareFinishBtn").addEventListener("click",function(){
   endToSetup();
-  $("shareSection").scrollIntoView({behavior:"smooth",block:"start"});
+  $("step3").scrollIntoView({behavior:"smooth",block:"start"});
   generateShareLink();
 });
 
@@ -3638,7 +3717,9 @@ var shareBusy=false;
 function generateShareLink(){
   if(shareBusy) return Promise.resolve();
   shareBusy=true;
-  var btn=$("genLinkBtn"); btn.disabled=true; btn.textContent="生成中…";
+  var btn=$("genLinkBtn"), btn2=$("genLinkBtn2");
+  btn.disabled=true; btn.textContent="生成中…";
+  if(btn2){ btn2.disabled=true; btn2.textContent="生成中…"; }
   return encodeShareCode(buildSharePayload()).then(function(code){
     var base=(location.origin&&location.origin!=="null")
       ?location.origin+location.pathname
@@ -3646,6 +3727,7 @@ function generateShareLink(){
     var url=base+"#s="+code;
     $("shareLink").value=url;
     $("shareLinkRow").style.display="";
+    $("shareLinkRow").scrollIntoView({behavior:"smooth",block:"nearest"});
     $("shareStatus").textContent="链接好啦，把它发给朋友，打开就是你的 "+cfg.year+
       "（链接 "+url.length+" 个字符，含名字、小人、人物库和每月文案，不含照片和 API Key）"+
       (characters.length>24?"。人物超过 24 个，链接里先带前 24 个，完整版用下面的分享包":"")+"。";
@@ -3654,6 +3736,7 @@ function generateShareLink(){
     $("shareStatus").textContent="链接没生成出来，再点一次试试。";
   }).then(function(){
     shareBusy=false; btn.disabled=false; btn.textContent="生成我的专属链接";
+    if(btn2){ btn2.disabled=false; btn2.textContent="生成我的链接"; }
   });
 }
 function copyShareLink(){
@@ -3687,17 +3770,20 @@ function downloadFullPack(){
     var el=q(sel); if(el) el.classList.remove("on","open");
   });
   var toastEl=q("#toast"); if(toastEl){ toastEl.className=""; toastEl.textContent=""; }
-  ["#sky","#libGrid","#monthsGrid","#themesPreview","#viewerFriends","#guestWall","#danmakuLayer","#charCands","#wardBox","#pfWardrobe"].forEach(function(sel){
+  ["#sky","#libGrid","#monthsGrid","#themesPreview","#viewerFriends","#guestWall","#danmakuLayer","#charCands","#wardBox","#pfWardrobe","#presetGrid"].forEach(function(sel){
     var el=q(sel); if(el) el.innerHTML="";
   });
   var cf=q("#charForm"); if(cf) cf.classList.remove("open");
+  var adv=q("#advancedBox"); if(adv) adv.hidden=true;
+  var advBtn=q("#advancedToggle");
+  if(advBtn){ advBtn.textContent="高级设置 ▾"; advBtn.setAttribute("aria-expanded","false"); }
   var key=q("#keyIn"); if(key) key.removeAttribute("value");
   var link=q("#shareLink"); if(link) link.removeAttribute("value");
   var linkRow=q("#shareLinkRow"); if(linkRow) linkRow.style.display="none";
   var msg=q("#msgBox"); if(msg) msg.textContent="";
   var gn=q("#guestName"); if(gn) gn.removeAttribute("value");
   var note=q("#avatarNote");
-  if(note) note.textContent="不用传也可以，发型穿搭在下面随便换。传了照片，头就是照片，身体还是像素风。";
+  if(note) note.textContent="不传也可以，直接选造型开跑。";
   var status=q("#shareStatus");
   if(status) status.textContent="链接里有你的名字、小人、人物库和每个月的文案。";
   var json=JSON.stringify(payload).replace(/</g,"\\u003c");
@@ -3740,7 +3826,7 @@ function renderViewer(){
     });
   }else{
     document.title=cfg.year+" 像素跑酷 · 分享版";
-    sub.innerHTML="把这一年的照片挂上绳子，朋友站在路边等你，<br>小人从一月，跑到十二月。";
+    sub.innerHTML="三步做好你的这一年：选小人 · 传照片 · 开始跑<br>不用写任何文案。";
   }
   $("toSetupBtn").textContent=isViewer?"回首页":"回设置";
   $("makeMineBtn").textContent="我也要做我的 "+cfg.year+" →";
@@ -3775,7 +3861,7 @@ function bindShare(){
   $("copyLinkBtn").addEventListener("click",copyShareLink);
   $("fullPackBtn").addEventListener("click",downloadFullPack);
   $("shareBarBtn").addEventListener("click",function(){
-    $("shareSection").scrollIntoView({behavior:"smooth",block:"start"});
+    $("step3").scrollIntoView({behavior:"smooth",block:"start"});
     generateShareLink();
   });
   $("viewerStartBtn").addEventListener("click",startGame);
