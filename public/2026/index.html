@@ -35,7 +35,7 @@
   .px-heart{width:14px;height:13px;background:linear-gradient(180deg,#ffb3d1 0 28%,#ff4f9a 29% 74%,#d81b72 75%);clip-path:polygon(8% 0,38% 0,38% 15%,50% 15%,62% 15%,62% 0,92% 0,100% 15%,100% 38%,85% 54%,69% 69%,54% 85%,50% 100%,46% 85%,31% 69%,15% 54%,0 38%,0 15%)}
   .px-heart.off{background:#252b4d;opacity:.8}
   #heartCount{display:flex;gap:3px;padding-top:6px;flex:0 0 auto}
-  #monthName{flex:0 1 auto;min-width:0}
+  #monthName{flex:0 1 auto;min-width:0;transition:opacity .45s} #monthName.finish-hide{opacity:0}
   #monthName{font-family:"Great Vibes","Snell Roundhand","Brush Script MT","Segoe Script","Dancing Script",cursive;font-size:26px;line-height:.9;letter-spacing:.02em;color:#ffe9a3;text-shadow:0 0 12px rgba(255,217,77,.45),0 1px 6px rgba(0,0,0,.8)}
   .toast{position:absolute;top:64px;left:50%;transform:translateX(-50%) translateY(-6px);z-index:15;max-width:calc(100% - 32px);padding:7px 16px;border:1px solid rgba(140,165,255,.45);border-radius:999px;background:rgba(10,14,36,.72);font-size:12px;line-height:1.55;letter-spacing:.24em;text-align:center;color:#eef2ff;opacity:0;transition:all .35s;pointer-events:none} /* 长提示在小屏换行，不被裁；月份短提示不受影响 */
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -743,7 +743,7 @@
       <div class="wm-status" id="wmStatus" role="status"></div>
     </div>
   </div>
-  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版19</span>
+  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版20</span>
 </main>
 
 <script src="photos1.js"></script><script src="photos2.js"></script><script src="photos3.js"></script><script src="photos4.js"></script><script src="photos5.js"></script><script>
@@ -1104,6 +1104,11 @@ function updateMonth(announce){
   }
   var _mn=document.getElementById('monthName'),_ml2=monthLabel(month);
   if(_mn.textContent!==_ml2)_mn.textContent=_ml2;
+  /* 2027招牌一入画就去掉左上December，只留2027；冲线/领奖台/通关页同样不留12月字样 */
+  var _signCx=playerX()+(FINISH_X-dist), _signLeft=_signCx-Math.min(300,W-36)/2;
+  var _finishShown=state==='final'||finishT>=0||(state==='run'&&_signLeft<=W+40);
+  _mn.classList.toggle('finish-hide',_finishShown);
+  if(_finishShown){var _toast=document.getElementById('toast');if(_toast&&(_toast.textContent==='十二月'||_toast.textContent==='December'))_toast.classList.remove('on');}
 }
 function groundY(){return H-118;}
 function playerX(){return Math.min(96,W*0.24);}
@@ -1132,6 +1137,8 @@ function syncHUD(){ /* 每帧调用：数值没变就不写 DOM，避免无谓�
   if(hc&&hc.dataset.v!==String(hearts)){hc.dataset.v=String(hearts);var hh='';for(var hi=0;hi<5;hi++)hh+='<span class="px-icon px-heart'+(hi<hearts?'':' off')+'" aria-hidden="true"></span>';hc.innerHTML=hh;}
   var _ml=monthLabel(month);
   if(_hudCache.m!==_ml){_hudCache.m=_ml;document.getElementById('monthName').textContent=_ml;}
+  var _scx=playerX()+(FINISH_X-dist),_sl=_scx-Math.min(300,W-36)/2;
+  document.getElementById('monthName').classList.toggle('finish-hide',state==='final'||finishT>=0||(state==='run'&&_sl<=W+40));
 }
 
 /* ---- 流程 ---- */
