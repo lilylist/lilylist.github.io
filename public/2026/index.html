@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="lili2026-build" content="2026-12-31-trial1">
+<meta name="lili2026-build" content="2026-12-31-panel-fix2">
 <link rel="icon" href="data:,">
 <title>Lilylist 2026</title>
 <meta name="description" content="Lilylist 的 2026 · 像素跑酷年终总结">
@@ -175,8 +175,9 @@
   .wall-name{font-size:11px;letter-spacing:.16em;color:#ffd94d;margin-bottom:4px}
   .wall-msg{font-size:13px;line-height:1.6;color:#e8e4d8;word-break:break-word}
   .wall-del{position:absolute;top:10px;right:0;border:0;background:none;color:#6d7492;font-size:15px;cursor:pointer;padding:4px}
-  /* 信件页底部：像素小人们在地面线上走来走去聊天（原信纸样式不变，只加这一条） */
-  .letter-walk{display:block;width:calc(100% + 56px);height:118px;margin:34px -28px -56px;pointer-events:none}
+  /* 信纸下面：像素小人们走来走去聊天（无框无卡，地面一条细线，点小人会打招呼） */
+  .letter-stage{position:static;inset:auto;width:calc(100% + 56px);height:158px;margin:26px -28px 0;display:block;image-rendering:pixelated;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  @media(prefers-reduced-motion:reduce){.letter-stage{cursor:default}}
   /* 领奖台左右切换月份形象：按钮抬到欢呼气泡与朋友头顶之间的空档，不挡两侧朋友的脸/身体
      地面 gy=H-118；按钮底边 gy-116、顶边 gy-158，气泡底约 gy-164、后排朋友头顶最高约 gy-106 */
   .look-switch{position:absolute;bottom:234px;z-index:26;width:42px;height:42px;padding:0;cursor:pointer;
@@ -671,12 +672,12 @@
       <div class="guest-status" id="guestStatus" role="status"></div>
     </form>
 
+      <canvas class="letter-stage" id="letterStage" role="img" aria-label="像素小人们在信纸下面走来走去聊天，点一下他们会打招呼"></canvas>
       <div class="wall" id="guestWall" aria-label="留言墙"></div>
       <button class="btn" id="againBtn" type="button">再跑一次</button>
-      <canvas class="letter-walk" id="letterWalk" aria-hidden="true"></canvas>
     </div>
   </section>
-  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版14</span>
+  <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span>12.31 新版15</span>
 </main>
 
 <script src="photos1.js"></script><script src="photos2.js"></script><script src="photos3.js"></script><script src="photos4.js"></script><script src="photos5.js"></script><script>
@@ -1327,6 +1328,7 @@ function saveDolls(){
   });
 })();
 var dogOutfitOverride=''; /* 人物库卡片画各自造型时临时指定，不受当前选中影响 */
+var letterStageDrawing=false; /* 信纸下面小舞台绘制中：无光晕圆盘、影子放轻 */
 function dogOutfit(){
   if(dogOutfitOverride)return dogOutfitOverride;
   if(companion.kind==='dog'&&companion.variant&&companion.variant!=='auto')return companion.variant;
@@ -1351,7 +1353,7 @@ function drawCompanion(x,ground,airborne,scale,jumpY){
   var sc=scale||1,jy=(jumpY==null?py:jumpY);
   var bob=airborne?0:Math.abs(Math.sin(runPhase))*2.5;
   var cx=x+41*sc,feet=ground-jy-bob; /* 与布丁狗同一占位，脚底同一条地面线 */
-  ctx.fillStyle='rgba(0,0,0,.4)';
+  ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
   var sh=Math.max(.35,1-jy/320);
   ctx.beginPath();ctx.ellipse(cx,ground+10,27*sc*sh,6*sc*sh,0,0,Math.PI*2);ctx.fill();
   if(inv>0&&Math.floor(time*7)%2===0)ctx.globalAlpha=.35;
@@ -1450,11 +1452,11 @@ function drawDog(x,ground,airborne,scale,jumpY){
   var px=4.6*(scale||1), jumpY=(jumpY==null?py:jumpY), w=18*px, bob=airborne?0:Math.abs(Math.sin(runPhase))*2.5;
   var top=ground-jumpY-63*(scale||1)-bob; /* 脚底与主角落在同一条地面线 */
   // 影子
-  ctx.fillStyle='rgba(0,0,0,.4)';
+  ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
   var sh=Math.max(.35,1-jumpY/320);
   ctx.beginPath();ctx.ellipse(x+w/2,ground+10,27*(scale||1)*sh,6*(scale||1)*sh,0,0,Math.PI*2);ctx.fill();
   if(inv>0 && Math.floor(time*7)%2===0)ctx.globalAlpha=.35;
-  ctx.fillStyle='rgba(255,217,77,.05)';ctx.beginPath();ctx.arc(x+w/2,top+34*(scale||1),52*(scale||1),0,Math.PI*2);ctx.fill();
+  if(!letterStageDrawing){ctx.fillStyle='rgba(255,217,77,.05)';ctx.beginPath();ctx.arc(x+w/2,top+34*(scale||1),52*(scale||1),0,Math.PI*2);ctx.fill();}
   // 尾巴
   ctx.fillStyle=PAL.Y;
   var wag=Math.sin(runPhase*2)*3;
@@ -1597,13 +1599,21 @@ var ROADSIDE_FRIENDS=[
  {m:12,p:.78,hair:'long',hairC:'#211d22',top:'#f6c9d8',bottom:'#c9a27a',detail:'pinkPuffer',msg:'下雪啦',reply:'2026快乐 ♡'} // 雪中双人朋友：刘海长发+粉白长羽绒+棕白格围巾
 ];
 
-/* 朋友台词配置：人物库里改，存本机；空着就用默认。
+/* 朋友台词配置：人物库里改，改完立刻更新、存本机；空着就用默认。
    key 只用月份+角色（自定义用 customId），不带位置小数——角色位置以后调整也不会存了读不到；
-   旧版带位置的 key 读取时自动迁移。保存是合并写：没加载到/被删掉的人的台词不被整表重写抹掉，
-   改回默认台词时才删掉对应记录。 */
+   旧版带位置的 key 读取时自动迁移。
+   保存双份：localStorage + IndexedDB 互备（带时间戳，新的那份为准），
+   哪一份被清掉/写失败，另一份还能把改过的台词找回来，不回退默认。
+   每次只更新改的那一个人，绝不整表重写抹掉别人的台词。 */
 var FRIEND_LINES_KEY='lili2026FriendLines';
+var FRIEND_LINES_CACHE=null,FRIEND_LINES_AT=0;
 function friendLineKey(fr){return fr.customId?'custom:'+fr.customId:fr.m+'-'+fr.detail;}
-function loadFriendLines(){try{var o=JSON.parse(localStorage.getItem(FRIEND_LINES_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function loadFriendLines(){
+  if(FRIEND_LINES_CACHE)return FRIEND_LINES_CACHE;
+  try{var o=JSON.parse(localStorage.getItem(FRIEND_LINES_KEY)||'{}');
+    FRIEND_LINES_CACHE=o&&typeof o==='object'?o:{};}catch(e){FRIEND_LINES_CACHE={};}
+  return FRIEND_LINES_CACHE;
+}
 function savedLineFor(saved,fr){
   if(saved[friendLineKey(fr)])return saved[friendLineKey(fr)];
   if(fr.customId)return null;
@@ -1611,19 +1621,42 @@ function savedLineFor(saved,fr){
   for(var k in saved)if(k.indexOf(prefix)===0)return saved[k];
   return null;
 }
-function saveFriendLines(){
+function friendLinesDb(cb){
+  try{
+    var r=indexedDB.open('lili2026imgs',1);
+    r.onupgradeneeded=function(){try{r.result.createObjectStore('kv');}catch(e){}};
+    r.onsuccess=function(){cb(r.result);};r.onerror=function(){cb(null);};
+  }catch(e){cb(null);}
+}
+function persistFriendLinesIdb(){
+  var lines=loadFriendLines(),at=FRIEND_LINES_AT;
+  friendLinesDb(function(d){if(!d)return;
+    try{d.transaction('kv','readwrite').objectStore('kv').put({at:at,lines:lines},'friendLines');}catch(e){}
+  });
+}
+function writeFriendLinesLs(){
+  var s=JSON.stringify(loadFriendLines());
+  try{localStorage.setItem(FRIEND_LINES_KEY,s);
+    localStorage.setItem(FRIEND_LINES_KEY+'At',String(FRIEND_LINES_AT));
+    return localStorage.getItem(FRIEND_LINES_KEY)===s;}catch(e){return false;}
+}
+function saveFriendLines(fr){
   var o=loadFriendLines();
-  ROADSIDE_FRIENDS.forEach(function(fr){
-    var key=friendLineKey(fr);
-    if(fr.msg!==fr.msg0||fr.reply!==fr.reply0||fr.msg2!==fr.msg20||fr.reply2!==fr.reply20)
-      o[key]={msg:fr.msg,reply:fr.reply,msg2:fr.msg2,reply2:fr.reply2};
+  function putOne(f){
+    var key=friendLineKey(f);
+    if(f.msg!==f.msg0||f.reply!==f.reply0||f.msg2!==f.msg20||f.reply2!==f.reply20)
+      o[key]={msg:f.msg,reply:f.reply,msg2:f.msg2,reply2:f.reply2};
     else{
       delete o[key];
-      if(!fr.customId){var prefix=fr.m+'-'+fr.detail+'-';
+      if(!f.customId){var prefix=f.m+'-'+f.detail+'-';
         for(var k in o)if(k.indexOf(prefix)===0)delete o[k];}
     }
-  });
-  try{localStorage.setItem(FRIEND_LINES_KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(fr)putOne(fr);else ROADSIDE_FRIENDS.forEach(putOne);
+  FRIEND_LINES_CACHE=o;FRIEND_LINES_AT=Date.now();
+  var ok=writeFriendLinesLs();
+  persistFriendLinesIdb(); /* localStorage 写不进时靠这份，下次打开自动找回来 */
+  return ok;
 }
 function applySavedLine(fr,v){
   if(!v)return;
@@ -1632,11 +1665,45 @@ function applySavedLine(fr,v){
   if(typeof v.msg2==='string'&&v.msg2.trim())fr.msg2=v.msg2.trim().slice(0,14);
   if(typeof v.reply2==='string'&&v.reply2.trim())fr.reply2=v.reply2.trim().slice(0,14);
 }
+function applyAllFriendLines(){
+  var saved=loadFriendLines();
+  ROADSIDE_FRIENDS.forEach(function(fr){
+    if(fr.msg0!=null){fr.msg=fr.msg0;fr.reply=fr.reply0;fr.msg2=fr.msg20;fr.reply2=fr.reply20;}
+    applySavedLine(fr,savedLineFor(saved,fr));
+  });
+  if(window.__friendLinesRefreshed)try{window.__friendLinesRefreshed();}catch(e){}
+}
 (function(){
   var saved=loadFriendLines();
+  try{FRIEND_LINES_AT=parseInt(localStorage.getItem(FRIEND_LINES_KEY+'At'),10)||0;}catch(e){}
   ROADSIDE_FRIENDS.forEach(function(fr){
     fr.msg0=fr.msg;fr.reply0=fr.reply;fr.msg20=fr.msg2;fr.reply20=fr.reply2;
     applySavedLine(fr,savedLineFor(saved,fr));
+  });
+  /* 和 IndexedDB 里那份对一下：谁新用谁，旧的那份补写成新的 */
+  friendLinesDb(function(d){if(!d)return;
+    try{
+      var g=d.transaction('kv').objectStore('kv').get('friendLines');
+      g.onsuccess=function(){
+        var v=g.result,idbLines=v&&v.lines&&typeof v.lines==='object'?v.lines:null,
+            idbAt=v&&v.at?v.at:0,lsLines=loadFriendLines(),
+            lsHas=Object.keys(lsLines).length>0,idbHas=!!idbLines&&Object.keys(idbLines).length>0;
+        if(idbHas&&(idbAt>FRIEND_LINES_AT||(!lsHas&&!FRIEND_LINES_AT))){
+          FRIEND_LINES_CACHE=idbLines;FRIEND_LINES_AT=idbAt||Date.now();
+          writeFriendLinesLs();applyAllFriendLines();
+        }else if(lsHas&&idbHas&&!idbAt&&!FRIEND_LINES_AT){
+          var merged={};for(var k1 in idbLines)merged[k1]=idbLines[k1];
+          for(var k2 in lsLines)merged[k2]=lsLines[k2];
+          FRIEND_LINES_CACHE=merged;FRIEND_LINES_AT=Date.now();
+          writeFriendLinesLs();persistFriendLinesIdb();applyAllFriendLines();
+        }else if(lsHas&&(!idbLines||FRIEND_LINES_AT>idbAt)){
+          if(!FRIEND_LINES_AT){FRIEND_LINES_AT=Date.now();writeFriendLinesLs();}
+          persistFriendLinesIdb();
+        }else if(!lsHas&&FRIEND_LINES_AT>idbAt){
+          persistFriendLinesIdb(); /* 刚改回默认是最新状态，覆盖旧备份，不许它复活 */
+        }
+      };
+    }catch(e){}
   });
 })();
 /* 删掉的内置朋友存本机，刷新不回来；重复人物只留一个 */
@@ -1661,7 +1728,7 @@ function aprilStory(fr){
   var sunWx=sun?b.start+(b.end-b.start)*sun.p:b.end+160;
   return {meet:meet,sunWx:sunWx,stop:sun?sunWx-48:b.end+120,hasSun:!!sun};
 }
-function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode){
+function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode,letter){ /* letter=信纸下面散步模式：{walking,phase,wave}，气泡由舞台自己画 */
   var cheer=forceSx!=null&&!cardMode;
   if(!cheer&&!cardMode)greetAmt=0;
   if(state!=='run'&&!cheer&&!cardMode)return;
@@ -1680,17 +1747,18 @@ function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode){
     }
     if(sx<-90||sx>W+90)return;
     // 接近到擦身而过：快速打招呼窗口（陪跑/停下对话时不抢主角回复）
-    var g=(cheer||cardMode)?1:(aprilPhase==='run'||aprilPhase==='stop')?0:
+    var g=letter?(letter.wave?1:0):(cheer||cardMode)?1:(aprilPhase==='run'||aprilPhase==='stop')?0:
       (dx<150&&dx>-95?Math.min(1,(150-dx)/45)*Math.min(1,(dx+95)/45):0);
     if(!cheer&&!cardMode&&g>greetAmt){greetAmt=g;greetReply=fr.reply||'贴贴 ♡';}
-    var bounce=cheer?Math.abs(Math.sin(time*8+fr.m*1.3+forceSx*.05))*6:
+    var bounce=letter?(letter.walking?Math.abs(Math.sin(letter.phase))*3.2:Math.abs(Math.sin(time*2.2+fr.m*1.7))*1.2):
+      cheer?Math.abs(Math.sin(time*8+fr.m*1.3+forceSx*.05))*6:
       aprilPhase==='run'?Math.abs(Math.sin(runPhase*1.15))*4+aprilPy:
       aprilPhase==='stop'?Math.abs(Math.sin(time*3.2))*1.6:
       (g>0?Math.abs(Math.sin(time*10+fr.m))*3:Math.abs(Math.sin(time*2.2+fr.m*1.7))*1.2);
     var feet=gy-bounce, top=feet-76, skin='#ffd9bd';
     ctx.save();
-    var fscale=(fr.detail==='sister'?.88:1)*84/76*(cheer?(cheerScale||.6):1); // 朋友统一84高与主角一致，妹妹稍小(约74)
-    ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(sx+16,gy+10,20*fscale,5.5*fscale,0,0,Math.PI*2);ctx.fill();
+    var fscale=(fr.detail==='sister'?.88:1)*84/76*((cheer||letter)?(cheerScale||.6):1); // 朋友统一84高与主角一致，妹妹稍小(约74)
+    ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(sx+16,gy+10,20*fscale,5.5*fscale,0,0,Math.PI*2);ctx.fill();
     ctx.translate(sx+16,gy);ctx.scale(fscale,fscale);ctx.translate(-(sx+16),-gy);
     if(fr.spriteImg&&fr.spriteImg.complete&&fr.spriteImg.naturalWidth){
       /* 上传人物生成的像素小人：整图站路边，跟着蹦、照样打招呼 */
@@ -1699,7 +1767,7 @@ function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode){
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(simg,sx+17-sw2/2,feet-sh2,sw2,sh2);
       ctx.imageSmoothingEnabled=true;
-      if(g>0&&!cheer){
+      if(g>0&&!cheer&&!letter){
         ctx.globalAlpha=Math.min(1,g*1.8);
         var stxt=fr.msg, stw=Math.max(42,stxt.length*11+18), sbx=sx+18-stw/2, sby=top-30-Math.sin(time*10+fr.m)*1.5;
         ctx.fillStyle='rgba(255,255,255,.94)';ctx.strokeStyle='rgba(20,20,40,.35)';ctx.lineWidth=1.4;
@@ -1713,7 +1781,7 @@ function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode){
     }
     // 腿鞋（四月朋友：黑长裤两条腿从百褶裙下露出，陪跑时交替摆）
     if(fr.detail==='aprilFriend'){
-      var _sw=aprilPhase==='run'?Math.sin(runPhase*2.2)*3:0;
+      var _sw=(aprilPhase==='run'||(letter&&letter.walking))?Math.sin((letter?letter.phase:runPhase)*2.2)*3:0;
       ctx.fillStyle='#17171d';
       ctx.fillRect(sx+8,feet-22-Math.max(0,_sw),7,16);ctx.fillRect(sx+20,feet-22-Math.max(0,-_sw),7,16);
       ctx.fillStyle='#3d3d4c';ctx.fillRect(sx+8,feet-22-Math.max(0,_sw),2,16);ctx.fillRect(sx+20,feet-22-Math.max(0,-_sw),2,16);
@@ -1722,8 +1790,11 @@ function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode){
       ctx.fillStyle='#2b2f3a';
       ctx.fillRect(sx+5,feet-2-Math.max(0,_sw),13,2);ctx.fillRect(sx+18,feet-2-Math.max(0,-_sw),13,2);
     }else{
-      ctx.fillStyle=fr.bottom;ctx.fillRect(sx+7,feet-24,8,18);ctx.fillRect(sx+19,feet-24,8,18);
-      ctx.fillStyle='#fff';ctx.fillRect(sx+4,feet-7,13,6);ctx.fillRect(sx+18,feet-7,13,6);
+      var _lw=(letter&&letter.walking)?Math.sin(letter.phase*2.2)*3:0; /* 信纸下面走路：两条腿交替抬 */
+      ctx.fillStyle=fr.bottom;
+      ctx.fillRect(sx+7,feet-24-Math.max(0,_lw),8,18);ctx.fillRect(sx+19,feet-24-Math.max(0,-_lw),8,18);
+      ctx.fillStyle='#fff';
+      ctx.fillRect(sx+4,feet-7-Math.max(0,_lw),13,6);ctx.fillRect(sx+18,feet-7-Math.max(0,-_lw),13,6);
     }
     // 后臂（四月朋友短袖：藏青袖口 + 露小臂）
     if(fr.detail==='aprilFriend'){
@@ -1779,7 +1850,7 @@ function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode){
       ctx.save();ctx.translate(sx+28,top+38);ctx.rotate(-2.35+Math.sin(time*18+fr.m)*.5*g);
       ctx.fillStyle=fr.top;ctx.fillRect(-3,0,8,14);ctx.fillStyle=skin;ctx.fillRect(-3,13,7,10);ctx.restore();
     }else{
-      var sw=Math.sin(time*2.2+fr.m)*2;ctx.fillStyle=fr.top;ctx.fillRect(sx+27,top+37+sw*.4,8,16);
+      var sw=(letter&&letter.walking)?Math.sin(letter.phase*2.2)*3:Math.sin(time*2.2+fr.m)*2;ctx.fillStyle=fr.top;ctx.fillRect(sx+27,top+37+sw*.4,8,16);
       ctx.fillStyle=skin;ctx.fillRect(sx+28,top+52+sw*.4,6,6);
     }
     // 头发后层（发型区分）
@@ -1887,7 +1958,7 @@ function drawRoadsideFriends(px,gy,onlyFr,forceSx,cheerScale,cardMode){
     if(fr.detail==='pinkPuffer'){ctx.fillStyle=fr.hairC;ctx.fillRect(sx+8,top+9,20,7);ctx.fillRect(sx+4,top+20,5,26);ctx.fillRect(sx+27,top+20,5,26);}
     if(fr.glasses){ctx.strokeStyle=(fr.detail==='gradGlasses'||fr.detail==='mapleLeaf')?'#c9d2dc':'#3a3a42';ctx.lineWidth=1.8;ctx.strokeRect(sx+10,top+17,9,10);ctx.strokeRect(sx+20,top+17,9,10);ctx.beginPath();ctx.moveTo(sx+19,top+20);ctx.lineTo(sx+20,top+20);ctx.stroke();}
     // 打招呼气泡（语句轮换，不全是 hi）；终点欢呼时不逐个冒气泡，避免糊成一团
-    var bubbleTxt=(g>0&&!cheer)?fr.msg:null;
+    var bubbleTxt=(g>0&&!cheer&&!letter)?fr.msg:null;
     if(!cheer&&!cardMode&&(fr.detail==='aprilFriend'||fr.detail==='sunwoo')){
       /* 她停在金善旴旁后两人轮换对话；主角路过时他原台词和主角回复保留 */
       var _af=ROADSIDE_FRIENDS.filter(function(x){return x.detail==='aprilFriend';})[0];
@@ -2114,7 +2185,7 @@ function drawGirl(x,ground,airborne){
   var feet=ground-py-bob;           // 脚底 y
   var top=feet-84;                  // 头顶 y（总高约84）
   // 影子
-  ctx.fillStyle='rgba(0,0,0,.4)';
+  ctx.fillStyle=letterStageDrawing?'rgba(0,0,0,.20)':'rgba(0,0,0,.4)';
   var sh=Math.max(.35,1-py/320);
   ctx.beginPath();ctx.ellipse(x+18,ground+10,24*sh,6*sh,0,0,Math.PI*2);ctx.fill();
   if(inv>0 && Math.floor(time*7)%2===0)ctx.globalAlpha=.35;
@@ -5778,7 +5849,7 @@ function drawFinishCrowd(gy){
         if(!fr)return;
         var v=(inp.value||'').trim().slice(0,14);
         fr[cfg[1]]=v||fr[cfg[2]];
-        saveFriendLines();if(fr.customId)persistCustom();
+        saveFriendLines(fr);if(fr.customId)persistCustom();
         lineEditors.forEach(function(it){
           if(it.fr!==fr)return;
           it.msgInp.value=fr.msg;it.replyInp.value=fr.reply;
@@ -5786,6 +5857,8 @@ function drawFinishCrowd(gy){
         });
         if(entry.subEl)entry.subEl.textContent=(fr.customId?fr.m+'月 · ':'')+'“'+fr.msg+'”';
         repaintFriendCard(fr);
+        var st=document.getElementById('charProfileStatus');
+        if(st)st.textContent='台词已更新 ♡';
       }
       inp.addEventListener('input',applyLine);
       inp.addEventListener('change',applyLine);
@@ -5817,7 +5890,7 @@ function drawFinishCrowd(gy){
           entry.meta=fr.m+'月 · 自定义人物';
           document.getElementById('charProfileMeta').textContent=entry.meta;
         }
-        saveFriendLines();if(fr.customId)persistCustom();
+        saveFriendLines(fr);if(fr.customId)persistCustom();
         lineEditors.forEach(function(it){
           if(it.fr!==fr)return;
           it.msgInp.value=fr.msg;it.replyInp.value=fr.reply;
@@ -5871,7 +5944,7 @@ function drawFinishCrowd(gy){
       var mainCtx=ctx;ctx=g;
       try{draw();}finally{ctx=mainCtx;
         month=keep.month;stage=keep.stage;state=keep.state;dist=keep.dist;ROADSIDE_FRIENDS=keep.friends;
-        py=keep.py;runPhase=keep.runPhase;inv=keep.inv;greetAmt=keep.greet;wobble67=keep.wob;}
+        py=keep.py;runPhase=keep.runPhase;inv=keep.inv;greetAmt=keep.greet;wobble67=keep.wob;letterStageDrawing=false;}
     }
     if(entry){entry.paint=paint;
       entry.repaint=function(){painted=false;paint();};
@@ -5917,11 +5990,11 @@ function drawFinishCrowd(gy){
         var msgInp=lineRow('她说',fr.msg,function(v,commit){
           fr.msg=v.trim()?v.trim().slice(0,14):fr.msg0;
           if(subEl)subEl.textContent=(fr.customId?fr.m+'月 · ':'')+'“'+fr.msg+'”';
-          saveFriendLines();if(fr.customId)persistCustom();repaintFriendCard(fr);return fr.msg;
+          saveFriendLines(fr);if(fr.customId)persistCustom();repaintFriendCard(fr);return fr.msg;
         });
         var replyInp=lineRow('你回',fr.reply,function(v,commit){
           fr.reply=v.trim()?v.trim().slice(0,14):fr.reply0;
-          saveFriendLines();if(fr.customId)persistCustom();return fr.reply;
+          saveFriendLines(fr);if(fr.customId)persistCustom();return fr.reply;
         });
         lineEditors.push({fr:fr,msgInp:msgInp,replyInp:replyInp,getSub:function(){return subEl;}});
         var del=document.createElement('button');del.type='button';del.className='char-del';del.textContent='删掉这个小人';
@@ -6122,6 +6195,23 @@ function drawFinishCrowd(gy){
     applySavedLine(fr,savedLineFor(loadFriendLines(),fr));
     return fr;
   }
+  /* 异步加载完要重建人物库时，她若正在输入台词，等她离开输入框再重建，不冲掉正在改的字 */
+  function rebuildPanelWhenIdle(){
+    function typing(){
+      var ae=document.activeElement;
+      return panel.classList.contains('open')&&ae&&panel.contains(ae)&&
+        /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+    }
+    if(!typing()){built=false;if(panel.classList.contains('open'))build();return;}
+    var once=function(){
+      setTimeout(function(){
+        if(typing())return; /* 还在另一个框里打字，继续等 */
+        panel.removeEventListener('focusout',once);
+        built=false;if(panel.classList.contains('open'))build();
+      },0);
+    };
+    panel.addEventListener('focusout',once);
+  }
   function loadCustom(){
     charDb(function(d){if(!d)return;
       try{
@@ -6136,8 +6226,7 @@ function drawFinishCrowd(gy){
             ROADSIDE_FRIENDS.push(makeCustomFriend(rec));
           });
           if(dup)persistCustom(); /* 存过的重复人物清掉，只留一个 */
-          built=false;
-          if(panel.classList.contains('open'))build(); /* 异步读完时面板已开着，马上补上自定义人物 */
+          rebuildPanelWhenIdle(); /* 异步读完时面板已开着，马上补上自定义人物（正在打字则等一下） */
         };
       }catch(e){}
     });
@@ -6432,6 +6521,24 @@ function drawFinishCrowd(gy){
       },260);
     });
   }
+  /* IndexedDB 里找回的台词比当前新时，人物库输入框/气泡跟着换成找回的那句（正在打字的框不动） */
+  window.__friendLinesRefreshed=function(){
+    lineEditors.forEach(function(it){
+      if(document.activeElement!==it.msgInp)it.msgInp.value=it.fr.msg;
+      if(document.activeElement!==it.replyInp)it.replyInp.value=it.fr.reply;
+      var sEl=it.getSub();if(sEl)sEl.textContent=(it.fr.customId?it.fr.m+'月 · ':'')+'“'+it.fr.msg+'”';
+      if(it.entry&&it.entry.subEl)it.entry.subEl.textContent=(it.fr.customId?it.fr.m+'月 · ':'')+'“'+it.fr.msg+'”';
+      repaintFriendCard(it.fr);
+    });
+    var fr=currentProfile&&currentProfile.fr;
+    if(fr){
+      [['charProfileMsg',fr.msg],['charProfileReply',fr.reply],
+       ['charProfileMsg2',fr.msg2||''],['charProfileReply2',fr.reply2||'']].forEach(function(cfg){
+        var el=document.getElementById(cfg[0]);
+        if(el&&document.activeElement!==el)el.value=cfg[1];
+      });
+    }
+  };
   /* ---- 宝妈之宝：点卡片换陪跑娃娃，选中高亮+徽章；上传娃娃先预览调整再换上 ---- */
   var dollNoteTxt=null,dollAutoBtn=null;
   function compKey(){return companion.kind==='custom'?'custom:'+companion.id:'dog:'+companion.variant;}
@@ -6570,10 +6677,7 @@ function drawFinishCrowd(gy){
       built=false;build(); /* 回到宝妈之宝区，新娃娃已选中陪跑，滚动位置保留 */
     });
   })();
-  onDollsLoaded=function(){
-    built=false;
-    if(panel.classList.contains('open'))build();
-  };
+  onDollsLoaded=function(){rebuildPanelWhenIdle();};
   loadCustom();
   /* 选照片时若被系统杀掉重载：回到人物库添加/候选，不回主界面 */
   (function restoreAddIntent(){
@@ -7134,87 +7238,6 @@ syncHUD();
   panel.addEventListener('click',function(e){e.stopPropagation();});
   restore(); /* 缩略图等打开图片面板时再渲染，首屏不白解码 */
 })();
-/* ---- 信件页底部小人条：她和朋友们在地面线上走来走去、轮换聊天 ----
-   复用人物库同一套绘制（drawGirl/drawRoadsideFriends/drawCompanion），
-   ROADSIDE_FRIENDS 已过滤删掉的朋友、含自定义人物，所以删/加都会跟着变。
-   只在通关页打开且小人条滚进视野时以约30fps绘制，不挡输入/发送/再跑一次。 */
-(function(){
-  var cv=document.getElementById('letterWalk');
-  var fs=document.getElementById('finalScreen');
-  if(!cv||!fs)return;
-  var g=cv.getContext('2d');
-  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var inView=false,raf=0,lastDraw=0,t0=performance.now();
-  function pool(){
-    var pri=['sunwoo','aprilFriend','sister'],out=[],seen=[];
-    pri.forEach(function(d){
-      ROADSIDE_FRIENDS.forEach(function(fr){if(fr.detail===d&&seen.indexOf(fr)<0){seen.push(fr);out.push(fr);}});
-    });
-    ROADSIDE_FRIENDS.forEach(function(fr){if(seen.indexOf(fr)<0){seen.push(fr);out.push(fr);}});
-    return out;
-  }
-  function bubble(cx,topY,txt,W){
-    g.font='700 11px sans-serif';
-    var tw=Math.min(W-8,Math.max(44,g.measureText(txt).width+20));
-    var bx=Math.max(4,Math.min(W-tw-4,cx-tw/2)),by=Math.max(3,topY-27);
-    g.fillStyle='rgba(255,255,255,.95)';g.strokeStyle='rgba(20,20,40,.35)';g.lineWidth=1.4;
-    g.beginPath();if(g.roundRect)g.roundRect(bx,by,tw,21,8);else g.rect(bx,by,tw,21);g.fill();g.stroke();
-    g.beginPath();g.moveTo(cx-4,by+20);g.lineTo(cx+4,by+20);g.lineTo(cx,by+26);g.closePath();g.fill();
-    g.fillStyle='#2b2f3a';g.textAlign='center';g.textBaseline='middle';
-    g.fillText(txt,bx+tw/2,by+11);
-  }
-  function drawStrip(now){
-    var W=cv.clientWidth,H=cv.clientHeight;
-    if(W<40||H<40)return;
-    var dpr=Math.min(2,window.devicePixelRatio||1);
-    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-    var t=reduced?2.2:(now-t0)/1000;
-    var rot=Math.floor(t/14),friends=pool(),trio=[];
-    for(var i=0;i<Math.min(3,friends.length);i++)trio.push(friends[(rot*3+i)%friends.length]);
-    var feet=H-14;
-    g.setTransform(dpr,0,0,dpr,0,0);
-    g.clearRect(0,0,W,H);
-    /* 地面：和跑酷同一条金色地面线 + 深色地面带，几颗小星点缀 */
-    g.fillStyle='rgba(255,243,214,.5)';
-    [[.08,16],[.3,9],[.55,20],[.78,11],[.93,24]].forEach(function(s){g.fillRect(W*s[0],s[1],2.4,2.4);});
-    g.fillStyle='#141233';g.fillRect(0,feet+2,W,H-feet-2);
-    g.fillStyle='#ffd166';g.fillRect(0,feet,W,2.4);
-    g.fillStyle='rgba(255,122,184,.55)';g.fillRect(0,feet+2.4,W,1.4);
-    var slots=[.17,.40,.62,.84],amp=Math.min(24,W*.045),xs=[];
-    for(var s=0;s<4;s++)xs.push(W*slots[s]+Math.sin(t*(.38+s*.07)+s*2.1)*amp);
-    var keep={ctx:ctx,month:month,stage:stage,state:state,py:py,runPhase:runPhase,inv:inv,time:time,greet:greetAmt,wob:wobble67,ovr:dogOutfitOverride};
-    ctx=g;month=12;stage=(rot%2?'seoulDec':'snowDec');state='finish';py=0;inv=0;greetAmt=0;wobble67=0;
-    runPhase=t*6.4;time=t*.6;
-    dogOutfitOverride=['deerDec','birthday','octoApr'][rot%3]; /* 小麋鹿/布丁狗/章鱼嘘轮换陪着；选了自定义娃娃则画娃娃 */
-    try{
-      drawCompanion(xs[0]-46,feet,false,.5,0);
-      trio.forEach(function(fr,i){drawRoadsideFriends(0,feet,fr,xs[i+1]-16,.74);});
-      g.save();g.translate(xs[0],feet);g.scale(.84,.84);g.translate(-xs[0],-feet);
-      drawGirl(xs[0]-18,feet,false);
-      g.restore();
-    }catch(e){}
-    ctx=keep.ctx;month=keep.month;stage=keep.stage;state=keep.state;py=keep.py;
-    runPhase=keep.runPhase;inv=keep.inv;time=keep.time;greetAmt=keep.greet;wobble67=keep.wob;dogOutfitOverride=keep.ovr;
-    /* 聊天轮换：朋友说一句 -> 她回一句 -> 停一拍，换下一位 */
-    if(trio.length){
-      var cyc=t%3.6,who=Math.floor(t/3.6)%trio.length,fr=trio[who];
-      if(cyc<1.55)bubble(xs[who+1],feet-62,fr.msg||'贴贴 ♡',W);
-      else if(cyc<3.1)bubble(xs[0],feet-72,fr.reply||'贴贴呀 ♡',W);
-    }
-  }
-  function loop(now){
-    raf=0;
-    if(document.hidden||fs.classList.contains('hidden')||!inView)return;
-    if(now-lastDraw>=33){lastDraw=now;drawStrip(now);}
-    if(!reduced)raf=requestAnimationFrame(loop);
-  }
-  function kick(){if(!raf&&inView&&!fs.classList.contains('hidden'))raf=requestAnimationFrame(loop);}
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){inView=es[0].isIntersecting;kick();},{threshold:.05}).observe(cv);
-  }else inView=true;
-  new MutationObserver(kick).observe(fs,{attributes:true,attributeFilter:['class']});
-  window.addEventListener('resize',kick);
-})();
 predecodeMonth(1); /* 打开只解码一月照片，其余月份跑到附近再加载，防闪退 */
 resize();frame(performance.now()); /* 首帧同步画出开始页场景，不等 rAF */
 requestAnimationFrame(loop);
@@ -7225,6 +7248,254 @@ setInterval(function(){
   var n=performance.now();
   if(n-_lastFrameAt>180)frame(n);
 },120);
+/* ---- 信纸下面：像素小人们自己走来走去、遇到了停下来聊天（信纸样式不动；点小人会打招呼） ---- */
+(function(){
+  var stageEl=document.getElementById('letterStage');if(!stageEl)return;
+  var g=stageEl.getContext('2d');if(!g)return;
+  var finalEl=document.getElementById('finalScreen');
+  var reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var agents=[],built=false,raf=0,lastT=0,visible=false,onScreen=false,chat=null,chatTimer=1.1,lastPair='',localT=0,CW=360,CH=158,lastGeneric=-1;
+  var GENERIC=[
+    ['跑完啦 (´▽`)','辛苦啦 ♡'],['新年快乐 ♡','明年会更好'],['2027 见','好呀好呀'],
+    ['贴贴 (づ￣ ³￣)づ','贴贴 ♡'],['今年也辛苦啦','谢谢你陪我'],['照片好多呀','慢慢看 ♡'],
+    ['这一年好快呀','明年见 ♡'],['写信呢？','陪你写 ♡']
+  ];
+  function pickTarget(a){
+    var m=34;a.target=m+Math.random()*Math.max(40,CW-m*2);a.dir=a.target>=a.x?1:-1;
+  }
+  function buildAgents(){
+    built=true;agents=[];
+    var prefer=['sister','aprilFriend','sunwoo','pinkPuffer','ruffle','catEarCap'],friends=[];
+    prefer.forEach(function(d){
+      var f=ROADSIDE_FRIENDS.filter(function(x){return x.detail===d;})[0];
+      if(f&&friends.indexOf(f)<0)friends.push(f);
+    });
+    ROADSIDE_FRIENDS.forEach(function(f){if(friends.length<4&&friends.indexOf(f)<0)friends.push(f);});
+    friends=friends.slice(0,4);
+    var defs=[{kind:'girl'}];
+    friends.forEach(function(f,i){defs.push({kind:'friend',fr:f});if(i===1)defs.push({kind:'dog'});});
+    if(defs.length<3)defs.push({kind:'dog'});
+    defs.forEach(function(d,i){
+      var a={kind:d.kind,fr:d.fr||null,lane:i%2?0:1, /* 前后两排错开走，有远近不挤成一团 */
+        x:40+(CW-80)*(defs.length===1?.5:i/(defs.length-1)),
+        dir:i%2?-1:1,speed:17+Math.random()*15,phase:Math.random()*6.28,
+        mode:'walk',wait:0,target:0,bubble:'',bubbleT:0,bubbleDur:1,hop:0,wave:0,_gy:0,_h:60,_hopY:0};
+      agents.push(a);pickTarget(a);
+      if(i%3===2){a.mode='pause';a.wait=.7+Math.random()*1.5;} /* 不是所有人同时起步 */
+    });
+    if(reduced&&agents[0])say(agents[0],'2027 见 ♡',9999);
+  }
+  function say(a,txt,dur){a.bubble=txt;a.bubbleT=dur;a.bubbleDur=dur;}
+  function linesFor(a,b){
+    var da=a.fr&&a.fr.detail,db=b.fr&&b.fr.detail;
+    /* 用人物库里当前台词（她改过的立刻生效），不写死默认句 */
+    function edited(fr){return fr&&(fr.msg!==fr.msg0||fr.reply!==fr.reply0);}
+    if((da==='aprilFriend'&&db==='sunwoo')||(da==='sunwoo'&&db==='aprilFriend')){
+      var ap=da==='aprilFriend'?a.fr:b.fr,sn=da==='sunwoo'?a.fr:b.fr;
+      return da==='aprilFriend'?[ap.msg2||ap.msg,sn.msg]:[sn.msg,ap.reply2||ap.reply];
+    }
+    if(a.kind==='dog'||b.kind==='dog')return a.kind==='dog'?['♡','乖乖 ♡']:['贴贴 ♡','♡'];
+    /* 改过台词的朋友优先说自己的话，不被随机通用句盖掉 */
+    if(a.kind==='friend'&&b.kind==='girl'&&(edited(a.fr)||Math.random()<.65))return [a.fr.msg,a.fr.reply];
+    if(a.kind==='friend'&&b.kind==='friend'&&(edited(a.fr)||edited(b.fr)||Math.random()<.4))return [a.fr.msg,b.fr.reply];
+    var i;do{i=Math.floor(Math.random()*GENERIC.length);}while(GENERIC.length>1&&i===lastGeneric);
+    lastGeneric=i;return GENERIC[i];
+  }
+  function startChat(a,b){
+    if(a.kind==='girl'&&b.kind==='friend'){var t=a;a=b;b=t;} /* 朋友先开口，她再回 */
+    chat={a:a,b:b,step:0,t:2.15,lines:linesFor(a,b)};
+    lastPair=agents.indexOf(a)+'-'+agents.indexOf(b);
+    a.mode='chat';b.mode='chat';
+    a.dir=b.x>=a.x?1:-1;b.dir=a.x>=b.x?1:-1; /* 面对面 */
+    say(a,chat.lines[0],2.15);a.wave=2.15;a.hop=.45;
+  }
+  function tryChat(){
+    var cands=[];
+    for(var i=0;i<agents.length;i++)for(var j=i+1;j<agents.length;j++){
+      var d=Math.abs(agents[i].x-agents[j].x);
+      if(d>=30&&d<=145)cands.push({a:agents[i],b:agents[j],score:d+(agents[i].lane===agents[j].lane?0:42),key:i+'-'+j});
+    }
+    if(!cands.length)return false;
+    cands.sort(function(p,q){return p.score-q.score;});
+    var pick=cands.filter(function(c){return c.key!==lastPair;})[0]||cands[0];
+    startChat(pick.a,pick.b);return true;
+  }
+  function update(dt){
+    localT+=dt;
+    agents.forEach(function(a){
+      if(a.hop>0)a.hop-=dt;
+      if(a.wave>0)a.wave-=dt;
+      if(a.bubbleT>0)a.bubbleT-=dt;
+    });
+    if(chat){
+      chat.t-=dt;
+      if(chat.t<=0){
+        if(chat.step===0){
+          chat.step=1;chat.t=2.15;
+          say(chat.b,chat.lines[1],2.15);chat.b.wave=2.15;chat.b.hop=.45;
+        }else{
+          var a=chat.a,b=chat.b;chat=null;chatTimer=2.8+Math.random()*3;
+          [a,b].forEach(function(p){
+            p.bubbleT=0;
+            if(Math.random()<.4){p.mode='pause';p.wait=.8+Math.random()*1.8;}
+            else{p.mode='walk';pickTarget(p);}
+          });
+        }
+      }
+    }
+    agents.forEach(function(a){
+      if(chat&&(a===chat.a||a===chat.b))return;
+      if(a.mode==='pause'){
+        a.wait-=dt;
+        if(a.wait<=0){a.mode='walk';pickTarget(a);}
+        return;
+      }
+      a.mode='walk';
+      var dx=a.target-a.x;a.dir=dx>=0?1:-1;a.phase+=dt*6.5;
+      var step=a.speed*dt;
+      if(Math.abs(dx)<=step){
+        a.x=a.target;
+        if(Math.random()<.45){a.mode='pause';a.wait=.8+Math.random()*2.2;}
+        else pickTarget(a);
+      }else a.x+=a.dir*step;
+    });
+    for(var i=0;i<agents.length;i++)for(var j=i+1;j<agents.length;j++){
+      var a=agents[i],b=agents[j];
+      if(chat&&((a===chat.a&&b===chat.b)||(a===chat.b&&b===chat.a)))continue;
+      var dx=b.x-a.x,adx=Math.abs(dx);
+      if(adx<27){
+        var push=(27-adx)/2*(dx>=0?1:-1);
+        a.x=Math.max(28,Math.min(CW-28,a.x-push));
+        b.x=Math.max(28,Math.min(CW-28,b.x+push));
+      }
+    }
+    if(!chat){chatTimer-=dt;if(chatTimer<=0&&!tryChat())chatTimer=.6;}
+  }
+  function resizeStage(){
+    var w=stageEl.clientWidth;if(w<40)return false;
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    CW=w;CH=stageEl.clientHeight||158;
+    var bw=Math.round(CW*dpr),bh=Math.round(CH*dpr);
+    if(stageEl.width!==bw||stageEl.height!==bh){stageEl.width=bw;stageEl.height=bh;}
+    g.setTransform(dpr,0,0,dpr,0,0);
+    agents.forEach(function(a){
+      a.x=Math.max(28,Math.min(CW-28,a.x));
+      a.target=Math.max(28,Math.min(CW-28,a.target||a.x));
+    });
+    return true;
+  }
+  function drawBubble(a){
+    if(a.bubbleT<=0||!a.bubble)return;
+    var age=a.bubbleDur-a.bubbleT;
+    var alpha=reduced?1:Math.max(0,Math.min(1,age*6,a.bubbleT*4));
+    if(alpha<=0)return;
+    g.save();g.globalAlpha=alpha;
+    g.font='700 11px "PingFang SC","Microsoft YaHei",sans-serif';
+    var tw=Math.max(44,Math.min(CW-12,g.measureText(a.bubble).width+20)),th=22;
+    var bx=Math.max(6,Math.min(CW-tw-6,a.x-tw/2));
+    var by=Math.max(4,a._gy-a._h-a._hopY-34+Math.sin(localT*3+a.phase)*1.2);
+    g.fillStyle='rgba(255,255,255,.95)';g.strokeStyle='rgba(20,20,40,.32)';g.lineWidth=1.3;
+    g.beginPath();if(g.roundRect)g.roundRect(bx,by,tw,th,8);else g.rect(bx,by,tw,th);g.fill();g.stroke();
+    var tx=Math.max(bx+10,Math.min(bx+tw-10,a.x));
+    g.beginPath();g.moveTo(tx-4,by+th-1);g.lineTo(tx+4,by+th-1);g.lineTo(a.x,by+th+6);g.closePath();g.fill();
+    g.fillStyle='#2b2f3a';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(a.bubble,bx+tw/2,by+th/2+.5);
+    g.restore();
+  }
+  function drawStage(){
+    if(!resizeStage())return;
+    if(!built)buildAgents();
+    g.clearRect(0,0,CW,CH);
+    /* 地面：两排各一条细虚线 + 几颗小星点，不加框 */
+    [[CH-39,.10],[CH-13,.18]].forEach(function(row){
+      g.fillStyle='rgba(238,232,214,'+row[1]+')';
+      for(var x=14;x<CW-20;x+=18)g.fillRect(x,row[0],9,1);
+    });
+    for(var i=0;i<10;i++){
+      var sx=(i*.097+.03)*CW,sy=10+(i*29)%34;
+      g.globalAlpha=reduced?.35:.22+.2*Math.abs(Math.sin(localT*1.4+i*1.7));
+      g.fillStyle=i%3?'#f2ecd9':'#ffb3d1';g.fillRect(sx,sy,2,2);
+    }
+    g.globalAlpha=1;
+    var keep={ctx:ctx,month:month,stage:stage,state:state,py:py,runPhase:runPhase,inv:inv,greet:greetAmt,wob:wobble67};
+    ctx=g;month=12;stage='snowDec';py=0;inv=0;greetAmt=0;wobble67=0;letterStageDrawing=true;
+    try{
+      agents.slice().sort(function(p,q){return p.lane-q.lane;}).forEach(function(a){
+        var gy=a.lane?CH-22:CH-48,sc=a.lane?.84:.66;
+        var hopY=a.hop>0?Math.sin(Math.max(0,(.45-a.hop)/.45)*Math.PI)*9:0;
+        a._gy=gy;a._hopY=hopY;runPhase=a.phase;py=hopY;
+        g.save();
+        if(a.kind==='girl'){
+          a._h=84*sc;
+          g.translate(a.x,gy);g.scale(a.dir*sc,sc);g.translate(-a.x,-gy);
+          drawGirl(a.x-19,gy,hopY>2);
+        }else if(a.kind==='dog'){
+          var ds=a.lane?.78:.60;a._h=63*ds;
+          if(a.dir<0){g.translate(a.x*2,0);g.scale(-1,1);}
+          drawCompanion(a.x-41*ds,gy,hopY>2,ds,hopY);
+        }else{
+          a._h=84*sc*(a.fr.detail==='sister'?.88:1);
+          if(a.dir<0){g.translate(a.x*2,0);g.scale(-1,1);}
+          drawRoadsideFriends(0,gy-hopY,a.fr,a.x-16,sc,true,
+            {walking:a.mode==='walk',phase:a.phase,wave:a.wave>0});
+        }
+        g.restore();
+      });
+      agents.forEach(drawBubble);
+    }catch(e){
+      console.error(e);visible=false; /* 出错就停下这个小舞台，绝不拖垮主游戏画布 */
+    }finally{
+      ctx=keep.ctx;month=keep.month;stage=keep.stage;state=keep.state;
+      py=keep.py;runPhase=keep.runPhase;inv=keep.inv;greetAmt=keep.greet;wobble67=keep.wob;
+    }
+  }
+  function tick(now){
+    raf=0;
+    if(!visible||!onScreen||document.hidden)return;
+    var dt=Math.min(.05,Math.max(0,(now-lastT)/1000));lastT=now;
+    update(dt);drawStage();
+    if(visible&&onScreen)raf=requestAnimationFrame(tick);
+  }
+  function kick(){
+    if(!visible||!onScreen)return;
+    if(reduced){drawStage();return;}
+    if(!raf){lastT=performance.now();raf=requestAnimationFrame(tick);}
+  }
+  stageEl.addEventListener('click',function(e){
+    if(!built)return;
+    var r=stageEl.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;
+    agents.forEach(function(a){
+      if(my<a._gy-a._h-16||my>a._gy+14)return;
+      var d=Math.abs(a.x-mx);if(d<bd){bd=d;best=a;}
+    });
+    if(!best||bd>42)return;
+    if(reduced){
+      agents.forEach(function(a){a.bubbleT=0;});
+      say(best,best.kind==='dog'?'♡':(best.fr?best.fr.msg:'贴贴 ♡'),9999);
+      drawStage();return;
+    }
+    best.hop=.45;best.wave=1.8;
+    if(chat&&(best===chat.a||best===chat.b))return;
+    if(chat){say(best,best.kind==='dog'?'♡':(best.fr?best.fr.msg:'贴贴 ♡'),1.8);return;}
+    var other=null,od=1e9;
+    agents.forEach(function(a){if(a!==best){var d=Math.abs(a.x-best.x);if(d<od){od=d;other=a;}}});
+    if(other)startChat(best,other);
+  });
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(es){
+      onScreen=es.some(function(en){return en.isIntersecting;});kick();
+    },{threshold:.12}).observe(stageEl);
+  }else onScreen=true;
+  function syncVisible(){
+    visible=!finalEl.classList.contains('hidden');
+    if(visible)chatTimer=Math.min(chatTimer,1.1);
+    kick();
+  }
+  new MutationObserver(syncVisible).observe(finalEl,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',kick);
+  window.addEventListener('resize',function(){if(visible&&onScreen)drawStage();});
+  syncVisible();
+})();
 })();
 </script>
 
