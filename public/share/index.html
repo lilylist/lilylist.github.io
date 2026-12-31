@@ -248,7 +248,7 @@
   .fineprint{font-size:12px;color:var(--dim);line-height:1.7;margin:12px 0 0}
   body.game-on{height:100dvh;overflow:hidden}
   /* ---------- game ---------- */
-  #game{position:fixed;inset:0;z-index:10;display:none;background:#07071a;touch-action:none;user-select:none;-webkit-user-select:none}
+  #game{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,460px);height:min(100vh,860px);height:min(100dvh,860px);z-index:10;display:none;background:#07071a;overflow:hidden;box-shadow:0 0 0 1px rgba(120,140,255,.25),0 30px 80px rgba(0,0,0,.65),0 0 90px rgba(0,229,255,.10);touch-action:none;user-select:none;-webkit-user-select:none} /* 游戏框与个人版 .phone 一模一样,背景月份坐标才对得上 */
   #game.on{display:block}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
   #backBtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:3;width:44px;height:44px;border-radius:50%;
@@ -485,9 +485,13 @@
 
   /* ---------- home: My 2026 main screen, settings behind the gear ---------- */
   body.home-on #setup{display:none!important}
-  #home{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);
-    width:min(100%,580px);z-index:6;display:none;overflow:hidden;
-    border-left:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.07);
+  /* 主界面组件位置/尺寸与个人版(2026-runner 新版18)一模一样:
+     手机框 .phone + 开始页 .overlay 居中组(标题/速度/提示/播放键),
+     左下麦克风=个人版图片入口位,右下齿轮同尺寸镜像;只保留分享版内容与功能 */
+  #home{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:min(100vw,460px);height:min(100vh,860px);height:min(100dvh,860px);
+    z-index:6;display:none;overflow:hidden;container-type:size;
+    box-shadow:0 0 0 1px rgba(120,140,255,.25),0 30px 80px rgba(0,0,0,.65),0 0 90px rgba(0,229,255,.10);
     background:linear-gradient(180deg,#261340 0%,#1c0e33 52%,#140a28 100%)}
   body.home-on #home{display:block}
   body.game-on #home{display:none}
@@ -521,44 +525,50 @@
   .home-moon::before,.home-moon::after{content:"";position:absolute;border-radius:50%;background:rgba(160,138,88,.4)}
   .home-moon::before{width:11px;height:11px;left:13px;top:20px}
   .home-moon::after{width:7px;height:7px;left:31px;top:11px}
-  .home-one{position:absolute;top:13%;left:57%;width:15px;height:15px;pointer-events:none;
-    background:rgba(150,116,196,.34);
-    box-shadow:-15px 15px 0 rgba(150,116,196,.34),0 15px 0 rgba(150,116,196,.34),
-      0 30px 0 rgba(150,116,196,.34),0 45px 0 rgba(150,116,196,.34),
-      -15px 60px 0 rgba(150,116,196,.34),0 60px 0 rgba(150,116,196,.34),
-      15px 60px 0 rgba(150,116,196,.34)}
-  .home-inner{position:relative;z-index:2;max-width:560px;height:100%;height:100dvh;margin:0 auto;
-    padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(14px + var(--bottom));
-    display:flex;flex-direction:column;align-items:center}
-  #homeTitle{display:block;width:min(80vw,360px);height:auto;margin-top:clamp(56px,12.5dvh,118px);
-    image-rendering:pixelated;cursor:pointer;touch-action:none}
-  .home-speed{display:flex;align-items:center;gap:10px;width:min(90vw,430px);margin-top:clamp(14px,3dvh,26px);
-    font-size:13px;color:var(--ink);letter-spacing:.14em;white-space:nowrap;
-    text-shadow:0 1px 8px rgba(16,10,44,.55)}
-  .home-speed .home-speed-val{font-family:"Press Start 2P",monospace;font-size:11px;color:#37e6f5;letter-spacing:0;min-width:42px}
-  .home-speed input[type=range]{flex:1;min-width:0}
-  .home-hint{margin-top:12px;font-size:13.5px;letter-spacing:.18em;color:rgba(244,242,255,.95);
-    text-shadow:0 1px 8px rgba(16,10,44,.55)}
-  #homePlay{position:relative;z-index:3;margin-top:clamp(12px,2.6dvh,22px);width:min(68vw,330px);height:86px;
-    border:none;border-radius:18px;background:linear-gradient(180deg,#fff7fa,#ffe4f0);
-    box-shadow:0 16px 38px rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center}
-  #homePlay:active{transform:scale(.985)}
+  /* 背景大像素月份数字:与个人版 drawMonthNumber 同公式(cell/落点/配色/下划线);
+     主界面是一月 [.86,.10] #f2a7c3,cell=max(16,min(26,W*.052)),
+     x0=18+.86*(W-3cell-36),y0=72+.10*((H-118-5cell-34)-72) */
+  .home-one{--cell:clamp(16px,5.2vw,26px);--cell:clamp(16px,5.2cqw,26px);
+    position:absolute;pointer-events:none;width:calc(var(--cell)*3);height:auto;
+    left:calc(86% - var(--cell)*2.58 - 13px);
+    top:calc(49.6px + 10% - var(--cell)*.5)}
+  .home-inner{position:relative;z-index:2;height:100%;margin:0 auto;text-align:center;
+    padding:clamp(16px,4vh,32px) clamp(16px,6vw,32px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center}
+  #homeTitle{position:relative;z-index:3;display:block;width:min(334px,100%);max-width:100%;height:auto;flex:0 0 auto;
+    image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+  .home-speed{position:relative;z-index:3;display:flex;align-items:center;gap:10px;margin-top:28px;
+    width:min(320px,86vw);flex:0 0 auto;font-size:12px;letter-spacing:.18em;color:#c7cde4;white-space:nowrap;
+    text-shadow:0 1px 8px rgba(2,3,12,.9),0 0 3px rgba(2,3,12,.9)}
+  .home-speed .home-speed-val{min-width:40px;white-space:nowrap;text-align:left;color:#00e5ff;
+    letter-spacing:.04em;text-shadow:0 0 10px rgba(0,229,255,.55)}
+  .home-speed input[type=range]{flex:1;min-width:0;min-height:20px;height:20px}
+  .home-hint{position:relative;z-index:3;margin-top:18px;font-size:12px;letter-spacing:.18em;color:#d5dcf2;
+    text-shadow:0 1px 8px rgba(2,3,12,.92),0 0 3px rgba(2,3,12,.92)}
+  #homePlay{position:relative;z-index:3;margin-top:36px;width:208px;height:66px;min-height:66px;flex:0 0 auto;
+    padding:0;border:0;border-radius:0;color:#3a2440;
+    clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px),0 6px,3px 6px,3px 3px,6px 3px);
+    background:linear-gradient(180deg,#fffaf0 0%,#ffeef5 58%,#ffd9e8 100%);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),inset 0 -6px 0 rgba(244,164,199,.55),inset 0 3px 0 rgba(255,255,255,.95),inset 0 -9px 0 rgba(155,140,242,.35);
+    transition:transform .08s ease}
+  #homePlay svg{display:block;width:100%;height:100%;pointer-events:none}
+  #homePlay:active{transform:translateY(3px)}
+  #homePlay:focus-visible{outline:3px solid #a5f3fc;outline-offset:5px}
   .home-viewer{display:none;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
   body.viewer .home-viewer{display:flex}
   .home-viewer .btn{min-height:42px;background:rgba(20,12,44,.55)}
-  .home-scene{position:relative;flex:1;width:100%;min-height:168px;pointer-events:none}
-  .home-scene-art{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(80vw,372px);height:auto}
-  #homeRunner{position:absolute;left:19%;bottom:28px;width:56px;height:75px;image-rendering:pixelated}
-  .home-door{position:absolute;right:3%;bottom:28px;width:62px;height:132px;
-    border:3px solid rgba(47,227,242,.75);border-bottom:none;border-radius:4px 4px 0 0;
-    box-shadow:0 0 18px rgba(47,227,242,.28),inset 0 0 18px rgba(47,227,242,.12)}
-  .home-ground{position:absolute;left:-20px;right:-20px;bottom:27px;border-top:2px dashed rgba(255,255,255,.28)}
-  .home-side{position:absolute;left:12px;bottom:calc(24px + var(--bottom));z-index:4;
+  .home-scene{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .home-scene-art{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:min(80vw,372px);height:auto} /* 脚底=个人版地面线 H-118 */
+  #homeRunner{position:absolute;left:19%;bottom:118px;width:56px;height:75px;image-rendering:pixelated}
+  .home-ground{position:absolute;left:-20px;right:-20px;bottom:117px;border-top:2px dashed rgba(255,255,255,.28)}
+  .home-side{position:absolute;left:14px;bottom:calc(14px + var(--bottom));z-index:4;
     display:flex;flex-direction:column;gap:10px}
-  .home-icon-btn{width:52px;height:52px;border-radius:15px;border:1px solid rgba(255,255,255,.24);
-    background:rgba(18,10,40,.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:0}
-  .home-icon-btn:active{transform:scale(.96)}
-  #homeGear{position:absolute;right:12px;bottom:calc(28px + var(--bottom));z-index:4}
+  .home-icon-btn{width:42px;height:42px;padding:0;border:0;border-radius:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;background:transparent;
+    filter:drop-shadow(2px 3px 0 rgba(67,50,79,.35));image-rendering:pixelated;-webkit-tap-highlight-color:transparent}
+  .home-icon-btn svg{width:34px;height:34px;display:block;shape-rendering:crispEdges;overflow:visible}
+  .home-icon-btn:active{transform:translate(1px,2px);filter:drop-shadow(1px 1px 0 rgba(67,50,79,.35))}
+  #homeGear{position:absolute;right:14px;bottom:calc(14px + var(--bottom));z-index:4}
   .settings-top{display:flex;align-items:center;gap:12px;margin-bottom:2px}
   .settings-top span{font-size:13px;font-weight:900;letter-spacing:.34em;color:var(--dim)}
   .lp-title{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -569,10 +579,52 @@
     .home-stars i,.home-cloud,.home-particles i{animation:none!important}
   }
   @media (max-height:640px){
-    #homeTitle{margin-top:44px;width:min(72vw,300px)}
-    #homePlay{height:74px}
     .home-scene-art{width:min(66vw,300px)}
-    .home-door{height:104px}
+  }
+  /* 个人版同款断点:手机铺满 / 桌面平板入口放大 / ≥900 框放大 / 小屏 / 矮屏收紧 */
+  @media(max-width:559px){
+    #home,#game{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  }
+  @media(min-width:560px){
+    #home,#game{border-radius:26px;height:min(94vh,860px);height:min(94dvh,860px)}
+    .home-icon-btn{width:54px;height:54px;border-radius:14px;
+      background:rgba(10,14,36,.42);border:1px solid rgba(140,165,255,.30)}
+    .home-icon-btn svg{width:40px;height:40px}
+    .home-side{left:18px;bottom:calc(18px + var(--bottom))}
+    #homeGear{right:18px;bottom:calc(18px + var(--bottom))}
+    .home-speed{width:min(340px,86%)}
+  }
+  @media(min-width:900px){
+    #home,#game{width:min(520px,94vw);height:min(94vh,920px);height:min(94dvh,920px)}
+    #homeTitle{width:min(384px,100%)}
+    .home-speed{width:min(384px,86%);font-size:13px}
+    .home-hint{font-size:13px}
+    #homePlay{width:236px;height:74px;min-height:74px}
+    .home-icon-btn{width:60px;height:60px}
+    .home-icon-btn svg{width:44px;height:44px}
+    .home-side{left:20px;bottom:calc(20px + var(--bottom))}
+    #homeGear{right:20px;bottom:calc(20px + var(--bottom))}
+  }
+  @media(max-width:360px){
+    .home-inner{padding-left:18px;padding-right:18px}
+    .home-speed{gap:7px;letter-spacing:.1em}
+  }
+  @media(max-height:560px){
+    .home-inner{justify-content:flex-start;padding-top:16px;padding-bottom:10px}
+    #homeTitle{width:min(232px,72%)}
+    .home-speed{margin-top:12px}
+    .home-hint{margin-top:9px}
+    #homePlay{width:184px;height:54px;min-height:54px;margin-top:16px}
+    .home-icon-btn{width:44px;height:44px}
+    .home-icon-btn svg{width:32px;height:32px}
+    .home-side{left:12px;bottom:calc(10px + var(--bottom))}
+    #homeGear{right:12px;bottom:calc(10px + var(--bottom))}
+  }
+  @media(max-height:420px){
+    #homeTitle{width:min(196px,64%)}
+    .home-speed{margin-top:8px}
+    .home-hint{display:none}
+    #homePlay{height:48px;min-height:48px;margin-top:12px}
   }
 </style>
 </head>
@@ -599,22 +651,20 @@
     </g>
   </svg>
   <div class="home-moon" id="homeMoon" aria-hidden="true"></div>
-  <div class="home-one" aria-hidden="true"></div>
+  <svg class="home-one" viewBox="0 0 78 141" aria-hidden="true"><g fill="rgba(242,167,195,.26)" stroke="rgba(242,167,195,.55)" stroke-width="1.5"><rect x="26.5" y=".5" width="23" height="23"/><rect x=".5" y="26.5" width="23" height="23"/><rect x="26.5" y="26.5" width="23" height="23"/><rect x="26.5" y="52.5" width="23" height="23"/><rect x="26.5" y="78.5" width="23" height="23"/><rect x=".5" y="104.5" width="23" height="23"/><rect x="26.5" y="104.5" width="23" height="23"/><rect x="52.5" y="104.5" width="23" height="23"/></g><rect x="0" y="138" width="78" height="3" fill="rgba(242,167,195,.60)"/></svg>
   <div class="home-particles" id="homeParticles" aria-hidden="true"></div>
   <div class="home-inner">
     <h1 class="sr-only" id="homeSr">My 2026 像素跑酷</h1>
     <canvas id="homeTitle" width="184" height="104" aria-hidden="true"></canvas>
     <div class="home-speed">
-      <span>速度&nbsp;慢</span>
+      <span>速度</span><span>慢</span>
       <input type="range" class="speed-range" id="homeSpeed" min="0.5" max="2" step="0.1" value="1" aria-label="跑酷速度">
       <span>快</span>
       <span class="home-speed-val" id="homeSpeedVal">1.0×</span>
     </div>
     <div class="home-hint">点按短跳 · 长按长跳</div>
     <button type="button" id="homePlay" aria-label="开始跑酷">
-      <svg width="52" height="60" viewBox="0 0 11 15" shape-rendering="crispEdges" aria-hidden="true">
-        <path fill="#ff5f9e" d="M1 0h2v2h2v2h2v2h2v3H7v2H5v2H3v2H1z"/>
-      </svg>
+<svg viewBox="0 0 208 66" aria-hidden="true" focusable="false"><g fill="#ec6aa5"><rect x="86" y="8" width="7" height="6"/><rect x="86" y="13.5" width="14" height="6"/><rect x="86" y="19" width="21" height="6"/><rect x="86" y="24.5" width="28" height="6"/><rect x="86" y="30" width="36" height="6"/><rect x="86" y="35.5" width="28" height="6"/><rect x="86" y="41" width="21" height="6"/><rect x="86" y="46.5" width="14" height="6"/><rect x="86" y="52" width="7" height="6"/></g><rect x="86" y="8" width="6" height="28" fill="rgba(255,255,255,.75)"/></svg>
     </button>
     <div class="home-viewer">
       <button type="button" class="btn" id="homeMakeBtn">我也要做我的 2026</button>
@@ -667,7 +717,6 @@
         </g>
       </svg>
       <canvas id="homeRunner" width="108" height="144"></canvas>
-      <div class="home-door"></div>
       <div class="home-ground"></div>
     </div>
   </div>
@@ -4101,7 +4150,13 @@ var cv=$("cv"), gtx=cv.getContext("2d");
 var W=0,H=0,DPR=1;
 function resize(){
   DPR=Math.min(2,window.devicePixelRatio||1);
-  W=window.innerWidth; H=window.innerHeight;
+  /* 量游戏框(个人版 .phone 同尺寸),不用整个窗口:桌面上背景月份落点才与个人版一致。
+     框还没显示时按同一公式算,不量到 0。 */
+  var gw=$("game").clientWidth, gh=$("game").clientHeight, vw=window.innerWidth, vh=window.innerHeight;
+  if(gw>10&&gh>10){ W=gw; H=gh; }
+  else if(vw<=559){ W=vw; H=vh; }
+  else if(vw>=900){ W=Math.min(520,vw*0.94); H=Math.min(vh*0.94,920); }
+  else { W=Math.min(vw,460); H=Math.min(vh*0.94,860); }
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   gtx.setTransform(DPR,0,0,DPR,0,0);
 }
@@ -4287,6 +4342,7 @@ function startGame(){
   $("game").classList.add("on"); $("finish").classList.remove("on");
   $("hint").style.opacity="1";
   document.body.classList.add("game-on");
+  resize(); /* 框显示后再量一次真实尺寸 */
   requestAnimationFrame(loop);
 }
 function endToSetup(toHome){
@@ -4311,7 +4367,7 @@ $("shareFinishBtn").addEventListener("click",function(){
   generateShareLink();
 });
 
-function groundY(){ return H-Math.max(86,H*0.16); }
+function groundY(){ return H-118; } /* 与个人版 groundY 一模一样 */
 function playerScreenX(){ return clamp(W*0.3,90,300); }
 
 function pressJump(){
@@ -4741,17 +4797,77 @@ function draw(now){
     gtx.fillRect(moonX-14,moonY-8,8,8); gtx.fillRect(moonX+6,moonY+8,6,6); gtx.fillRect(moonX+10,moonY-16,5,5);
     gtx.globalAlpha=1;
   }
-  /* giant pixel month number, position changes monthly */
-  var numStr=String(m+1), cell=clamp(W*0.028,11,20);
-  var pos=[[.78,.3],[.16,.26],[.7,.2],[.2,.36],[.82,.38],[.14,.2],[.72,.3],[.18,.3],[.8,.22],[.15,.38],[.68,.36],[.2,.24]][m];
-  var numAlpha=0.12;
-  if(m===5) numAlpha*=clamp((seg.end-G.x)/420,0,1);
-  if(m===6) numAlpha*=clamp((G.x-seg.start)/420,0,1);
-  if(numAlpha>0.004){
-    gtx.globalAlpha=numAlpha;
-    drawPixelText(gtx,numStr,W*pos[0],H*pos[1],cell,"#ffffff","center");
-    gtx.globalAlpha=1;
-  }
+  /* 背景大像素月份数字:与个人版 drawMonthNumber 一模一样
+     每月按氛围配色 + 各自落点,克制低透明;落点 [横向比例,纵向比例,月内横移方向]
+     比例都在安全区内算,双位数字(10/11/12)也不会出屏;
+     左上/中上/右上/中段/偏下轮着换,不再每月同一个位置 */
+  (function drawMonthNumber(){
+    var MONTH_NUM_COLORS=['','#f2a7c3','#e05a4e','#f6c6d8','#9b7ede','#7fb069','#5b8dd9','#b08968','#4fb3bf','#f2a7c3','#e8913a','#a06cd5','#a8c8ec'];
+    var MONTH_NUM_POS=[null,
+      [.86,.10,-1], /*1 右上*/
+      [.04,.24, 1], /*2 左上偏下*/
+      [.44,.06,-1], /*3 中上*/
+      [.78,.38, 1], /*4 右中*/
+      [.06,.46,-1], /*5 左中*/
+      [.40,.28, 1], /*6 正中*/
+      [.84,.62,-1], /*7 右下(地面上方)*/
+      [.05,.66, 1], /*8 左下*/
+      [.55,.14,-1], /*9 中右上*/
+      [.03,.34, 1], /*10 左中上(双位)*/
+      [.92,.08,-1], /*11 右上(双位贴右)*/
+      [.30,.52, 1]];/*12 中下(双位)*/
+    var month=m+1;
+    var cell=Math.max(16,Math.min(26,W*0.052)), gap=cell*0.55;
+    function drawOne(label,col,pos,fade,drift){
+      var dw=3*cell, totalW=label.length*dw+(label.length-1)*gap;
+      var x0=18+pos[0]*Math.max(0,W-totalW-36)+drift;
+      x0=Math.max(10,Math.min(W-totalW-10,x0));
+      var yTop=72, yBot=Math.max(yTop,gy-5*cell-34);
+      var y0=yTop+pos[1]*(yBot-yTop);
+      gtx.save();
+      gtx.globalAlpha=0.26*fade;
+      gtx.fillStyle=col;
+      for(var d=0;d<label.length;d++){
+        var rows=DIGITS[label[d]];
+        for(var r=0;r<5;r++)for(var c=0;c<3;c++)if(rows[r][c]==='1'){
+          gtx.fillRect(x0+d*(dw+gap)+c*cell, y0+r*cell, cell-2, cell-2);
+        }
+      }
+      gtx.globalAlpha=0.55*fade;
+      gtx.strokeStyle=col;gtx.lineWidth=1.5;
+      for(var d2=0;d2<label.length;d2++){
+        var rows2=DIGITS[label[d2]];
+        for(var r2=0;r2<5;r2++)for(var c2=0;c2<3;c2++)if(rows2[r2][c2]==='1'){
+          gtx.strokeRect(x0+d2*(dw+gap)+c2*cell+.5, y0+r2*cell+.5, cell-3, cell-3);
+        }
+      }
+      gtx.globalAlpha=0.60*fade;gtx.fillStyle=col;
+      gtx.fillRect(x0,y0+5*cell+8,totalW,3);
+      gtx.restore();
+    }
+    /* 十月→十一月:10 在左中上、11 在右上,落点太远不滑动横穿全屏,
+       改为交界 ±300px 内各自落点交叉淡化,跳转感小很多 */
+    if((month===10||month===11)&&Math.abs(G.x-G.world.segs[10].start)<300){
+      var bb=G.world.segs[10].start, bt=clamp((G.x-(bb-300))/600,0,1), t=bt*bt*(3-2*bt);
+      var b10=G.world.segs[9], b11=G.world.segs[10];
+      var p10=(G.x-b10.start)/Math.max(1,b10.end-b10.start);
+      var p11=(G.x-b11.start)/Math.max(1,b11.end-b11.start);
+      drawOne('10',MONTH_NUM_COLORS[10],MONTH_NUM_POS[10],1-t,(p10-0.5)*30*MONTH_NUM_POS[10][2]);
+      drawOne('11',MONTH_NUM_COLORS[11],MONTH_NUM_POS[11],t,(p11-0.5)*30*MONTH_NUM_POS[11][2]);
+      return;
+    }
+    var label=String(month), col=MONTH_NUM_COLORS[month]||'#ffffff';
+    var prog=segProg;
+    var fade=Math.min(1,Math.min(prog,1-prog)/0.06+0.25);
+    /* 每月落点不同;刚换月的前 10% 从上月落点平滑滑到本月落点,不硬跳 */
+    var pos=MONTH_NUM_POS[month]||[.86,.10,-1], px=pos[0], py=pos[1];
+    if(month>1&&prog<0.10){
+      var prev=MONTH_NUM_POS[month-1], tt=prog/0.10; tt=tt*tt*(3-2*tt);
+      px=prev[0]+(pos[0]-prev[0])*tt; py=prev[1]+(pos[1]-prev[1])*tt;
+    }
+    var drift=(prog-0.5)*30*pos[2]; /* 月内缓缓横移,方向也每月交替 */
+    drawOne(label,col,[px,py,pos[2]],fade,drift);
+  })();
   /* far layer by season (parallax); a voice memory's ambience overrides it */
   var ambFar={snow:"pine",rain:"tree",blossom:"tree",lantern:"city",wave:"sea",
     sun:"sea",maple:"maple",ginkgo:"maple",leaf:"tree",moon:"city"}[amb];
