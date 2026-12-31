@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="lili2026-build" content="2026-12-31-where-is-me">
+<meta name="lili2026-build" content="2027-01-01-wechat-start">
 <link rel="icon" href="data:,">
 <title>Lilylist 2026</title>
 <meta name="description" content="Lilylist 的 2026 · 像素跑酷年终总结">
@@ -54,12 +54,14 @@
   h1{margin:0;line-height:0;text-align:center}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* 标题色相由画布重绘驱动，不再叠 CSS filter 动画层（桌面合成空白的诱因之一） */
-  #pixelTitle{position:static;inset:auto;display:block;width:100%;height:auto;image-rendering:pixelated;-webkit-optimize-contrast;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #pixelTitle{position:static;inset:auto;display:none;width:100%;height:auto;image-rendering:pixelated;-webkit-optimize-contrast;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
   .title-sign{display:block;width:min(334px,100%);max-width:100%;position:relative}
-  .title-fallback{display:none;margin:0;padding:6px 2px;font:italic 900 clamp(40px,12vw,56px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:.01em;
+  .title-fallback{display:flex;align-items:center;justify-content:center;aspect-ratio:184/104;margin:0;padding:6px 2px;font:italic 900 clamp(40px,12vw,56px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:.01em;
     background:linear-gradient(90deg,#ffb3d9,#c4b5fd 55%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .title-sign.canvas-ok #pixelTitle{display:block}
+  .title-sign.canvas-ok .title-fallback{display:none}
   .title-sign.no-canvas #pixelTitle{display:none}
-  .title-sign.no-canvas .title-fallback{display:block}
+  .title-sign.no-canvas .title-fallback{display:flex}
   .btn{margin-top:36px;min-height:50px;padding:0 44px;border:0;border-radius:999px;cursor:pointer;
     font-family:inherit;font-size:15px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#14102b;background:linear-gradient(90deg,#ffd94d,#ffb84d);box-shadow:0 0 0 1px rgba(255,230,160,.7),0 10px 34px rgba(255,184,77,.4)}
   .btn:active{transform:scale(.97)}
@@ -862,7 +864,30 @@
   <span class="build-stamp" aria-hidden="true"><span id="frameErr"></span><span class="brand-mark">Lilylist<i>®</i></span></span>
 </main>
 
-<script src="photos1.js"></script><script src="photos2.js"></script><script src="photos3.js"></script><script src="photos4.js"></script><script src="photos5.js"></script><script>
+<script>
+/* 微信首屏修复：照片包约7.5MB，原先同步加载会挡住主程序和标题脚本，微信里只剩控件黑屏。
+   现在主程序先画标题/场景/人物，照片后台逐个加载，到了再填回各月照片。 */
+window.__P=[];window.__photoImgs=[];window.__photosReady=false;
+window.__photoToken=function(i){return 'pidx:'+i;};
+window.__loadPhotos=function(){
+  if(window.__photosLoading)return;window.__photosLoading=true;
+  var files=['photos1.js','photos2.js','photos3.js','photos4.js','photos5.js'],i=0;
+  function next(){
+    if(i>=files.length){
+      window.__photosReady=true;
+      (window.__photoImgs||[]).forEach(function(img){
+        var src=window.__P[+img.dataset.pidx];
+        if(src&&!img.dataset.src)img.dataset.src=src;
+      });
+      if(window.__onPhotosReady)try{window.__onPhotosReady();}catch(e){}
+      return;
+    }
+    var sc=document.createElement('script');sc.src=files[i++];sc.onload=next;sc.onerror=next;
+    document.head.appendChild(sc);
+  }
+  next();
+};
+</script><script>
 (function(){
 "use strict";
 var canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
@@ -3416,192 +3441,192 @@ function drawDailyPhotosGeneric(m,photos,p0,p1,stream){
 
 /* ---- 一月日常照片（精选6张，拍立得胶片条依次飘过） ---- */
 var JAN_DAILY_PHOTOS=[
-__P[0],
-__P[1],
-__P[2],
-__P[3],
-__P[4],
-__P[5],
-__P[6],
-__P[7],
-__P[8]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(0),
+__photoToken(1),
+__photoToken(2),
+__photoToken(3),
+__photoToken(4),
+__photoToken(5),
+__photoToken(6),
+__photoToken(7),
+__photoToken(8)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawJanDailyPhotos(gy){drawDailyPhotosGeneric(1,JAN_DAILY_PHOTOS);}
 
 /* ---- 二月日常照片（精选4张：妹妹合影/烟花/仙女棒/螺蛳粉聚会，拍立得胶片条依次飘过） ---- */
 var FEB_DAILY_PHOTOS=[
-__P[9],
-__P[10],
-__P[11],
-__P[12],
-__P[13]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(9),
+__photoToken(10),
+__photoToken(11),
+__photoToken(12),
+__photoToken(13)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawFebDailyPhotos(gy){drawDailyPhotosGeneric(2,FEB_DAILY_PHOTOS);}
 
 /* ---- 三月日常照片（精选11张：人生四格/小龟郁金香/樱花特写/胶片合影/樱花落瓣/湖边风光/JK自拍合影/托脸合影/贴贴自拍/相机洛丽塔裙/樱花背影，拍立得胶片条依次飘过） ---- */
 var MAR_DAILY_PHOTOS=[
-__P[14],
-__P[15],
-__P[16],
-__P[17],
-__P[18],
-__P[19],
-__P[20],
-__P[21],
-__P[22],
-__P[23],
-__P[24],
-__P[25],
-__P[26]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(14),
+__photoToken(15),
+__photoToken(16),
+__photoToken(17),
+__photoToken(18),
+__photoToken(19),
+__photoToken(20),
+__photoToken(21),
+__photoToken(22),
+__photoToken(23),
+__photoToken(24),
+__photoToken(25),
+__photoToken(26)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawMarDailyPhotos(gy){drawDailyPhotosGeneric(3,MAR_DAILY_PHOTOS);}
 
 /* ---- 四月日常照片（精选27张：红砖墙/大头贴屏幕/绿果汁/吐司自拍/三人合影/星星贴纸自拍/麻辣烫小卡/PIXX九宫格/演唱会大屏白衣/演唱会67号/演唱会灯海/蓝帽自拍/围裙自拍/应援棒横幅/双人敬礼大屏/粉卫衣夜晚自拍/绿色外星人包/拍立得三张/朋友贴贴/金善旴棒球服/红话筒大屏，像素相框依次飘过） ---- */
 var APR_DAILY_PHOTOS=[
-__P[27],
-__P[28],
-__P[29],
-__P[30],
-__P[31],
-__P[32],
-__P[33],
-__P[34],
-__P[35],
-__P[36],
-__P[37],
-__P[38],
-__P[39],
-__P[40],
-__P[41],
-__P[42],
-__P[43],
-__P[44],
-__P[45],
-__P[46],
-__P[47]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(27),
+__photoToken(28),
+__photoToken(29),
+__photoToken(30),
+__photoToken(31),
+__photoToken(32),
+__photoToken(33),
+__photoToken(34),
+__photoToken(35),
+__photoToken(36),
+__photoToken(37),
+__photoToken(38),
+__photoToken(39),
+__photoToken(40),
+__photoToken(41),
+__photoToken(42),
+__photoToken(43),
+__photoToken(44),
+__photoToken(45),
+__photoToken(46),
+__photoToken(47)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawAprDailyPhotos(gy){drawDailyPhotosGeneric(4,APR_DAILY_PHOTOS);}
 
 /* ---- 五月日常照片（东湖：皮划艇比耶/横图拼贴/皮划艇合影/花墙喷泉/点赞自拍/镜子合影；庐山：山顶三人/瀑布源头三人/瀑布背影/水瓶瀑布/黄色缆车/森林阳光；景德镇：陶瓷花自拍/卡通陶瓷杯/陶瓷手串/布丁狗陶杯/拉坯/江边背影） ---- */
 var MAY_DAILY_PHOTOS=[
-__P[48],
-__P[49],
-__P[50],
-__P[51],
-__P[52],
-__P[53],
-__P[54],
-__P[55],
-__P[56],
-__P[57],
-__P[58],
-__P[59],
-__P[60],
-__P[61],
-__P[62],
-__P[63],
-__P[64],
-__P[65]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(48),
+__photoToken(49),
+__photoToken(50),
+__photoToken(51),
+__photoToken(52),
+__photoToken(53),
+__photoToken(54),
+__photoToken(55),
+__photoToken(56),
+__photoToken(57),
+__photoToken(58),
+__photoToken(59),
+__photoToken(60),
+__photoToken(61),
+__photoToken(62),
+__photoToken(63),
+__photoToken(64),
+__photoToken(65)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawMayDailyPhotos(gy){drawDailyPhotosGeneric(5,MAY_DAILY_PHOTOS);}
 
 /* ---- 六月毕业日常照片（精选12张：咬学生证/台阶学士服/星星黑板拍立得/星星黑板抱帽/星星黑板大笑/抱花/搞怪特效合影/宝子妳被毕业了黑板/三人草坪/三人比耶/抱抱合影/双人比心；仅六月前段毕业段0-58%飘过，川西段不出现） ---- */
 var JUN_GRAD_DAILY_PHOTOS=[
-__P[66],
-__P[67],
-__P[68],
-__P[69],
-__P[70],
-__P[71],
-__P[72],
-__P[73],
-__P[74],
-__P[75],
-__P[76],
-__P[77]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(66),
+__photoToken(67),
+__photoToken(68),
+__photoToken(69),
+__photoToken(70),
+__photoToken(71),
+__photoToken(72),
+__photoToken(73),
+__photoToken(74),
+__photoToken(75),
+__photoToken(76),
+__photoToken(77)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawJuneGradDailyPhotos(gy){drawDailyPhotosGeneric(6,JUN_GRAD_DAILY_PHOTOS,0,JUN_HK_START);}
 
 /* ---- 六月香港演唱会日常照片（精选6张：草坪应援扇/场内比耶绿应援棒/手幅合影/维港夜景/金猪雕像/大合影；仅六月中段香港演唱会段40-68%飘过） ---- */
 var JUN_HK_DAILY_PHOTOS=[
-__P[78],
-__P[79],
-__P[80],
-__P[81],
-__P[82],
-__P[83],
-__P[84],
-__P[85],
-__P[86],
-__P[87],
-__P[88]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(78),
+__photoToken(79),
+__photoToken(80),
+__photoToken(81),
+__photoToken(82),
+__photoToken(83),
+__photoToken(84),
+__photoToken(85),
+__photoToken(86),
+__photoToken(87),
+__photoToken(88)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawJuneHKDailyPhotos(gy){drawDailyPhotosGeneric(6,JUN_HK_DAILY_PHOTOS,JUN_HK_START,JUN_CHUANXI_START);}
 
 /* ---- 七月日常照片（精选7张：拍立得合集/人生四格屏/一日店长拍立得/双人比耶大头/三人镜子/棕裙举拍立得/地铁双人，像素相框依次飘过） ---- */
 var JUL_DAILY_PHOTOS=[
-__P[89],
-__P[90],
-__P[91],
-__P[92],
-__P[93],
-__P[94],
-__P[95],
-__P[96]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(89),
+__photoToken(90),
+__photoToken(91),
+__photoToken(92),
+__photoToken(93),
+__photoToken(94),
+__photoToken(95),
+__photoToken(96)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawJulyDailyPhotos(gy){drawDailyPhotosGeneric(7,JUL_DAILY_PHOTOS);}
 
 /* ---- 八月日常照片（精选7张：漂流彩旗/鱼灯夜/黄山侧影/黄山爬台阶/双人wink/白上衣爪爪/帽子玩偶镜子，像素相框依次飘过） ---- */
 var AUG_DAILY_PHOTOS=[
-__P[97],
-__P[98],
-__P[99],
-__P[100],
-__P[101],
-__P[102],
-__P[103]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(97),
+__photoToken(98),
+__photoToken(99),
+__photoToken(100),
+__photoToken(101),
+__photoToken(102),
+__photoToken(103)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawAugustDailyPhotos(gy){drawDailyPhotosGeneric(8,AUG_DAILY_PHOTOS);}
 
 /* ---- 九月日常照片（精选4张：卖纸箱2.5/青提蛋糕/铁门牵手/猫耳帽镜子，像素相框依次飘过） ---- */
 var SEP_DAILY_PHOTOS=[
-__P[105],
-__P[106],
-__P[107],
-__P[108]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(105),
+__photoToken(106),
+__photoToken(107),
+__photoToken(108)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawSeptemberDailyPhotos(gy){drawDailyPhotosGeneric(9,SEP_DAILY_PHOTOS);}
 
 /* ---- 十月日常照片（精选7张：牙套摘下/三人比耶手/江汉门石/怪奇物语立牌/JUSTFOTO镜子/蜡烛蛋糕/街头皮衣，像素相框依次飘过；胡子特效未放） ---- */
 var OCT_DAILY_PHOTOS=[
-__P[109],
-__P[110],
-__P[111],
-__P[112],
-__P[113],
-__P[114],
-__P[115],
-__P[116]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(109),
+__photoToken(110),
+__photoToken(111),
+__photoToken(112),
+__photoToken(113),
+__photoToken(114),
+__photoToken(115),
+__photoToken(116)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawOctoberDailyPhotos(gy){var st=octNovPhotoStream();drawDailyPhotosGeneric(10,OCT_DAILY_PHOTOS,0,1,st[0]);}
 
 
 
 /* ---- 十一月日常照片（精选14张：大衣大头/嘟嘴大头/水手服街头/火锅/枫叶双人/菊花大衣/菊花微笑/水手服吃饭/粉菊花/双人餐厅/雕塑牵手/枫叶树冠/手持枫叶/江边日落，像素相框依次飘过） ---- */
 var NOV_DAILY_PHOTOS=[
-__P[117],
-__P[118],
-__P[119],
-__P[120],
-__P[121],
-__P[122],
-__P[123],
-__P[124],
-__P[125],
-__P[126],
-__P[127],
-__P[128]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(117),
+__photoToken(118),
+__photoToken(119),
+__photoToken(120),
+__photoToken(121),
+__photoToken(122),
+__photoToken(123),
+__photoToken(124),
+__photoToken(125),
+__photoToken(126),
+__photoToken(127),
+__photoToken(128)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 /* 照片按段分配：前段只飘水手服/餐厅（街头/吃饭/双人餐厅/雕塑牵手），
    后段只飘大衣/菊花/枫叶/火锅/日落，两段不混 */
 var NOV_HALLOWEEN_PHOTOS=[2,7,9,10].map(function(i){return NOV_DAILY_PHOTOS[i];});
@@ -3626,29 +3651,29 @@ function drawNovemberDailyPhotos(gy){
 
 /* ---- 十二月日常照片（精选8张：红领结爪爪/红领结镜子/棕开衫自拍/雪桌爱心/雪湖全身/雪桌夜/雪湖爪爪/雪中双人；仅十二月前段下雪段0-58%飘过，首尔段留给后续照片） ---- */
 var DEC_DAILY_PHOTOS=[
-__P[129],
-__P[130],
-__P[131],
-__P[132],
-__P[133],
-__P[134]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(129),
+__photoToken(130),
+__photoToken(131),
+__photoToken(132),
+__photoToken(133),
+__photoToken(134)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 /* ---- 十二月首尔段日常照片（精选8张：演唱会大屏/南山锁墙/南山塔/红蝴蝶结人生四格/条纹朋友wink/贴贴大头/圣诞树/镜子双人；仅十二月后段首尔段58-100%飘过） ---- */
 var DEC_SEOUL_DAILY_PHOTOS=[
-__P[135],
-__P[136],
-__P[137],
-__P[138],
-__P[139],
-__P[140],
-__P[141],
-__P[142],
-__P[143],
-__P[144],
-__P[145],
-__P[146],
-__P[147]
-].map(function(src){var img=new Image();img.decoding='async';img.dataset.src=src;return img;});
+__photoToken(135),
+__photoToken(136),
+__photoToken(137),
+__photoToken(138),
+__photoToken(139),
+__photoToken(140),
+__photoToken(141),
+__photoToken(142),
+__photoToken(143),
+__photoToken(144),
+__photoToken(145),
+__photoToken(146),
+__photoToken(147)
+].map(function(src){var img=new Image();img.decoding='async';if(typeof src==='string'&&src.indexOf('pidx:')===0){img.dataset.pidx=src.slice(5);img.dataset.src='';(window.__photoImgs=window.__photoImgs||[]).push(img);}else img.dataset.src=src;return img;});
 function drawDecemberDailyPhotos(gy){drawDailyPhotosGeneric(12,DEC_SEOUL_DAILY_PHOTOS,0,DEC_SNOW_START);drawDailyPhotosGeneric(12,DEC_DAILY_PHOTOS,DEC_SNOW_START,1);}
 
 /* ---- 高台下方小格子自拍墙：跳上杠/平台时出现，离开淡出 ----
@@ -8086,9 +8111,19 @@ syncHUD();
       }).catch(function(){say('没更新上：连不上后台');});
   });
   panel.addEventListener('click',function(e){e.stopPropagation();});
+  window.__refreshPhotoDefaults=function(){
+    SLOTS.forEach(function(slot){
+      if(custom[slot.key]||!slot.arr)return;
+      if(slot.defaults&&slot.defaults.some(function(x){return !!x;}))return;
+      var list=slot.arr.map(function(i){return photoSrc(i);});
+      if(list.some(function(x){return !!x;}))slot.defaults=list;
+    });
+    if(panel.classList.contains('open'))render();
+    if(cur&&detail.classList.contains('open'))renderDetail();
+  };
   restore(); /* 缩略图等打开图片面板时再渲染，首屏不白解码 */
 })();
-predecodeMonth(1); /* 打开只解码一月照片，其余月份跑到附近再加载，防闪退 */
+window.__onPhotosReady=function(){predecodedMonths={};predecodeMonth(month);predecodeMonth(month+1);if(window.__refreshPhotoDefaults)window.__refreshPhotoDefaults();};
 resize();frame(performance.now()); /* 首帧同步画出开始页场景，不等 rAF */
 requestAnimationFrame(loop);
 /* rAF 看门狗：桌面/面板 iframe 里 rAF 若被暂停或节流，手动驱动帧，绝不只剩 HUD 黑屏；
@@ -8098,6 +8133,7 @@ setInterval(function(){
   var n=performance.now();
   if(n-_lastFrameAt>180)frame(n);
 },120);
+if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后台加载照片包，不挡微信首屏 */
 /* ---- 信纸下面：一片雪地，像素小人们（有台子的和没台子的）打散站在上面，自己四向自由走动、
         走过留脚印（每个人的脚印不一样，隔一阵下一场新雪盖掉旧的）；
         点一下打招呼，按住可以拖到任意位置（松手接着走，不会定死） ---- */
@@ -9418,9 +9454,9 @@ function draw(){
     return any;
   }catch(e){return false;} /* 个别浏览器禁读画布像素时走文字标题兜底，不空白 */
 }
-if(!draw()){var _ts=document.querySelector('.title-sign');if(_ts)_ts.classList.add('no-canvas');}
-window.addEventListener('pageshow',function(){draw();});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)draw();});
+var _ts=document.querySelector('.title-sign');if(draw()){if(_ts)_ts.classList.add('canvas-ok');}else if(_ts)_ts.classList.add('no-canvas');
+window.addEventListener('pageshow',function(){if(draw()&&_ts){_ts.classList.add('canvas-ok');_ts.classList.remove('no-canvas');}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&draw()&&_ts){_ts.classList.add('canvas-ok');_ts.classList.remove('no-canvas');}});
 var boostUntil=0,boostTimer=null,reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var dragging=false,lastX=0,lastY=0,raf=0;
 function boost(ms){
