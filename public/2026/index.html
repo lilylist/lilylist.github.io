@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="lili2026-build" content="2027-01-01-stage-calm">
+<meta name="lili2026-build" content="2027-01-01-public-wall">
 <link rel="icon" href="data:,">
 <title>Lilylist 2026</title>
 <meta name="description" content="Lilylist 的 2026 · 像素跑酷年终总结">
@@ -203,10 +203,9 @@
   .mail-entry[hidden],.where-me[hidden]{display:none}
   .mail-here{margin-top:10px}
   /* 信封入口要明显：右下角带文字的粉色小牌子，一眼能看到 */
-  .mail-entry{width:auto;height:52px;padding:0 14px 0 10px;gap:6px;border-radius:999px;
-    background:rgba(255,248,236,.94);border:2px solid #43324f;box-shadow:0 3px 0 rgba(67,50,79,.55);z-index:30}
+  .mail-entry{bottom:calc(18px + env(safe-area-inset-bottom,0px));width:auto;height:52px;padding:0 14px 0 10px;gap:6px;border-radius:999px;
+    background:rgba(255,248,236,.94);border:2px solid #43324f;box-shadow:0 3px 0 rgba(67,50,79,.55);z-index:65}
   .mail-entry svg{width:34px;height:34px}
-  .mail-entry .mail-label{font-size:14px;font-weight:700;color:#43324f;letter-spacing:.08em}
   .mail-badge{top:-7px;right:-5px}
   .mail-here{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:999px;
     background:rgba(255,248,236,.94);border:2px solid #43324f;color:#43324f;font-size:15px;font-weight:700;letter-spacing:.1em}
@@ -592,6 +591,17 @@
     .start-hint{display:none} /* 极矮时先保标题/速度/播放键，提示让位 */
     #startBtn{height:48px;min-height:48px;margin-top:12px}
   }
+
+  /* 信封入口：精致像素信封，不要药丸 */
+  /* 与左下角人物库/图片入口统一：42px 透明像素图标、#43324f 描边、奶油粉紫 */
+  .phone .mail-entry{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:42px;height:42px;padding:0;gap:0;
+    background:transparent;border:0;border-radius:0;box-shadow:none;z-index:65}
+  .phone .mail-entry svg{width:40px;height:31px;display:block;overflow:visible;image-rendering:pixelated}
+  .phone .mail-entry:active{transform:translate(1px,2px)}
+  .phone .mail-badge{top:-2px;right:0;min-width:16px;height:16px;border-radius:3px;background:#ff6fae;
+    box-shadow:2px 2px 0 rgba(67,50,79,.8);line-height:16px;font-weight:700}
+  .phone .mail-here{padding:8px 10px;border-radius:0;background:transparent;border:0;
+    border-bottom:1px dotted rgba(255,217,77,.55);color:#f2ecd9;font-size:14px;letter-spacing:.18em}
 </style>
 </head>
 <body>
@@ -757,18 +767,14 @@
       <span>快</span><span id="speedVal">1.0×</span>
     </div>
     <div class="start-hint">点按短跳 · 长按长跳</div>
-    <button class="mail-entry" id="mailEntry" type="button" aria-label="收到的信" title="收到的信"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="17" fill="#43324f"/><rect x="5" y="10" width="22" height="13" fill="#fff8ec"/><rect x="5" y="10" width="22" height="2" fill="#ffe0ee"/><rect x="6" y="12" width="3" height="2" fill="#c9b8f5"/><rect x="23" y="12" width="3" height="2" fill="#c9b8f5"/><rect x="8" y="14" width="3" height="2" fill="#c9b8f5"/><rect x="21" y="14" width="3" height="2" fill="#c9b8f5"/><rect x="11" y="16" width="3" height="2" fill="#c9b8f5"/><rect x="18" y="16" width="3" height="2" fill="#c9b8f5"/><rect x="14" y="18" width="4" height="3" fill="#ff8fb8"/><rect x="15" y="19" width="2" height="2" fill="#ffd94d"/></svg><span class="mail-label">看信</span><span class="mail-badge" id="mailBadge" hidden></span></button>
     <button class="btn" id="startBtn" type="button" aria-label="开始"><span class="sr-only">开始</span><svg id="startPixel" viewBox="0 0 208 66" aria-hidden="true" focusable="false"><g fill="#ec6aa5"><rect x="86" y="8" width="7" height="6"/><rect x="86" y="13.5" width="14" height="6"/><rect x="86" y="19" width="21" height="6"/><rect x="86" y="24.5" width="28" height="6"/><rect x="86" y="30" width="36" height="6"/><rect x="86" y="35.5" width="28" height="6"/><rect x="86" y="41" width="21" height="6"/><rect x="86" y="46.5" width="14" height="6"/><rect x="86" y="52" width="7" height="6"/></g><rect x="86" y="8" width="6" height="28" fill="rgba(255,255,255,.75)"/></svg></button>
     <input type="file" id="photoInput" accept="image/*" multiple hidden>
   </section>
 
+    <button class="mail-entry" id="mailEntry" type="button" aria-label="信件墙" title="信件墙"><svg viewBox="0 0 36 28" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="7" width="28" height="18" fill="rgba(20,16,43,.38)"/><rect x="4" y="4" width="28" height="2" fill="#43324f"/><rect x="2" y="6" width="32" height="16" fill="#43324f"/><rect x="4" y="24" width="28" height="2" fill="#43324f"/><rect x="4" y="6" width="28" height="18" fill="#fff8ec"/><polygon points="4,6 32,6 18,17" fill="#ffd6e8"/><polygon points="4,24 15,14 4,8" fill="#f1e7ff"/><polygon points="32,24 21,14 32,8" fill="#f1e7ff"/><polygon points="4,24 32,24 18,14" fill="#fff1f6"/><path d="M4 6 L18 17 L32 6" fill="none" stroke="#43324f" stroke-width="1.4"/><path d="M4 24 L15 14 M32 24 L21 14" stroke="#d9c8f2" stroke-width="1"/><rect x="26" y="7" width="5" height="5" fill="#bfe9f7"/><rect x="27" y="8" width="3" height="3" fill="#fff8ec"/><rect x="28" y="9" width="1" height="1" fill="#ff8fb8"/><rect x="15" y="15" width="2" height="2" fill="#ff6fae"/><rect x="19" y="15" width="2" height="2" fill="#ff6fae"/><rect x="15" y="17" width="6" height="2" fill="#ff6fae"/><rect x="16" y="19" width="4" height="1" fill="#ff6fae"/><rect x="17" y="20" width="2" height="1" fill="#e7548f"/><rect x="16" y="16" width="1" height="1" fill="#ffd6e8"/><rect x="1" y="1" width="2" height="2" fill="#ffd94d"/><rect x="0" y="2" width="1" height="1" fill="#ffd94d"/><rect x="3" y="2" width="1" height="1" fill="#ffd94d"/><rect x="33" y="0" width="2" height="2" fill="#ff8fb8"/><rect x="32" y="1" width="1" height="1" fill="#ff8fb8"/><rect x="35" y="1" width="1" height="1" fill="#ff8fb8"/></svg><span class="mail-badge" id="mailBadge" hidden></span></button>
   <div class="mail-panel" id="mailPanel" role="dialog" aria-modal="true" aria-label="收到的信">
-    <div class="mail-head"><strong>收到的信 <span id="mailCount"></span></strong><button class="img-close" id="mailClose" type="button" aria-label="关闭">×</button></div>
-    <div class="mail-note" id="mailNote">输入密码就能看到大家寄到云端的信 ♡</div>
-    <form class="mail-pass" id="mailPassForm">
-      <input id="mailPassInp" type="password" inputmode="numeric" autocomplete="off" placeholder="密码" aria-label="看信密码">
-      <button type="submit">打开</button>
-    </form>
+    <div class="mail-head"><strong>信件墙 <span id="mailCount"></span></strong><button class="img-close" id="mailClose" type="button" aria-label="关闭">×</button></div>
+    <div class="mail-note" id="mailNote">大家寄来的信都在这里，打开就能看 ♡</div>
     <div class="mail-list" id="mailList"></div>
   </div>
   <div class="gb-toast" id="gbToast" role="status"></div>
@@ -828,7 +834,7 @@
         <button type="button" data-scene="snow" class="on" aria-pressed="true">雪地</button><i aria-hidden="true"></i><button type="button" data-scene="classic" aria-pressed="false">星空</button>
       </div>
       <button class="where-me" id="whereIsMe" type="button">where is me?</button>
-      <button class="where-me mail-here" id="mailHere" type="button">✉ 收到的信</button>
+      <button class="where-me mail-here" id="mailHere" type="button">✉ 信件墙</button>
       <div class="wall" id="guestWall" aria-label="留言墙"></div>
       <button class="btn" id="againBtn" type="button">再跑一次</button>
     </div>
@@ -9188,15 +9194,7 @@ var mailList=document.getElementById('mailList');
 var mailCount=document.getElementById('mailCount');
 var mailNote=document.getElementById('mailNote');
 var mailBadge=document.getElementById('mailBadge');
-var mailPassForm=document.getElementById('mailPassForm'),mailPassInp=document.getElementById('mailPassInp');
-var mailUnlocked=false;
-try{mailUnlocked=localStorage.getItem('lili2026MailUnlocked')==='1';}catch(e){}
-function mailPassOk(v){
-  v=String(v||'').trim();if(!v)return false;
-  if(ownerCode()&&v===ownerCode())return true;
-  var h=5381;for(var i=0;i<v.length;i++)h=((h<<5)+h+v.charCodeAt(i))>>>0;
-  return h===2088253582; /* 主人口令的校验值，不写明文 */
-}
+var mailUnlocked=true; /* 整体共享公开墙：不用密码，所有人打开都能看 */
 var gbToastEl=document.getElementById('gbToast');
 var MAIL_KEY='lili2026GbMailV1',SEEN_KEY='lili2026GbSeenAt',DEFAULT_API='https://my2026-share.lilylistot.workers.dev';
 var pendingPhoto='';
@@ -9251,35 +9249,89 @@ function markCloudSent(it){
 function isMoodPreset(it){ /* 弹幕心情按钮点出来的预设不是写给 lili 的信，不补传 */
   return !it.photo&&it.name==='一位朋友'&&PRESET.indexOf(it.msg)>=0;
 }
+var WALL_SEED='X2V2DDU4',WALL_PTR_KEY='lili2026WallPtr',lastWallId='',wallLettersCache=null;
+function wallTopic(){return ['lilylist','2026','letters','9x7'].join('');}
+function fetchWallPointer(){
+  return fetch('https://ntfy.sh/'+wallTopic()+'/json?poll=1&since=all')
+    .then(function(r){return r.ok?r.text():'';})
+    .then(function(txt){
+      var ptr='',legacy=[];
+      String(txt||'').split('\n').forEach(function(line){
+        if(!line.trim())return;
+        try{
+          var j=JSON.parse(line);if(j.event!=='message')return;
+          var text=j.message||'';
+          var m=text.match(/WALL:([A-Za-z0-9]{4,16})/);
+          if(m){ptr=m[1].toUpperCase();return;}
+          var name='一位朋友',msg=text,idx=text.indexOf('：');
+          if(idx>0&&idx<24){name=text.slice(0,idx);msg=text.slice(idx+1);}
+          if(msg)legacy.push({id:'ntfy-'+j.id,name:name,msg:msg,photo:(j.attachment&&j.attachment.url)||'',at:(j.time||0)*1000,from:'cloud'});
+        }catch(e){}
+      });
+      return {ptr:ptr,legacy:legacy};
+    }).catch(function(){return {ptr:'',legacy:[]};});
+}
+function fetchWallSnapshot(id){
+  if(!id)return Promise.resolve(null);
+  if(id===lastWallId&&wallLettersCache)return Promise.resolve(wallLettersCache);
+  return fetch(apiBase()+'/s/'+id).then(function(r){return r.ok?r.json():null;})
+    .then(function(j){
+      var letters=(j&&j.ok&&j.payload&&Array.isArray(j.payload.letters))?j.payload.letters:null;
+      if(letters){lastWallId=id;wallLettersCache=letters;
+        try{localStorage.setItem(WALL_PTR_KEY,id);}catch(e){}}
+      return letters;
+    }).catch(function(){return null;});
+}
+function fetchLatestWall(){
+  return fetchWallPointer().then(function(info){
+    var local='';try{local=localStorage.getItem(WALL_PTR_KEY)||'';}catch(e){}
+    var candidates=[info.ptr,local,WALL_SEED].filter(function(x,i,a){return x&&a.indexOf(x)===i;});
+    var chain=Promise.resolve(null);
+    candidates.forEach(function(id){
+      chain=chain.then(function(found){return found||fetchWallSnapshot(id).then(function(l){return l?{id:id,letters:l,legacy:info.legacy}:null;});});
+    });
+    return chain.then(function(found){return found||{id:WALL_SEED,letters:[],legacy:info.legacy};});
+  });
+}
+function publishWall(newItems){
+  /* 发送即上云：把整面墙存到后台 KV，再广播最新指针，所有人打开都能看到 */
+  return fetchLatestWall().then(function(cur){
+    var letters=cur.letters.slice();
+    (cur.legacy||[]).forEach(function(it){
+      if(!letters.some(function(x){return sameItem(x,it)||((x.name||'')===(it.name||'')&&(x.msg||'')===(it.msg||'')&&Math.abs((x.at||0)-(it.at||0))<120000);}))letters.push(it);
+    });
+    newItems.forEach(function(it){
+      var clean={id:it.id||('l'+(it.at||Date.now())),name:String(it.name||'一位朋友').slice(0,24),
+        msg:String(it.msg||'♡').slice(0,200),photo:(it.photo&&it.photo.indexOf('data:image/')===0)?it.photo:'',at:it.at||Date.now(),from:'cloud'};
+      if(!letters.some(function(x){return sameItem(x,clean)||((x.name||'')===clean.name&&(x.msg||'')===clean.msg&&Math.abs((x.at||0)-clean.at)<120000);}))letters.push(clean);
+    });
+    letters.sort(function(a,b){return (a.at||0)-(b.at||0);});
+    letters=letters.slice(-120);
+    var size=JSON.stringify(letters).length;
+    for(var i=0;i<letters.length&&size>6000000;i++){if(letters[i].photo){size-=letters[i].photo.length;letters[i]=Object.assign({},letters[i],{photo:''});}}
+    return fetch(apiBase()+'/share',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({payload:{wall:1,letters:letters}})})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(!j||!j.ok||!j.id)return false;
+        lastWallId=j.id;wallLettersCache=letters;
+        try{localStorage.setItem(WALL_PTR_KEY,j.id);}catch(e){}
+        mailItems=letters.slice().sort(function(a,b){return (b.at||0)-(a.at||0);});
+        try{localStorage.setItem(MAIL_KEY,JSON.stringify(mailItems.slice(0,200)));}catch(e){}
+        renderMail();renderWall();
+        return fetch('https://ntfy.sh/'+wallTopic(),{method:'POST',headers:{'Title':'Lilylist 2026 wall'},body:'WALL:'+j.id})
+          .then(function(r){return !!r.ok;}).catch(function(){return false;});
+      });
+  }).catch(function(){return false;});
+}
 function postGuest(it){
   var base=apiBase();
   if(base&&window.fetch){try{
     fetch(base+'/guestbook',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:it.name,msg:it.msg,photo:it.photo||'',at:it.at,from:'personal'})}).catch(function(){});
   }catch(e){}}
-  /* 云端信箱：返回是否真的送达，送达才打去重标记；失败不影响本地保存与页面提示 */
   if(!window.fetch||!window.Promise)return Promise.resolve(false);
-  var topic=['lilylist','2026','letters','9x7'].join('');
-  var url='https://ntfy.sh/'+topic;
-  var text=(it.name||'一位朋友')+'：'+(it.msg||'♡');
-  function postText(){
-    return fetch(url,{method:'POST',headers:{'Title':'Lilylist 2026 letter','Tags':'love_letter'},body:text})
-      .then(function(r){return !!r.ok;});
-  }
-  try{
-    if(it.photo&&it.photo.indexOf('data:image/')===0){
-      var parts=it.photo.split(','),mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/jpeg';
-      var bin=atob(parts[1]||''),bytes=new Uint8Array(bin.length);
-      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      /* 中文不能放请求头，走 query 参数，合照和文字一起送达 */
-      return fetch(url+'?message='+encodeURIComponent(text.slice(0,512)),
-        {method:'PUT',headers:{'Title':'Lilylist 2026 letter','Filename':'letter-photo.jpg','Content-Type':mime},
-         body:new Blob([bytes],{type:mime})})
-        .then(function(r){return r.ok?true:postText();})
-        .catch(function(){return postText().catch(function(){return false;});});
-    }
-    return postText().catch(function(){return false;});
-  }catch(e){return postText().catch(function(){return false;});}
+  return publishWall([it]);
 }
 var backfilling=false;
 function backfillCloud(){ /* 打开页面时把以前只存在本机的信自动补传云端，每封只补一次 */
@@ -9300,33 +9352,29 @@ function backfillCloud(){ /* 打开页面时把以前只存在本机的信自动
   }).sort(function(a,b){return (a.at||0)-(b.at||0);});
   if(!queue.length)return;
   backfilling=true;
-  var chain=Promise.resolve();
-  queue.forEach(function(it){
-    chain=chain.then(function(){
-      try{localStorage.setItem('lili2026GbBackfillLock',String(Date.now()));}catch(e){}
-      return postGuest(it).then(function(ok){if(ok)markCloudSent(it);});
-    }).then(function(){return new Promise(function(res){setTimeout(res,450);});});
-  });
-  chain.then(function(){backfilling=false;}).catch(function(){backfilling=false;});
+  publishWall(queue).then(function(ok){
+    if(ok)queue.forEach(function(it){markCloudSent(it);});
+    backfilling=false;
+  }).catch(function(){backfilling=false;});
 }
 function syncMailEntry(){
-  /* 信封/看信按钮一直明显显示；点开输密码才看得到云端信 */
-  if(mailEntry)mailEntry.hidden=false;
+  /* 信件墙按钮固定在手机框右下角（不在可滚动的主页容器里）；跑酷中先藏起来不挡跳跃 */
+  var start=document.getElementById('startScreen');
+  var onHome=start&&!start.classList.contains('hidden');
+  var onFinal=finalScreen&&!finalScreen.classList.contains('hidden');
+  if(mailEntry)mailEntry.hidden=!(onHome||onFinal);
   if(mailHere)mailHere.hidden=false;
-  if(mailPassForm)mailPassForm.hidden=mailUnlocked;
 }
 function renderMail(){
   syncMailEntry();
   var code=ownerCode();
   if(mailCount)mailCount.textContent=mailItems.length?('('+mailItems.length+')'):'';
-  if(mailNote)mailNote.textContent=mailUnlocked
-    ? '大家寄到云端的信都在这里 ♡'
-    : '输入密码就能看到大家寄到云端的信 ♡';
+  if(mailNote)mailNote.textContent='大家寄来的信都在这里，打开就能看 ♡';
   if(mailList){
     mailList.textContent='';
-    if(!mailUnlocked||!mailItems.length){
+    if(!mailItems.length){
       var empty=document.createElement('div');empty.className='mail-empty';
-      empty.textContent=mailUnlocked?'还没有收到信 ♡':'输密码打开信箱';
+      empty.textContent='还没有信，第一封留给你呀 ♡';
       mailList.appendChild(empty);
     }else{
       mailItems.forEach(function(it){
@@ -9348,25 +9396,21 @@ function renderMail(){
   if(mailBadge){mailBadge.hidden=unread<1;mailBadge.textContent=unread>99?'99+':String(unread);}
 }
 function fetchCloudLetters(){
-  var topic=['lilylist','2026','letters','9x7'].join('');
-  return fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=all')
-    .then(function(r){return r.ok?r.text():'';})
-    .then(function(txt){
-      var out=[];
-      String(txt||'').split('\n').forEach(function(line){
-        if(!line.trim())return;
-        try{
-          var j=JSON.parse(line);
-          if(j.event!=='message')return;
-          var text=j.message||'',name='一位朋友',msg=text;
-          var idx=text.indexOf('：');
-          if(idx>0&&idx<24){name=text.slice(0,idx);msg=text.slice(idx+1);}
-          out.push({id:'ntfy-'+j.id,name:name,msg:msg||'♡',
-            photo:(j.attachment&&j.attachment.url)||'',at:(j.time||0)*1000,from:'cloud'});
-        }catch(e){}
-      });
-      return out;
-    }).catch(function(){return [];});
+  return fetchLatestWall().then(function(cur){
+    var out=cur.letters.slice();
+    (cur.legacy||[]).forEach(function(it){
+      if(!out.some(function(x){return (x.name||'')===(it.name||'')&&(x.msg||'')===(it.msg||'');}))out.push(it);
+    });
+    /* 有人打开就续一下指针，免得云端指针过期后找不到最新墙 */
+    try{
+      var last=parseInt(localStorage.getItem('lili2026WallPtrAt'),10)||0;
+      if(cur.id&&cur.id!==WALL_SEED&&Date.now()-last>6*3600*1000){
+        localStorage.setItem('lili2026WallPtrAt',String(Date.now()));
+        fetch('https://ntfy.sh/'+wallTopic(),{method:'POST',headers:{'Title':'Lilylist 2026 wall'},body:'WALL:'+cur.id}).catch(function(){});
+      }
+    }catch(e){}
+    return out;
+  }).catch(function(){return [];});
 }
 function fetchBackendLetters(){
   var code=ownerCode(),base=apiBase();
@@ -9379,7 +9423,7 @@ function fetchBackendLetters(){
     .catch(function(){clearTimeout(timer);return [];});
 }
 function syncMail(cb){
-  if(!mailUnlocked||!window.fetch){renderMail();if(cb)cb(false);return;}
+  if(!window.fetch){renderMail();if(cb)cb(false);return;}
   if(mailBusy){if(cb)cb(false);return;}
   mailBusy=true;
   Promise.all([fetchCloudLetters(),fetchBackendLetters()]).then(function(parts){
@@ -9395,7 +9439,7 @@ function syncMail(cb){
     var hadCache=false;try{hadCache=localStorage.getItem(MAIL_KEY)!=null;}catch(e){}
     mailItems=merged;
     try{localStorage.setItem(MAIL_KEY,JSON.stringify(merged.slice(0,200)));}catch(e){}
-    renderMail();
+    renderMail();renderWall();
     if(fresh.length&&hadCache){
       var visible=!finalScreen.classList.contains('hidden');
       fresh.slice().sort(function(a,b){return (a.at||0)-(b.at||0);}).forEach(function(it){
@@ -9414,30 +9458,19 @@ function openMail(){
   if(!mailPanel)return;
   mailPanel.classList.add('open');
   pendingDanmaku=[];renderMail();
-  if(mailUnlocked){
-    seenAt=Date.now();try{localStorage.setItem(SEEN_KEY,String(seenAt));}catch(e){}
-    syncMail();
-  }else if(mailPassInp){setTimeout(function(){try{mailPassInp.focus();}catch(e){}},80);}
+  seenAt=Date.now();try{localStorage.setItem(SEEN_KEY,String(seenAt));}catch(e){}
+  syncMail();
 }
-if(mailPassForm)mailPassForm.addEventListener('submit',function(e){
-  e.preventDefault();
-  if(mailPassOk(mailPassInp?mailPassInp.value:'')){
-    mailUnlocked=true;
-    try{localStorage.setItem('lili2026MailUnlocked','1');}catch(err){}
-    if(mailPassInp)mailPassInp.value='';
-    seenAt=Date.now();try{localStorage.setItem(SEEN_KEY,String(seenAt));}catch(err){}
-    renderMail();syncMail();
-    gbToast('信箱打开啦 ♡');
-  }else{
-    if(mailNote)mailNote.textContent='密码不对，再想想 (´･ω･`)';
-    if(mailPassInp){mailPassInp.value='';mailPassInp.focus();}
-  }
-});
 function renderWall(){
-  var items=load();
+  /* 公开信件墙：云端所有人的信 + 本机还没传上去的，合并显示 */
+  var local=load(),items=mailItems.slice();
+  local.forEach(function(it){
+    if(!items.some(function(x){return sameItem(x,it)||((x.name||'')===(it.name||'')&&(x.msg||'')===(it.msg||'')&&Math.abs((x.at||0)-(it.at||0))<120000);}))items.push(it);
+  });
+  items.sort(function(a,b){return (b.at||0)-(a.at||0);});
   wall.textContent='';
-  if(!items.length)return; /* 没信时只留 where is me? 入口，不再放文字 */
-  items.forEach(function(item,idx){
+  if(!items.length)return;
+  items.forEach(function(item){
     var card=document.createElement('article');card.className='wall-card';
     if(item.photo){
       var img=document.createElement('img');img.decoding='async';img.src=item.photo;img.alt='好友合照';card.appendChild(img);
@@ -9446,12 +9479,6 @@ function renderWall(){
     var name=document.createElement('div');name.className='wall-name';name.textContent=item.name||'一位朋友';
     var msg=document.createElement('div');msg.className='wall-msg';msg.textContent=item.msg||'♡';
     body.appendChild(name);body.appendChild(msg);card.appendChild(body);
-    var del=document.createElement('button');del.className='wall-del';del.type='button';
-    del.textContent='×';del.setAttribute('aria-label','删除这条留言');
-    del.addEventListener('click',function(){
-      var next=load();next.splice(idx,1);save(next);renderWall();
-    });
-    card.appendChild(del);
     wall.appendChild(card);
   });
 }
@@ -9467,12 +9494,12 @@ function spawnDanmaku(name,msg){
 }
 function addItem(name,msg,photo,sendCloud){
   var items=load();
-  items.unshift({name:name,msg:msg,photo:photo||'',at:Date.now(),hung:false});
+  items.unshift({id:'l'+Date.now()+Math.floor(Math.random()*999),name:name,msg:msg,photo:photo||'',at:Date.now(),hung:false});
   var ok=save(items);
   if(!ok&&photo){items[0].photo='';ok=save(items);} /* 存不下合照时至少把话留住 */
   renderWall();
   spawnDanmaku(name,msg);
-  if(sendCloud)postGuest(items[0]).then(function(ok){if(ok)markCloudSent(items[0]);});
+  if(sendCloud)postGuest(items[0]).then(function(ok){if(ok){markCloudSent(items[0]);syncMail();}});
   return ok;
 }
 function hangPhoto(data,at,done){
@@ -9555,9 +9582,7 @@ form.addEventListener('submit',function(e){
 });
 function ambient(){
   var items=load();
-  if(mailUnlocked){
-    mailItems.forEach(function(it){if(!items.some(function(x){return sameItem(x,it);}))items.push(it);});
-  }
+  mailItems.forEach(function(it){if(!items.some(function(x){return sameItem(x,it);}))items.push(it);});
   if(items.length&&ambientIdx%2===1){
     var item=items[Math.floor(Math.random()*items.length)];
     spawnDanmaku(item.name,item.msg);
@@ -9592,7 +9617,11 @@ setInterval(function(){if(!document.hidden)syncMail();},20000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncMail();});
 window.addEventListener('photos-config',function(){syncMailEntry();setTimeout(syncMail,400);});
 window.addEventListener('owner-unlock',function(){syncMailEntry();setTimeout(syncMail,400);});
-new MutationObserver(syncAmbient).observe(finalScreen,{attributes:true,attributeFilter:['class']}); /* 留言墙等通关页打开时再渲染（syncAmbient），首屏不解码合照 */
+new MutationObserver(syncAmbient).observe(finalScreen,{attributes:true,attributeFilter:['class']});
+var startEl=document.getElementById('startScreen');
+if(startEl)new MutationObserver(syncMailEntry).observe(startEl,{attributes:true,attributeFilter:['class']});
+new MutationObserver(syncMailEntry).observe(finalScreen,{attributes:true,attributeFilter:['class']});
+syncMailEntry(); /* 留言墙等通关页打开时再渲染（syncAmbient），首屏不解码合照 */
 })();
 </script>
 <script>
