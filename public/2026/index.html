@@ -9159,12 +9159,31 @@ function gbToast(text){
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){gbToastEl.classList.remove('show');},3400);
 }
 function postGuest(it){
+  if(!window.fetch)return;
   var base=apiBase();
-  if(!base||!window.fetch)return;
-  try{
+  if(base){try{
     fetch(base+'/guestbook',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:it.name,msg:it.msg,photo:it.photo||'',at:it.at,from:'personal'})}).catch(function(){});
-  }catch(e){}
+  }catch(e){}}
+  /* 云端信箱：失败不影响本地保存与页面提示 */
+  var topic=['lilylist','2026','letters','9x7'].join('');
+  var url='https://ntfy.sh/'+topic;
+  var text=(it.name||'一位朋友')+'：'+(it.msg||'♡');
+  function postText(){
+    return fetch(url,{method:'POST',headers:{'Title':'Lilylist 2026 letter','Tags':'love_letter'},body:text});
+  }
+  try{
+    if(it.photo&&it.photo.indexOf('data:image/')===0){
+      var parts=it.photo.split(','),mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/jpeg';
+      var bin=atob(parts[1]||''),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      fetch(url,{method:'PUT',headers:{'Title':'Lilylist 2026 letter','Message':text.slice(0,512),'Filename':'letter-photo.jpg','Content-Type':mime},body:new Blob([bytes],{type:mime})})
+        .then(function(r){if(!r.ok)throw new Error('attach');})
+        .catch(function(){postText().catch(function(){});});
+    }else{
+      postText().catch(function(){});
+    }
+  }catch(e){try{postText().catch(function(){});}catch(_){}}
 }
 function syncMailEntry(){
   var code=ownerCode(); /* 只有本机存了主人同步口令才出现「收到的信」，别人的设备看不到入口 */
@@ -9279,14 +9298,14 @@ function spawnDanmaku(name,msg){
   layer.appendChild(el);
   el.addEventListener('animationend',function(){el.remove();});
 }
-function addItem(name,msg,photo){
+function addItem(name,msg,photo,sendCloud){
   var items=load();
   items.unshift({name:name,msg:msg,photo:photo||'',at:Date.now(),hung:false});
   var ok=save(items);
   if(!ok&&photo){items[0].photo='';ok=save(items);} /* 存不下合照时至少把话留住 */
   renderWall();
   spawnDanmaku(name,msg);
-  postGuest(items[0]);
+  if(sendCloud)postGuest(items[0]);
   return ok;
 }
 function hangPhoto(data,at,done){
@@ -9358,7 +9377,7 @@ form.addEventListener('submit',function(e){
   submitBtn.disabled=true;submitBtn.classList.add('flying');
   setTimeout(function(){submitBtn.classList.remove('flying');submitBtn.disabled=false;},900);
   var photoToHang=pendingPhoto,hangAt=Date.now();
-  var ok=addItem(name,msg||'♡',pendingPhoto);
+  var ok=addItem(name,msg||'♡',pendingPhoto,true);
   status.textContent=photoToHang?'收到啦，谢谢你 (づ￣ ³￣)づ 合照已经挂到12月途中啦，再跑一次就能看到 ♡':'收到啦，谢谢你 (づ￣ ³￣)づ';
   if(photoToHang)hangPhoto(photoToHang,load()[0]&&load()[0].at,function(hungOk){
     if(!hungOk)status.textContent='收到啦，谢谢你 (づ￣ ³￣)づ 合照先留在信里啦';
