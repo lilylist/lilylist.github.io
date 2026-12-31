@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="lili2026-build" content="2027-01-01-letter-backfill">
+<meta name="lili2026-build" content="2027-01-01-photos-fast-letter-perf">
 <link rel="icon" href="data:,">
 <title>Lilylist 2026</title>
 <meta name="description" content="Lilylist 的 2026 · 像素跑酷年终总结">
@@ -865,28 +865,69 @@
 </main>
 
 <script>
-/* 微信首屏修复：照片包约7.5MB，原先同步加载会挡住主程序和标题脚本，微信里只剩控件黑屏。
-   现在主程序先画标题/场景/人物，照片后台逐个加载，到了再填回各月照片。 */
+/* 照片加载修复：旧版5个包串行下载、全部到齐才挂图，微信里朋友一进来就开跑，
+   照片还没到就跑过去了，看起来像没挂照片。现在5包并行下载、按顺序逐包挂载：
+   第一包到了一月就能看；单包失败自动重试3次，不再一包挂掉全盘错位/没图。 */
 window.__P=[];window.__photoImgs=[];window.__photosReady=false;
 window.__photoToken=function(i){return 'pidx:'+i;};
+window.__fillPhotos=function(){
+  (window.__photoImgs||[]).forEach(function(img){
+    var src=window.__P[+img.dataset.pidx];
+    if(src&&!img.dataset.src)img.dataset.src=src;
+  });
+  if(window.__onPhotosReady)try{window.__onPhotosReady();}catch(e){}
+};
 window.__loadPhotos=function(){
   if(window.__photosLoading)return;window.__photosLoading=true;
-  var files=['photos1.js','photos2.js','photos3.js','photos4.js','photos5.js'],i=0;
-  function next(){
-    if(i>=files.length){
-      window.__photosReady=true;
-      (window.__photoImgs||[]).forEach(function(img){
-        var src=window.__P[+img.dataset.pidx];
-        if(src&&!img.dataset.src)img.dataset.src=src;
-      });
-      if(window.__onPhotosReady)try{window.__onPhotosReady();}catch(e){}
-      return;
-    }
-    var sc=document.createElement('script');sc.src=files[i++];sc.onload=next;sc.onerror=next;
-    document.head.appendChild(sc);
+  var files=['photos1.js','photos2.js','photos3.js','photos4.js','photos5.js'];
+  function viaScript(file,tries){
+    return new Promise(function(resolve){
+      var sc=document.createElement('script');
+      sc.src=file+(tries?'?r='+tries:'');
+      sc.onload=function(){resolve(true);};
+      sc.onerror=function(){resolve(false);};
+      document.head.appendChild(sc);
+    });
   }
-  next();
+  if(!window.fetch){ /* 老浏览器：串行 script 加载，逐包挂载 */
+    var i=0;
+    (function next(){
+      if(i>=files.length){window.__photosReady=true;window.__fillPhotos();return;}
+      viaScript(files[i++],0).then(function(){window.__fillPhotos();next();});
+    })();
+    return;
+  }
+  function fetchText(file,tries){
+    var ctl=(window.AbortController)?new AbortController():null;
+    var timer=ctl?setTimeout(function(){try{ctl.abort();}catch(e){}},25000):0;
+    return fetch(file+(tries?'?r='+tries:''),ctl?{signal:ctl.signal}:undefined)
+      .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.text();})
+      .catch(function(){if(timer)clearTimeout(timer);return null;});
+  }
+  function loadText(file){
+    var tries=0;
+    function attempt(){
+      return fetchText(file,tries).then(function(txt){
+        if(txt!=null||tries>=3)return txt;
+        tries++;return attempt();
+      });
+    }
+    return attempt();
+  }
+  /* 5包并行下载文本，但严格按1→5顺序执行挂载：序号不错位，第一包到了一月就能看 */
+  var pending=files.map(loadText);
+  var chain=Promise.resolve();
+  pending.forEach(function(pr){
+    chain=chain.then(function(){return pr;}).then(function(txt){
+      if(txt!=null){try{(0,eval)(txt);}catch(e){}}
+      window.__fillPhotos();
+    });
+  });
+  chain.then(function(){
+    window.__photosReady=true;window.__fillPhotos();
+  });
 };
+window.__loadPhotos(); /* 立刻开始下，不等主程序跑完 */
 </script><script>
 (function(){
 "use strict";
@@ -1140,9 +1181,16 @@ function monthOf(){
 /* 月份交界交叉淡化：incoming 月份边界 ±win px 内 0→1 平滑过渡，避免场景硬切顿一下 */
 function boundaryBlend(m,win){var b=monthBounds(m),t=(dist-(b.start-win))/(2*win);t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
 var predecodedMonths={};
-function photoSrc(img){return img?(img.dataset&&img.dataset.src?img.dataset.src:img.src):'';}
-function ensurePhoto(img){ /* 照片懒加载：145 张不再打开页面就全部解码，避免手机 WebView 内存峰值闪退 */
-  if(!img||!img.dataset||!img.dataset.src||img.getAttribute('src'))return;
+function photoSrc(img){
+  if(!img)return '';
+  if(img.dataset&&img.dataset.src)return img.dataset.src;
+  if(img.dataset&&img.dataset.pidx!=null&&window.__P&&window.__P[+img.dataset.pidx])return window.__P[+img.dataset.pidx];
+  return img.src||'';
+}
+function ensurePhoto(img){ /* 照片懒加载：不整批解码；数据到了就直接挂，不等全部包到齐 */
+  if(!img||!img.dataset||img.getAttribute('src'))return;
+  if(!img.dataset.src&&img.dataset.pidx!=null&&window.__P)img.dataset.src=window.__P[+img.dataset.pidx]||'';
+  if(!img.dataset.src)return;
   img.decoding='async';img.src=img.dataset.src;
 }
 function monthPhotoArrays(m){
@@ -6005,7 +6053,7 @@ function clamp01(v){return Math.max(0,Math.min(1,v));}
 function easeOutCubic(v){v=clamp01(v);return 1-Math.pow(1-v,3);}
 function easeOutBack(v){v=clamp01(v);var c=1.70158;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2);}
 function spawnFinishConfetti(n){
-  if(confetti.length>220)return; /* 彩纸总量封顶，冲线+通关叠加不再冲到近400粒压垮手机 */
+  if(confetti.length>120)return; /* 彩纸总量封顶，冲线+通关叠加不再冲到近400粒压垮手机 */
   for(var i=0;i<n;i++){
     var snow=i%3===0; /* 彩纸里混入约三分之一慢飘雪花，总量不变 */
     confetti.push({x:Math.random()*W,y:-20-Math.random()*H*.55,
@@ -7500,7 +7548,7 @@ function frameBody(now){
     if(finishT>=0){ /* 冲线后缓缓减速停下，看大合影 */
       finishT+=dt;
       var ff=Math.max(0,1-finishT/.9); speed=runSpeed*ff*ff;
-      if(finishT>finishConfettiAt){finishConfettiAt=finishT+.55;spawnFinishConfetti(26);}
+      if(finishT>finishConfettiAt){finishConfettiAt=finishT+.55;spawnFinishConfetti(12);}
       if(finishT>=3.4){enterFinal();}
     }
     dist+=speed*dt; bgDist+=speed*dt*.55; runPhase+=dt*7.2*(speed/230); // 整体回到偏慢的正常速度，背景视差再慢一档
@@ -7542,7 +7590,7 @@ function frameBody(now){
       /* 冲过 2027 招牌拱门：先庆祝大合影，几秒后才弹恭喜通关 */
       finishT=0;month=12;stage='snowDec';
       document.getElementById('hud').hidden=true; /* 冲线庆祝/大合影保持画面干净 */
-      spawnFinishConfetti(110);
+      spawnFinishConfetti(60);
       burst(px+40,gy-90,'#ffd94d',22);burst(px+40,gy-140,'#ff7ab8',18);
       beep(784,.18,'triangle',.06);setTimeout(function(){beep(988,.18,'triangle',.06);},140);
       setTimeout(function(){beep(1175,.2,'triangle',.06);},280);
@@ -8148,7 +8196,7 @@ if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后�
   var SCENE_KEY='lili2026StageScene',scene='snow';
   try{var sc0=localStorage.getItem(SCENE_KEY);if(sc0==='classic'||sc0==='snow')scene=sc0;}catch(e){}
   /* ---- 雪地：小人走过会留脚印（每个人的脚印不一样），隔一阵下一场新雪把旧脚印盖掉 ---- */
-  var footprints=[],snowFx=[],snowBg=null,snowDpr=0,SNOW_EVERY=13,nextSnowAt=SNOW_EVERY,SNOW_MAX=260,snowAcc=0;
+  var footprints=[],snowFx=[],snowBg=null,snowDpr=0,SNOW_EVERY=13,nextSnowAt=SNOW_EVERY,SNOW_MAX=90,snowAcc=0;
   var FOOT_KINDS=['boot','dot','round'];
   /* 星空场景的星星（固定位置、自己闪）+ 偶尔划过的流星 */
   var starList=null,starCW=0,starCH=0,meteor=null,meteorWait=2.5;
@@ -8311,13 +8359,13 @@ if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后�
     for(var i=0;i<n;i++)snowFx.push({x:Math.random()*CW,y:-6-Math.random()*42,
       vx:(Math.random()-.5)*16,vy:26+Math.random()*30,s:Math.random()<.34?2:1,
       t:0,life:3.4+Math.random()*1.8,ph:Math.random()*6.28});
-    if(snowFx.length>150)snowFx.splice(0,snowFx.length-150);
+    if(snowFx.length>60)snowFx.splice(0,snowFx.length-60);
   }
   function updateSnow(dt){
     if(scene!=='snow')return; /* 星空场景没有雪地 */
     /* 一直有细细的飘雪，雪景才有真实感 */
     snowAcc+=dt;
-    if(snowAcc>=.15){
+    if(snowAcc>=.35){
       snowAcc=0;
       snowFx.push({x:Math.random()*CW,y:-4,vx:(Math.random()-.5)*13,vy:17+Math.random()*24,
         s:Math.random()<.3?2:1,t:0,life:5+Math.random()*3,ph:Math.random()*6.28});
@@ -8326,7 +8374,7 @@ if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后�
     if(localT>=nextSnowAt){
       nextSnowAt=localT+SNOW_EVERY;
       for(var i=0;i<footprints.length;i++)footprints[i].fade=1;
-      spawnSnowBurst(44);
+      spawnSnowBurst(18);
     }
     for(var i=footprints.length-1;i>=0;i--){
       var f=footprints[i];
@@ -8339,7 +8387,7 @@ if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后�
       p.x+=p.vx*dt+Math.sin(p.t*2.2+p.ph)*11*dt;p.y+=p.vy*dt;
       if(p.t>=p.life||p.y>CH+4)snowFx.splice(j,1);
     }
-    if(snowFx.length>150)snowFx.splice(0,snowFx.length-150);
+    if(snowFx.length>60)snowFx.splice(0,snowFx.length-60);
   }
   /* 雪地底图缓存：天光渐变 + 远处雪坡 + 雪松剪影 + 雪面光影 + 雪粒 + 底部积雪，尺寸变了才重画 */
   function snowBgCanvas(dpr){
@@ -8584,7 +8632,7 @@ if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后�
   }
   function resizeStage(){
     var w=stageEl.clientWidth;if(w<40)return false;
-    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var dpr=Math.min(window.devicePixelRatio||1,1.25); /* 舞台降分辨率：像素小人1.25倍足够清晰，绘制量少六成 */
     var nw=w,nh=stageEl.clientHeight||158;
     if(nw!==CW||nh!==CH){footprints.length=0;snowFx.length=0;} /* 尺寸变了：脚印/雪粒坐标作废 */
     CW=nw;CH=nh;
@@ -8620,7 +8668,7 @@ if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后�
     if(!built||builtSig!==stageSig())buildAgents(); /* 自定义人物/娃娃异步加载完也补上台 */
     g.clearRect(0,0,CW,CH);
     if(scene==='snow'){
-      g.drawImage(snowBgCanvas(Math.min(window.devicePixelRatio||1,2)),0,0,CW,CH); /* 雪地底 */
+      g.drawImage(snowBgCanvas(Math.min(window.devicePixelRatio||1,1.25)),0,0,CW,CH); /* 雪地底 */
       drawFootprints(); /* 小人走过的雪迹脚印 */
       for(var i=0;i<10;i++){
         var sx=(i*.097+.03)*CW,sy=10+(i*29)%34;
@@ -8713,9 +8761,12 @@ if(window.__loadPhotos)setTimeout(window.__loadPhotos,0); /* 首帧画完再后�
       letterStageDrawing=false;letterSkyDrawing=false;letterStageSnow=keep.snow;
     }
   }
+  var lastDrawT=0;
   function tick(now){
     raf=0;
     if(!visible||!onScreen||document.hidden)return;
+    if(now-lastDrawT<32){raf=requestAnimationFrame(tick);return;} /* 舞台限30帧：走动聊天看不出差别，手机不烫不卡 */
+    lastDrawT=now;
     var dt=Math.min(.05,Math.max(0,(now-lastT)/1000));lastT=now;
     update(dt);drawStage();
     if(visible&&onScreen)raf=requestAnimationFrame(tick);
