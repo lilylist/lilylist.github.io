@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="lili2026-build" content="2027-01-01-public-wall">
+<meta name="lili2026-build" content="2027-01-01-hide-mail-entry">
 <link rel="icon" href="data:,">
 <title>Lilylist 2026</title>
 <meta name="description" content="Lilylist 的 2026 · 像素跑酷年终总结">
@@ -202,6 +202,8 @@
   .mail-badge[hidden]{display:none}
   .mail-entry[hidden],.where-me[hidden]{display:none}
   .mail-here{margin-top:10px}
+  /* 收信前端先隐藏：信封按钮和信件墙入口不显示，寄信保留 */
+  #mailEntry,#mailHere{display:none!important}
   /* 信封入口要明显：右下角带文字的粉色小牌子，一眼能看到 */
   .mail-entry{bottom:calc(18px + env(safe-area-inset-bottom,0px));width:auto;height:52px;padding:0 14px 0 10px;gap:6px;border-radius:999px;
     background:rgba(255,248,236,.94);border:2px solid #43324f;box-shadow:0 3px 0 rgba(67,50,79,.55);z-index:65}
